@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Vendor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .form-container { background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); width: 100%; max-width: 500px; transition: transform 0.3s; }
+        .form-container:hover { transform: scale(1.02); }
+        h2 { text-align: center; color: #4F46E5; margin-bottom: 30px; font-size: 1.8rem; }
+        .error { background: #fee2e2; border: 1px solid #fecaca; color: #dc2626; padding: 10px; border-radius: 10px; margin-bottom: 20px; }
+        form { display: flex; flex-direction: column; gap: 20px; }
+        .form-group { position: relative; }
+        label { position: absolute; top: 12px; left: 16px; color: #9ca3af; font-size: 0.9rem; transition: all 0.3s; pointer-events: none; }
+        input, select, textarea { padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 1rem; transition: all 0.3s; background: #f9fafb; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #10B981; background: white; }
+        input:focus + label, select:focus + label, textarea:focus + label, input:not(:placeholder-shown) + label, select:not(:placeholder-shown) + label, textarea:not(:placeholder-shown) + label { top: -10px; left: 8px; font-size: 0.75rem; color: #10B981; background: white; padding: 0 4px; }
+        button { background: linear-gradient(135deg, #10B981, #059669); color: white; border: none; padding: 12px; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+        a { text-align: center; display: block; margin-top: 20px; color: #4F46E5; text-decoration: none; }
+        @media (max-width: 480px) { .form-container { padding: 30px 20px; } }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Edit Vendor</h2>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="error">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+        <form method="POST">
+            <div class="form-group">
+                <input type="text" name="entity_name" value="{{ vendor.entity_name }}" placeholder=" " required>
+                <label>Entity Name</label>
+            </div>
+            <div class="form-group">
+                <input type="text" name="phone_number" value="{{ vendor.phone_number }}" placeholder=" " required>
+                <label>Phone Number</label>
+            </div>
+            <div class="form-group">
+                <input type="email" name="email_id" value="{{ vendor.email_id }}" placeholder=" " required>
+                <label>Email ID</label>
+            </div>
+            <div class="form-group">
+                <select id="zone" name="zone" required>
+                    <option value="">-- Choose Zone --</option>
+                    <option value="Z1" {% if vendor.zone == 'Z1' %}selected{% endif %}>Z1</option>
+                    <option value="Z2" {% if vendor.zone == 'Z2' %}selected{% endif %}>Z2</option>
+                    <option value="Z3" {% if vendor.zone == 'Z3' %}selected{% endif %}>Z3</option>
+                    <option value="Z4" {% if vendor.zone == 'Z4' %}selected{% endif %}>Z4</option>
+                    <option value="Z5" {% if vendor.zone == 'Z5' %}selected{% endif %}>Z5</option>
+                    <option value="Z6" {% if vendor.zone == 'Z6' %}selected{% endif %}>Z6</option>
+                    <option value="Z7" {% if vendor.zone == 'Z7' %}selected{% endif %}>Z7</option>
+                    <option value="Z8" {% if vendor.zone == 'Z8' %}selected{% endif %}>Z8</option>
+                    <option value="Z9" {% if vendor.zone == 'Z9' %}selected{% endif %}>Z9</option>
+                </select>
+                <label for="zone">Zone</label>
+            </div>
+            <div class="form-group">
+                <select id="ward" name="ward" required>
+                    <option value="">-- Choose Ward --</option>
+                    <!-- JavaScript will populate -->
+                </select>
+                <label for="ward">Ward</label>
+            </div>
+            <div class="form-group">
+                <textarea name="address" required>{{ vendor.address }}</textarea>
+                <label>Address</label>
+            </div>
+            <button type="submit">Update Vendor</button>
+        </form>
+        <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+    </div>
+
+    <script>
+        const wardsByZone = {
+            "Z1": ["W49 - Lakshmipuram", "W50 - Sunnadakeri", "W51 - Agrahara", "W52 - Ittigegudu", "W54 - Gundurao Nagara", "W55 - Chamundipuram", "W61 - Vidyaranyapuram"],
+            "Z2": ["W48 - Jayanagara", "W56 - Krishnamurthy Puram", "W59 - Kuvempunagara M Block", "W60 - Ashokapuram", "W62 - Vishwesharaiah Nagara", "W63 - J P Nagara", "W64 - Arvindanagara", "W65 - Srirampura"],
+            "Z3": ["W42 - K G Koppalu", "W43 - T K Layout", "W44 - Janatha Nagara", "W45 - Sharadadevi Nagara", "W46 - Dattagalli", "W47 - Kuvempunagara", "W57 - Kuvempunagara CITB", "W58 - Ramakrishna Nagara"],
+            "Z4": ["W6 - Gokulam 3rd stage", "W18 - Yadavagiri", "W19 - Jayalakshmipurum VV Mohalla", "W21 - Gangothri", "W22 - Paduvaralli"],
+            "Z5": ["W1 - Hebbal & Lakshmikantha Nagar", "W2 - Manchegowdana Koppalu", "W3 - Mahadeshwara Badavane", "W4 - Hebbalu Lokanayaka Nagara", "W5 - Kumbara Koppalu", "W7 - Metagalli", "W20 - Vijayanagara"],
+            "Z6": ["W23 - Subbarayanakere", "W24 - Mandimohalla", "W25 - Tilak Nagara", "W40 - Lashkar Mohalla", "W41 - Devaraja Mohalla"],
+            "Z7": ["W8 - Bannimantapa", "W9 - Kesare", "W17 - Bannimantapa", "W26 - Meena Bazar", "W27 - Veeranagere", "W28 - Gandhi Nagara"],
+            "Z8": ["W10 - Rajeeva Nagara", "W11 - Shanthi Nagar 1", "W12 - Shanthi Nagar 2", "W13 - Udayagiri", "W14 - Sathya Nagar", "W15 - Rajendra Nagar", "W16 - Subhash Nagara", "W29 - N R Mohalla", "W33 - Ajeej Set Nagara"],
+            "Z9": ["W30 - Kyathamaranahalli", "W31 - K N Pura", "W32 - Gousiya Nagara", "W34 - Kalyangiri Nagara", "W35 - Sathagalli", "W36 - Yaraganahalli", "W37 - Raghavendra Nagara", "W38 - Giriyabhovi Paalya", "W39 - Gayathri Puram Stage 1", "W53 - Kurubarahalli"]
+        };
+
+        const zoneSelect = document.getElementById('zone');
+        const wardSelect = document.getElementById('ward');
+
+        zoneSelect.addEventListener('change', function() {
+            const selectedZone = this.value;
+            wardSelect.innerHTML = '<option value="">-- Choose Ward (select zone first) --</option>';
+            if (selectedZone && wardsByZone[selectedZone]) {
+                wardsByZone[selectedZone].forEach(function(ward) {
+                    const option = document.createElement('option');
+                    option.value = ward;
+                    option.textContent = ward;
+                    wardSelect.appendChild(option);
+                });
+            }
+        });
+
+        // Pre-populate for edit
+        document.addEventListener('DOMContentLoaded', function() {
+            zoneSelect.value = '{{ vendor.zone }}';
+            zoneSelect.dispatchEvent(new Event('change'));
+            wardSelect.value = '{{ vendor.ward }}';
+        });
+    </script>
+</body>
+</html>

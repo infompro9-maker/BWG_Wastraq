@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mysore Mahanagara Palike - Waste Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #2d3748;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .organization-name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #d63384;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(214, 51, 132, 0.1);
+        }
+
+        .kannada-name {
+            font-size: 1.1rem;
+            color: #6c757d;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .system-title {
+            font-size: 1.1rem;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 450px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 
+                0 4px 6px -1px rgba(0, 0, 0, 0.1),
+                0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        .welcome-text {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .welcome-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .welcome-subtitle {
+            font-size: 0.95rem;
+            color: #6c757d;
+            line-height: 1.5;
+        }
+
+        .login-options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .login-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 22px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #2d3748;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .login-btn:hover {
+            background: #f8f9fa;
+            border-color: #dee2e6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .login-btn.admin {
+            border-left: 4px solid #d63384;
+        }
+
+        .login-btn.collector {
+            border-left: 4px solid #ff6b35;
+        }
+
+        .btn-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .btn-text {
+            flex: 1;
+        }
+
+        .btn-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 3px;
+        }
+
+        .btn-desc {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .footer-text {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .foundation-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #d63384 0%, #e83e8c 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        /* Desktop Large Screens */
+        @media (min-width: 1200px) {
+            body {
+                padding: 40px;
+            }
+            
+            .header {
+                margin-bottom: 50px;
+            }
+            
+            .container {
+                max-width: 500px;
+                padding: 50px 40px;
+            }
+            
+            .logo {
+                width: 90px;
+                height: 90px;
+                font-size: 2rem;
+            }
+            
+            .organization-name {
+                font-size: 1.8rem;
+            }
+            
+            .kannada-name {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Tablet Landscape */
+        @media (max-width: 1024px) and (min-width: 769px) {
+            body {
+                padding: 24px;
+            }
+            
+            .header {
+                margin-bottom: 35px;
+            }
+            
+            .container {
+                max-width: 480px;
+                padding: 40px 32px;
+            }
+        }
+
+        /* Tablet Portrait */
+        @media (max-width: 768px) {
+            body {
+                padding: 20px;
+                flex-direction: column;
+            }
+            
+            .header {
+                margin-bottom: 30px;
+                max-width: 100%;
+            }
+            
+            .container {
+                max-width: 100%;
+                padding: 32px 24px;
+            }
+            
+            .organization-name {
+                font-size: 1.4rem;
+            }
+            
+            .kannada-name {
+                font-size: 1rem;
+            }
+            
+            .system-title {
+                font-size: 1rem;
+            }
+            
+            .logo {
+                width: 70px;
+                height: 70px;
+                font-size: 1.6rem;
+            }
+        }
+
+        /* Mobile Large */
+        @media (max-width: 640px) {
+            body {
+                padding: 16px;
+            }
+            
+            .header {
+                margin-bottom: 25px;
+            }
+            
+            .container {
+                padding: 28px 20px;
+            }
+            
+            .organization-name {
+                font-size: 1.3rem;
+            }
+            
+            .kannada-name {
+                font-size: 0.95rem;
+            }
+            
+            .system-title {
+                font-size: 0.95rem;
+            }
+            
+            .logo {
+                width: 65px;
+                height: 65px;
+                font-size: 1.5rem;
+            }
+            
+            .welcome-title {
+                font-size: 1.2rem;
+            }
+            
+            .welcome-subtitle {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Mobile Medium */
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+            
+            .header {
+                margin-bottom: 20px;
+            }
+            
+            .container {
+                padding: 24px 16px;
+            }
+            
+            .organization-name {
+                font-size: 1.2rem;
+            }
+            
+            .kannada-name {
+                font-size: 0.9rem;
+            }
+            
+            .system-title {
+                font-size: 0.9rem;
+            }
+            
+            .logo {
+                width: 60px;
+                height: 60px;
+                font-size: 1.4rem;
+            }
+            
+            .welcome-title {
+                font-size: 1.1rem;
+            }
+            
+            .welcome-subtitle {
+                font-size: 0.85rem;
+            }
+            
+            .login-btn {
+                padding: 16px 20px;
+            }
+            
+            .btn-title {
+                font-size: 0.95rem;
+            }
+            
+            .btn-desc {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Mobile Small */
+        @media (max-width: 360px) {
+            body {
+                padding: 8px;
+            }
+            
+            .container {
+                padding: 20px 12px;
+            }
+            
+            .organization-name {
+                font-size: 1.1rem;
+            }
+            
+            .kannada-name {
+                font-size: 0.85rem;
+            }
+            
+            .logo {
+                width: 55px;
+                height: 55px;
+                font-size: 1.3rem;
+            }
+            
+            .welcome-title {
+                font-size: 1rem;
+            }
+            
+            .login-btn {
+                padding: 14px 16px;
+            }
+        }
+
+        /* Landscape Orientation */
+        @media (max-height: 600px) and (orientation: landscape) {
+            body {
+                padding: 10px;
+            }
+            
+            .header {
+                margin-bottom: 15px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            .logo {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+            
+            .organization-name {
+                font-size: 1.1rem;
+            }
+            
+            .kannada-name {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="organization-name">Namma Mysore Foundation</div>
+        <div class="kannada-name">ನಮ್ಮ ಮೈಸೂರು ಫೌಂಡೇಶನ್</div>
+        <div class="system-title">Waste Management System</div>
+    </div>
+
+    <div class="container">
+        <div class="welcome-text">
+            <div class="welcome-title">Welcome to NMF Portal</div>
+            <div class="welcome-subtitle">Please select your role to access the waste management system</div>
+        </div>
+
+        <div class="login-options">
+            <a href="{{ url_for('admin_login') }}" class="login-btn admin">
+                <div class="btn-icon">👨‍💼</div>
+                <div class="btn-text">
+                    <div class="btn-title">Administrator Login</div>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('collector_login') }}" class="login-btn collector">
+                <div class="btn-icon">🚛</div>
+                <div class="btn-text">
+                    <div class="btn-title">Waste Collector Login</div>
+                </div>
+            </a>
+        </div>
+
+    </div>
+</body>
+</html>

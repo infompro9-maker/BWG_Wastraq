@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NMF Collector Dashboard - Namma Mysore Foundation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script>
+    // Fallback if jsQR doesn't load
+    if (typeof jsQR === 'undefined') {
+      console.log('jsQR not loaded, trying fallback...');
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js';
+      document.head.appendChild(script);
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      padding: 15px;
+      overflow-x: hidden;
+      color: #2c3e50;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #2c5aa0 0%, #1e3a8a 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(44, 90, 160, 0.3);
+    }
+
+    .logo {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 15px;
+      color: #2c5aa0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      border: 3px solid #e2e8f0;
+    }
+
+    .org-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      text-align: center;
+    }
+
+    .dashboard-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .collector-info {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      text-align: center;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      border: 1px solid #d1d5db;
+      overflow: hidden;
+    }
+
+    .content { 
+      padding: 25px; 
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border: 1px solid #e5e7eb;
+      border-left: 4px solid #2c5aa0;
+    }
+
+    h2 { 
+      color: #2c5aa0; 
+      margin-bottom: 18px; 
+      font-size: 1.2rem;
+      font-weight: 600;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2::before {
+      content: "📋";
+      font-size: 1.1rem;
+    }
+
+    label { 
+      font-weight: 600; 
+      display: block; 
+      margin: 15px 0 8px; 
+      color: #374151;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      width: 100%; 
+      padding: 12px 15px; 
+      border: 2px solid #d1d5db;
+      border-radius: 6px; 
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      background: #f9fafb;
+    }
+
+    input:focus, select:focus {
+      border-color: #2c5aa0; 
+      outline: none;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.1);
+    }
+
+    input[readonly] {
+      background: #f3f4f6;
+      color: #6b7280;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #2c5aa0 0%, #1e3a8a 100%);
+      color: white; 
+      border: none;
+      border-radius: 6px; 
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 4px rgba(44, 90, 160, 0.2);
+    }
+
+    button:hover { 
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(44, 90, 160, 0.3);
+    }
+
+    .stop-button { 
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    }
+
+    .stop-button:hover {
+      background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+    }
+
+    #video-container { 
+      display: none; 
+      margin-top: 20px; 
+      text-align: center; 
+    }
+
+    #video { 
+      width: 100%; 
+      max-width: 400px; 
+      border: 2px solid #10b981; 
+      border-radius: 8px; 
+    }
+
+    .preview { 
+      margin-top: 20px; 
+      padding: 18px; 
+      background: #f8fafc; 
+      border-radius: 6px; 
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #2c5aa0;
+    }
+
+    .preview p { 
+      margin: 10px 0; 
+      font-size: 0.9rem;
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .preview p:last-child {
+      border-bottom: none;
+    }
+
+    .preview strong {
+      color: #2c5aa0;
+      font-weight: 700;
+      min-width: 120px;
+      display: inline-block;
+    }
+
+    .geolocation {
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); 
+      padding: 12px; 
+      border-radius: 6px;
+      font-weight: 600; 
+      color: #1e40af;
+      border-left: 4px solid #3b82f6;
+      margin: 12px 0;
+    }
+
+    .logout-link {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 4px rgba(220, 38, 38, 0.2);
+    }
+
+    .logout-link:hover {
+      background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(220, 38, 38, 0.3);
+    }
+
+    /* Desktop Large Screens */
+    @media (min-width: 1200px) {
+      body {
+        padding: 30px;
+      }
+      
+      .content {
+        padding: 40px;
+        gap: 30px;
+      }
+      
+      .dashboard-title {
+        font-size: 2rem;
+      }
+      
+      .logo {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+      }
+    }
+
+    /* Tablet Landscape */
+    @media (max-width: 1024px) and (min-width: 769px) {
+      body {
+        padding: 24px;
+      }
+      
+      .content {
+        padding: 32px;
+        gap: 24px;
+      }
+    }
+
+    /* Tablet Portrait */
+    @media (max-width: 768px) {
+      body {
+        padding: 16px;
+      }
+      
+      .content {
+        padding: 24px;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      
+      .dashboard-title {
+        font-size: 1.6rem;
+      }
+      
+      .org-name {
+        font-size: 1.1rem;
+      }
+      
+      h2 {
+        font-size: 1.2rem;
+      }
+      
+      .card {
+        padding: 20px;
+      }
+    }
+
+    /* Mobile Large */
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+      
+      .content {
+        padding: 20px;
+        gap: 16px;
+      }
+      
+      .dashboard-title {
+        font-size: 1.4rem;
+      }
+      
+      .org-name {
+        font-size: 1rem;
+      }
+      
+      h2 {
+        font-size: 1.1rem;
+      }
+      
+      .card {
+        padding: 16px;
+      }
+      
+      input, select {
+        padding: 10px;
+        font-size: 16px; /* Prevents zoom on iOS */
+      }
+      
+      button {
+        padding: 10px 16px;
+        font-size: 0.85rem;
+      }
+    }
+
+    /* Mobile Medium */
+    @media (max-width: 480px) {
+      body {
+        padding: 8px;
+      }
+      
+      .content {
+        padding: 16px;
+        gap: 12px;
+      }
+      
+      .dashboard-title {
+        font-size: 1.2rem;
+      }
+      
+      .org-name {
+        font-size: 0.95rem;
+      }
+      
+      h2 {
+        font-size: 1rem;
+      }
+      
+      .card {
+        padding: 12px;
+      }
+      
+      input, select {
+        padding: 8px;
+        font-size: 16px;
+      }
+      
+      button {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+      }
+      
+      .preview {
+        padding: 12px;
+      }
+      
+      .preview p {
+        font-size: 0.8rem;
+      }
+    }
+
+    /* Mobile Small */
+    @media (max-width: 360px) {
+      .content {
+        padding: 12px;
+      }
+      
+      .dashboard-title {
+        font-size: 1.1rem;
+      }
+      
+      h2 {
+        font-size: 0.95rem;
+      }
+      
+      .card {
+        padding: 10px;
+      }
+      
+      input, select {
+        padding: 6px;
+      }
+      
+      button {
+        padding: 6px 10px;
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="org-name">Namma Mysore Foundation</div>
+    <div class="dashboard-title">Collector Dashboard</div>
+    <div class="collector-info">Welcome, {{ collector.collector_name }}</div>
+  </div>
+
+<div class="wrapper">
+
+  <div class="content">
+    <!-- QR Scanner -->
+    <div class="card">
+      <h2>Scan Vendor QR</h2>
+      
+      <!-- Upload QR Option for Computer Users -->
+      <div style="margin-bottom: 20px;">
+        <label for="qrUpload">Upload QR Code Image:</label>
+        <input type="file" id="qrUpload" accept="image/*" onchange="handleQRUpload(this)">
+        <p style="font-size: 0.8rem; color: #6c757d; margin-top: 5px;">Upload QR image file (for computer users)</p>
+      </div>
+
+      <!-- Camera Scan Option -->
+      <label for="cameraSelect">Or Use Camera:</label>
+      <select id="cameraSelect"></select>
+      <button onclick="scanQR()">Start Camera Scan</button>
+      <div id="video-container">
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas"></canvas><br>
+        <button class="stop-button" onclick="stopScanning()">Stop</button>
+      </div>
+      <p>Scanned Vendor ID: <span id="scanned-vendor-id">{{ vendor.id if vendor else 'None' }}</span></p>
+    </div>
+
+    <!-- Form -->
+    <div class="card">
+      <h2>Waste Collection</h2>
+      <form id="wasteForm" method="POST" action="{{ url_for('collector_submit') }}" enctype="multipart/form-data">
+        <!-- hidden vendor fields -->
+        <input type="hidden" name="vendor_id" id="vendor_id" value="{{ vendor.id if vendor else '' }}">
+        <input type="hidden" name="entity_name" id="entity_name" value="{{ vendor.entity_name if vendor else '' }}">
+        <input type="hidden" name="phone_number" id="phone_number" value="{{ vendor.phone_number if vendor else '' }}">
+        <input type="hidden" name="email_id" id="email_id" value="{{ vendor.email_id if vendor else '' }}">
+        <input type="hidden" name="zone" id="zone" value="{{ vendor.zone if vendor else '' }}">
+        <input type="hidden" name="ward" id="ward" value="{{ vendor.ward if vendor else '' }}">
+        <input type="hidden" name="address" id="address" value="{{ vendor.address if vendor else '' }}">
+        <input type="hidden" name="geo_lat" id="geo_lat" value="">
+        <input type="hidden" name="geo_lon" id="geo_lon" value="">
+
+
+        <label for="quantity">Dry Waste Collection in KG</label>
+        <input type="number" name="quantity" id="quantity" step="0.01" min="0" required
+          oninput="validateQuantity(this)" onkeypress="return isNumberKey(event)" />
+
+        <label for="photo">Upload to Camera</label>
+        <div style="position: relative;">
+          <input type="file" name="photo" id="photo" accept="image/*" capture="camera" required style="display: none;" />
+          <button type="button" onclick="openCamera()" style="width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px;">
+            📷 Open Camera
+          </button>
+        </div>
+        
+        <!-- Camera Modal -->
+        <div id="cameraModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000;">
+          <div style="position: relative; width: 100%; height: 100%; display: flex; flex-direction: column;">
+            <!-- GPS Location Overlay -->
+            <div id="locationOverlay" style="position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.8); color: white; padding: 15px; border-radius: 8px; z-index: 1001; max-width: 300px;">
+              <div style="font-size: 14px; margin-bottom: 5px;">📍 Current Location</div>
+              <div id="currentLocationText" style="font-size: 12px;">Getting location...</div>
+              <div id="currentCoordinates" style="font-size: 11px; color: #ccc; margin-top: 5px;"></div>
+            </div>
+            
+            <!-- Camera Feed -->
+            <video id="cameraVideo" autoplay playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+            <canvas id="cameraCanvas" style="display: none;"></canvas>
+            
+            <!-- Camera Controls -->
+            <div style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 15px; align-items: center;">
+              <button onclick="capturePhoto()" style="width: 60px; height: 60px; border-radius: 50%; background: white; border: 4px solid #28a745; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                📷
+              </button>
+              <button onclick="closeCamera()" style="padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                ❌ Close
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Photo Modal -->
+        <div id="photoModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000;">
+          <div style="position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+            <img id="fullPhoto" src="" alt="Full Size Photo" style="max-width: 90%; max-height: 90%; object-fit: contain; border-radius: 8px;">
+            <button onclick="closePhotoModal()" style="position: absolute; top: 20px; right: 20px; background: #dc3545; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; font-size: 18px;">
+              ❌
+            </button>
+          </div>
+        </div>
+
+        <label for="current_address">Current Collection Address</label>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <input type="text" name="location" id="current_address" placeholder="Tap button to get current location" readonly style="flex: 1;" />
+          <button type="button" onclick="getCurrentLocation()" style="padding: 8px 16px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">📍 Get Location</button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Preview -->
+    <div class="card">
+      <h2>Preview</h2>
+      <div class="preview">
+        <p><strong>Vendor ID:</strong> <span id="preview-vendor-id">{{ vendor.id if vendor else 'None' }}</span></p>
+        <p><strong>Entity:</strong> <span id="preview-entity-name">{{ vendor.entity_name if vendor else 'None' }}</span></p>
+        <p><strong>Phone:</strong> <span id="preview-phone-number">{{ vendor.phone_number if vendor else 'None' }}</span></p>
+        <p><strong>Email:</strong> <span id="preview-email-id">{{ vendor.email_id if vendor else 'None' }}</span></p>
+        <p><strong>Zone:</strong> <span id="preview-zone">{{ vendor.zone if vendor else 'None' }}</span></p>
+        <p><strong>Ward:</strong> <span id="preview-ward">{{ vendor.ward if vendor else 'None' }}</span></p>
+        <p><strong>Address:</strong> <span id="preview-address">{{ vendor.address if vendor else 'None' }}</span></p>
+        <p><strong>Dry Waste Collection:</strong> <span id="preview-quantity">None</span> KG</p>
+        <p><strong>Collection Address:</strong> <span id="preview-current-address">Not set</span></p>
+        <p class="geolocation">Lat: <span id="preview-geo-lat">N/A</span>, Lon: <span id="preview-geo-lon">N/A</span></p>
+        <p><strong>Photo:</strong> <span id="preview-photo">No photo</span></p>
+        <div id="photo-preview-container" style="display: none; margin-top: 10px;">
+          <img id="photo-preview" src="" alt="Captured Photo" style="max-width: 100%; height: auto; border-radius: 8px; border: 2px solid #28a745; cursor: pointer;" onclick="openPhotoModal()">
+          <p style="font-size: 12px; color: #666; margin-top: 5px;">Click photo to view full size</p>
+        </div>
+      </div>
+      <a href="{{ url_for('collector_logout') }}" class="logout-link">Logout</a>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="card" style="text-align: center;">
+      <button type="submit" form="wasteForm" style="width: 100%; padding: 15px; background: #28a745; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 600; cursor: pointer;">
+        ✅ Submit Collection
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let video=null, stream=null;
+
+  async function loadCameras() {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const select = document.getElementById("cameraSelect");
+    select.innerHTML = "";
+    devices.forEach(d => {
+      if (d.kind === "videoinput") {
+        const opt = document.createElement("option");
+        opt.value = d.deviceId;
+        opt.text = d.label || `Camera ${select.length+1}`;
+        select.appendChild(opt);
+      }
+    });
+  }
+
+  async function scanQR() {
+    const deviceId = document.getElementById("cameraSelect").value;
+    if (stream) stopScanning();
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: deviceId ? { deviceId: { exact: deviceId } } : true
+      });
+      video = document.getElementById("video");
+      video.srcObject = stream;
+      video.play();
+      document.getElementById("video-container").style.display="block";
+      scan();
+    } catch(err) {
+      alert("Camera error: " + err.message);
+    }
+  }
+
+  function scan() {
+    const canvas=document.getElementById("canvas");
+    const ctx=canvas.getContext("2d");
+    if (!video.videoWidth) { requestAnimationFrame(scan); return; }
+    canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const code=jsQR(img.data,img.width,img.height);
+    if (code) {
+      try {
+        const url=new URL(code.data);
+        const vendorId=url.searchParams.get("vendor_id");
+        if (vendorId) {
+          document.getElementById("scanned-vendor-id").textContent=vendorId;
+          document.getElementById("vendor_id").value=vendorId;
+
+          // 🔥 Fetch vendor details automatically
+          fetchVendorDetails(vendorId);
+
+          stopScanning();
+        }
+      } catch(e){ console.log("Invalid QR"); }
+    }
+    requestAnimationFrame(scan);
+  }
+
+  function stopScanning(){
+    if (stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+    document.getElementById("video-container").style.display="none";
+  }
+
+  function fetchVendorDetails(vendorId) {
+    fetch(`/get_vendor_details?vendor_id=${vendorId}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.error) { alert(data.error); return; }
+        // Fill hidden fields
+        document.getElementById("vendor_id").value = vendorId;
+        document.getElementById("entity_name").value = data.entity_name;
+        document.getElementById("phone_number").value = data.phone_number;
+        document.getElementById("email_id").value = data.email_id;
+        document.getElementById("zone").value = data.zone;
+        document.getElementById("ward").value = data.ward;
+        document.getElementById("address").value = data.address;
+
+        // Update preview
+        document.getElementById("preview-vendor-id").textContent = vendorId;
+        document.getElementById("preview-entity-name").textContent = data.entity_name;
+        document.getElementById("preview-phone-number").textContent = data.phone_number;
+        document.getElementById("preview-email-id").textContent = data.email_id;
+        document.getElementById("preview-zone").textContent = data.zone;
+        document.getElementById("preview-ward").textContent = data.ward;
+        document.getElementById("preview-address").textContent = data.address;
+      })
+      .catch(err => alert("Error fetching vendor details: " + err.message));
+  }
+
+  function isNumberKey(evt) {
+    var charCode = (evt.which) ? evt.which : evt.keyCode;
+    // Allow: backspace, delete, tab, escape, enter, decimal point
+    if (charCode == 46 || charCode == 8 || charCode == 9 || charCode == 27 || charCode == 13 || 
+        (charCode >= 48 && charCode <= 57)) {
+      return true;
+    }
+    return false;
+  }
+
+  function validateQuantity(input) {
+    // Remove any non-numeric characters except decimal point
+    input.value = input.value.replace(/[^0-9.]/g, '');
+    
+    // Prevent multiple decimal points
+    if ((input.value.match(/\./g) || []).length > 1) {
+      input.value = input.value.slice(0, -1);
+    }
+    
+    // Prevent decimal point at the beginning
+    if (input.value.startsWith('.')) {
+      input.value = '0' + input.value;
+    }
+    
+    // Update preview
+    document.getElementById("preview-quantity").textContent = input.value || "None";
+  }
+
+  function getCurrentLocation() {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by this browser.");
+      return;
+    }
+
+    const button = event.target;
+    const originalText = button.textContent;
+    button.textContent = "🔄 Getting...";
+    button.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+      function(position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        
+        // Update geolocation fields
+        document.getElementById("geo_lat").value = lat;
+        document.getElementById("geo_lon").value = lon;
+        document.getElementById("preview-geo-lat").textContent = lat.toFixed(6);
+        document.getElementById("preview-geo-lon").textContent = lon.toFixed(6);
+        
+        // Get address from coordinates using reverse geocoding
+        getAddressFromCoordinates(lat, lon);
+        
+        button.textContent = originalText;
+        button.disabled = false;
+      },
+      function(error) {
+        alert("Error getting location: " + error.message);
+        button.textContent = originalText;
+        button.disabled = false;
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 60000
+      }
+    );
+  }
+
+  function getAddressFromCoordinates(lat, lon) {
+    // Using OpenStreetMap Nominatim API for reverse geocoding
+    const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1`;
+    
+    fetch(url)
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.display_name) {
+          const address = data.display_name;
+          document.getElementById("current_address").value = address;
+          document.getElementById("preview-current-address").textContent = address;
+        } else {
+          document.getElementById("current_address").value = `${lat}, ${lon}`;
+          document.getElementById("preview-current-address").textContent = `${lat}, ${lon}`;
+        }
+      })
+      .catch(error => {
+        console.log("Error getting address:", error);
+        document.getElementById("current_address").value = `${lat}, ${lon}`;
+        document.getElementById("preview-current-address").textContent = `${lat}, ${lon}`;
+      });
+  }
+
+  let cameraStream = null;
+  let currentLocation = null;
+
+  function openCamera() {
+    const modal = document.getElementById("cameraModal");
+    const video = document.getElementById("cameraVideo");
+    
+    modal.style.display = "block";
+    
+    // Get camera access
+    navigator.mediaDevices.getUserMedia({ 
+      video: { 
+        facingMode: 'environment', // Use back camera on mobile
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      } 
+    })
+    .then(stream => {
+      cameraStream = stream;
+      video.srcObject = stream;
+      
+      // Get current location for overlay
+      getCameraLocation();
+    })
+    .catch(error => {
+      alert("Error accessing camera: " + error.message);
+      closeCamera();
+    });
+  }
+
+  function closeCamera() {
+    const modal = document.getElementById("cameraModal");
+    const video = document.getElementById("cameraVideo");
+    
+    modal.style.display = "none";
+    
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+    }
+    
+    video.srcObject = null;
+  }
+
+  function capturePhoto() {
+    const video = document.getElementById("cameraVideo");
+    const canvas = document.getElementById("cameraCanvas");
+    const photoInput = document.getElementById("photo");
+    
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0);
+    
+    // Add location overlay to the photo
+    if (currentLocation) {
+      const lat = currentLocation.lat;
+      const lon = currentLocation.lon;
+      const timestamp = new Date().toLocaleString();
+      
+      // Create location overlay
+      const overlayHeight = 120;
+      const overlayWidth = canvas.width;
+      
+      // Semi-transparent background
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+      ctx.fillRect(0, canvas.height - overlayHeight, overlayWidth, overlayHeight);
+      
+      // White text
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 16px Arial';
+      ctx.textAlign = 'left';
+      
+      // Location text
+      const locationText = document.getElementById("currentLocationText").textContent;
+      ctx.fillText('📍 ' + locationText, 15, canvas.height - overlayHeight + 25);
+      
+      // Coordinates
+      ctx.font = '14px Arial';
+      ctx.fillText(`Lat: ${lat.toFixed(6)}° Long: ${lon.toFixed(6)}°`, 15, canvas.height - overlayHeight + 50);
+      
+      // Timestamp
+      ctx.fillText(`📅 ${timestamp}`, 15, canvas.height - overlayHeight + 75);
+      
+      // Collection info
+      ctx.fillText('🗑️ Dry Waste Collection', 15, canvas.height - overlayHeight + 100);
+    }
+    
+    // Convert canvas to blob and set as file input
+    canvas.toBlob(blob => {
+      const file = new File([blob], 'camera_photo.jpg', { type: 'image/jpeg' });
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      photoInput.files = dataTransfer.files;
+      
+      // Create preview image
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const previewImg = document.getElementById("photo-preview");
+        const previewContainer = document.getElementById("photo-preview-container");
+        const fullPhoto = document.getElementById("fullPhoto");
+        
+        previewImg.src = e.target.result;
+        fullPhoto.src = e.target.result;
+        previewContainer.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+      
+      // Update preview text
+      document.getElementById("preview-photo").textContent = "Photo captured with location";
+      
+      // Close camera
+      closeCamera();
+      
+      alert("Photo captured successfully with location overlay!");
+    }, 'image/jpeg', 0.8);
+  }
+
+  function openPhotoModal() {
+    document.getElementById("photoModal").style.display = "block";
+  }
+
+  function closePhotoModal() {
+    document.getElementById("photoModal").style.display = "none";
+  }
+
+  function getCameraLocation() {
+    if (!navigator.geolocation) {
+      document.getElementById("currentLocationText").textContent = "Location not supported";
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      function(position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        currentLocation = { lat, lon };
+        
+        // Update coordinates display
+        document.getElementById("currentCoordinates").textContent = `Lat ${lat.toFixed(6)}° Long ${lon.toFixed(6)}°`;
+        
+        // Get address
+        getCameraAddress(lat, lon);
+      },
+      function(error) {
+        document.getElementById("currentLocationText").textContent = "Location access denied";
+        document.getElementById("currentCoordinates").textContent = "Enable location services";
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 5000,
+        maximumAge: 0
+      }
+    );
+  }
+
+  function getCameraAddress(lat, lon) {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1`;
+    
+    fetch(url)
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.display_name) {
+          document.getElementById("currentLocationText").textContent = data.display_name;
+        } else {
+          document.getElementById("currentLocationText").textContent = `${lat}, ${lon}`;
+        }
+      })
+      .catch(error => {
+        document.getElementById("currentLocationText").textContent = `${lat}, ${lon}`;
+      });
+  }
+
+  function handleQRUpload(input) {
+    console.log("Upload function called");
+    alert("File selected: " + (input.files[0] ? input.files[0].name : "No file"));
+    const file = input.files[0];
+    if (!file) {
+      console.log("No file selected");
+      return;
+    }
+    console.log("File selected:", file.name, file.type);
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      console.log("File read successfully");
+      const img = new Image();
+      img.onload = function() {
+        console.log("Image loaded:", img.width, "x", img.height);
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        console.log("Image data extracted, scanning QR...");
+        
+        if (typeof jsQR === 'undefined') {
+          alert("QR scanning library not loaded. Please refresh the page and try again.");
+          return;
+        }
+        
+        const code = jsQR(imageData.data, imageData.width, imageData.height);
+        
+        if (code) {
+          console.log("QR code found:", code.data);
+          try {
+            // Handle both URL format and direct vendor_id format
+            let vendorId = null;
+            
+            if (code.data.includes("vendor_id=")) {
+              // URL format: http://localhost:5000/collector_form?vendor_id=1
+              const url = new URL(code.data);
+              vendorId = url.searchParams.get("vendor_id");
+            } else if (/^\d+$/.test(code.data)) {
+              // Direct vendor ID format: just "1"
+              vendorId = code.data;
+            }
+            
+            if (vendorId) {
+              console.log("Vendor ID extracted:", vendorId);
+              document.getElementById("scanned-vendor-id").textContent = vendorId;
+              document.getElementById("vendor_id").value = vendorId;
+              fetchVendorDetails(vendorId);
+              alert("QR Code scanned successfully! Vendor ID: " + vendorId);
+            } else {
+              console.log("No vendor_id found in QR data:", code.data);
+              alert("Invalid QR code format. Expected URL with vendor_id or direct vendor ID. Found: " + code.data);
+            }
+          } catch(e) {
+            console.log("Error parsing QR data:", e);
+            alert("Invalid QR code data: " + e.message);
+          }
+        } else {
+          console.log("No QR code found in image");
+          alert("No QR code found in the image. Please make sure the image contains a valid QR code.");
+        }
+      };
+      img.onerror = function() {
+        console.log("Error loading image");
+        alert("Error loading image file");
+      };
+      img.src = e.target.result;
+    };
+    reader.onerror = function() {
+      console.log("Error reading file");
+      alert("Error reading file");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  loadCameras();
+</script>
+</body>
+</html>

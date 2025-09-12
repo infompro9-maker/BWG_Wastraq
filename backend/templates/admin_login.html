@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MMP Admin Portal - Administrator Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #2d3748;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #d63384 0%, #e83e8c 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(214, 51, 132, 0.3);
+        }
+
+        .org-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #d63384;
+            margin-bottom: 4px;
+        }
+
+        .portal-title {
+            font-size: 0.9rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 
+                0 4px 6px -1px rgba(0, 0, 0, 0.1),
+                0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+            width: 100%;
+            max-width: 420px;
+            transition: all 0.3s ease;
+        }
+
+        .login-container:hover {
+            box-shadow: 
+                0 10px 15px -3px rgba(0, 0, 0, 0.1),
+                0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .login-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .security-notice {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 24px;
+            font-size: 0.85rem;
+            color: #856404;
+            text-align: center;
+        }
+
+        .security-notice::before {
+            content: "🔒 ";
+            font-size: 1rem;
+        }
+
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            list-style: none;
+            font-size: 0.9rem;
+        }
+
+        .error::before {
+            content: "⚠️ ";
+            font-size: 1rem;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            color: #374151;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        input {
+            padding: 14px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            color: #374151;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #d63384;
+            box-shadow: 0 0 0 3px rgba(214, 51, 132, 0.1);
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 4px;
+        }
+
+        .password-toggle:hover {
+            color: #374151;
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #d63384 0%, #e83e8c 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 8px;
+        }
+
+        .login-btn:hover {
+            background: linear-gradient(135deg, #c02d75 0%, #d63384 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(214, 51, 132, 0.3);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .back-link {
+            color: #6b7280;
+            text-align: center;
+            display: block;
+            margin-top: 24px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+        }
+
+        .back-link:hover {
+            color: #374151;
+        }
+
+        .footer-info {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+
+        /* Desktop Large Screens */
+        @media (min-width: 1200px) {
+            body {
+                padding: 40px;
+            }
+            
+            .header {
+                margin-bottom: 40px;
+            }
+            
+            .login-container {
+                max-width: 450px;
+                padding: 50px 40px;
+            }
+            
+            .logo {
+                width: 70px;
+                height: 70px;
+                font-size: 1.7rem;
+            }
+            
+            .org-name {
+                font-size: 1.5rem;
+            }
+            
+            .login-title {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Tablet Landscape */
+        @media (max-width: 1024px) and (min-width: 769px) {
+            body {
+                padding: 24px;
+            }
+            
+            .header {
+                margin-bottom: 35px;
+            }
+            
+            .login-container {
+                max-width: 440px;
+                padding: 40px 32px;
+            }
+        }
+
+        /* Tablet Portrait */
+        @media (max-width: 768px) {
+            body {
+                padding: 20px;
+                flex-direction: column;
+            }
+            
+            .header {
+                margin-bottom: 25px;
+                max-width: 100%;
+            }
+            
+            .login-container {
+                max-width: 100%;
+                padding: 32px 24px;
+            }
+            
+            .org-name {
+                font-size: 1.2rem;
+            }
+            
+            .login-title {
+                font-size: 1.3rem;
+            }
+            
+            .logo {
+                width: 55px;
+                height: 55px;
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Mobile Large */
+        @media (max-width: 640px) {
+            body {
+                padding: 16px;
+            }
+            
+            .header {
+                margin-bottom: 20px;
+            }
+            
+            .login-container {
+                padding: 28px 20px;
+            }
+            
+            .org-name {
+                font-size: 1.1rem;
+            }
+            
+            .login-title {
+                font-size: 1.2rem;
+            }
+            
+            .login-subtitle {
+                font-size: 0.85rem;
+            }
+            
+            .logo {
+                width: 50px;
+                height: 50px;
+                font-size: 1.3rem;
+            }
+            
+            input {
+                padding: 12px 14px;
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+            
+            .login-btn {
+                padding: 12px;
+                font-size: 0.95rem;
+            }
+        }
+
+        /* Mobile Medium */
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+            
+            .header {
+                margin-bottom: 15px;
+            }
+            
+            .login-container {
+                padding: 24px 16px;
+            }
+            
+            .org-name {
+                font-size: 1rem;
+            }
+            
+            .login-title {
+                font-size: 1.1rem;
+            }
+            
+            .login-subtitle {
+                font-size: 0.8rem;
+            }
+            
+            .logo {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2rem;
+            }
+            
+            .security-notice {
+                padding: 10px;
+                font-size: 0.8rem;
+            }
+            
+            input {
+                padding: 10px 12px;
+                font-size: 16px;
+            }
+            
+            .login-btn {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            .back-link {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Mobile Small */
+        @media (max-width: 360px) {
+            body {
+                padding: 8px;
+            }
+            
+            .login-container {
+                padding: 20px 12px;
+            }
+            
+            .org-name {
+                font-size: 0.95rem;
+            }
+            
+            .login-title {
+                font-size: 1rem;
+            }
+            
+            .logo {
+                width: 40px;
+                height: 40px;
+                font-size: 1.1rem;
+            }
+            
+            input {
+                padding: 8px 10px;
+            }
+            
+            .login-btn {
+                padding: 8px;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Landscape Orientation */
+        @media (max-height: 600px) and (orientation: landscape) {
+            body {
+                padding: 10px;
+            }
+            
+            .header {
+                margin-bottom: 10px;
+            }
+            
+            .login-container {
+                padding: 20px;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+            
+            .logo {
+                width: 40px;
+                height: 40px;
+                font-size: 1.1rem;
+            }
+            
+            .org-name {
+                font-size: 1rem;
+            }
+            
+            .login-title {
+                font-size: 1.1rem;
+            }
+            
+            .login-header {
+                margin-bottom: 20px;
+                padding-bottom: 15px;
+            }
+            
+            form {
+                gap: 15px;
+            }
+        }
+
+        /* High DPI displays */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .login-container {
+                border-width: 0.5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="org-name">Namma Mysore Foundation</div>
+        <div class="portal-title">Administrator Portal</div>
+    </div>
+
+    <div class="login-container">
+        <div class="login-header">
+            <div class="login-title">Administrator Login</div>
+        </div>
+
+        <div class="security-notice">
+            Secure foundation portal - Authorized personnel only
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="error">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="form-group">
+                <label for="username">Username or Email <span class="required">*</span></label>
+                <input type="text" id="username" name="username" placeholder="Enter username or email address" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password <span class="required">*</span></label>
+                <div class="password-container">
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword()">👁️</button>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn">Sign In to Admin Portal</button>
+        </form>
+
+        <a href="{{ url_for('home') }}" class="back-link">← Back to Main Portal</a>
+
+    </div>
+
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = document.querySelector('.password-toggle');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.textContent = '👁️';
+            }
+        }
+    </script>
+</body>
+</html>
