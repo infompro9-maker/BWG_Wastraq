@@ -509,26 +509,26 @@
             Secure collector portal - Authorized personnel only
         </div>
 
-        {% with messages = get_flashed_messages() %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 <ul class="error">
-                    {% for message in messages %}
-                        <li>{{ message }}</li>
+                    {% for category, message in messages %}
+                        <li class="{% if category == 'error' %}error{% else %}success{% endif %}">{{ message|e }}</li>
                     {% endfor %}
                 </ul>
             {% endif %}
         {% endwith %}
 
-        <form method="POST">
+        <form method="POST" action="{{ url_for('collector_login')|e }}">
             <div class="form-group">
                 <label for="login_mobile_number">Mobile Number <span class="required">*</span></label>
-                <input type="text" id="login_mobile_number" name="mobile_number" placeholder="Enter your mobile number" required autocomplete="off">
+                <input type="text" id="login_mobile_number" name="mobile_number" placeholder="Enter your mobile number" autocomplete="off">
             </div>
 
             <div class="form-group">
                 <label for="password">Password <span class="required">*</span></label>
                 <div class="password-container">
-                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="new-password">
                     <button type="button" class="password-toggle" onclick="togglePassword()">👁️</button>
                 </div>
             </div>
@@ -536,8 +536,11 @@
             <button type="submit" class="login-btn">Sign In to Collector Portal</button>
         </form>
 
-        <a href="{{ url_for('home') }}" class="back-link">← Back to Main Portal</a>
+        <a href="{{ url_for('home')|e }}" class="back-link">← Back to Main Portal</a>
 
+        <div class="footer-info">
+            &copy; 2025 Namma Mysore Foundation. All rights reserved.
+        </div>
     </div>
 
     <script>
@@ -545,12 +548,18 @@
             const passwordInput = document.getElementById('password');
             const toggleBtn = document.querySelector('.password-toggle');
             
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                toggleBtn.textContent = '🙈';
-            } else {
-                passwordInput.type = 'password';
-                toggleBtn.textContent = '👁️';
+            try {
+                if (passwordInput && toggleBtn) {
+                    if (passwordInput.type === 'password') {
+                        passwordInput.type = 'text';
+                        toggleBtn.textContent = '🙈';
+                    } else {
+                        passwordInput.type = 'password';
+                        toggleBtn.textContent = '👁️';
+                    }
+                }
+            } catch (error) {
+                console.error('Error toggling password visibility:', error);
             }
         }
     </script>

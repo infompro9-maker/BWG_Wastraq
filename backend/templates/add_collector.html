@@ -554,18 +554,18 @@
                 
                 <form method="POST">
                     <div class="form-group">
-                        <label for="add_collector_name" class="form-label">Collector Name</label>
-                        <input type="text" id="add_collector_name" name="collector_name" class="form-input" required placeholder="Enter collector's full name" autocomplete="off">
+                        <label for="collector_name" class="form-label">Collector Name</label>
+                        <input type="text" id="collector_name" name="collector_name" class="form-input" placeholder="Enter collector's full name" autocomplete="off">
                     </div>
                     
                     <div class="form-group">
-                        <label for="add_mobile_number" class="form-label">Mobile Number</label>
-                        <input type="tel" id="add_mobile_number" name="mobile_number" class="form-input" required placeholder="Enter mobile number" autocomplete="off">
+                        <label for="mobile_number" class="form-label">Mobile Number</label>
+                        <input type="tel" id="mobile_number" name="mobile_number" class="form-input" placeholder="Enter mobile number" autocomplete="off">
                     </div>
                     
                     <div class="form-group">
-                        <label for="add_password" class="form-label">Set Password</label>
-                        <input type="password" id="add_password" name="password" class="form-input" required placeholder="Enter secure password" autocomplete="new-password">
+                        <label for="password" class="form-label">Set Password</label>
+                        <input type="password" id="password" name="password" class="form-input" placeholder="Enter password" autocomplete="new-password">
                     </div>
                     
                     <div class="form-actions">
@@ -581,17 +581,35 @@
         // Clear form fields on page load to prevent contamination
         document.addEventListener('DOMContentLoaded', function() {
             // Clear all form inputs
-            const inputs = document.querySelectorAll('input[type="text"], input[type="tel"], input[type="email"], input[type="password"]');
+            const inputs = document.querySelectorAll('input[type="text"], input[type="tel"], input[type="password"]');
             inputs.forEach(input => {
-                if (input.type !== 'password' || input.id === 'add_password') {
-                    input.value = '';
-                }
+                input.value = '';
             });
             
             // Prevent autofill contamination
-            document.getElementById('add_mobile_number').setAttribute('autocomplete', 'off');
-            document.getElementById('add_collector_name').setAttribute('autocomplete', 'off');
+            document.getElementById('collector_name').setAttribute('autocomplete', 'off');
+            document.getElementById('mobile_number').setAttribute('autocomplete', 'off');
         });
+
+        function validateForm(event) {
+            // Validation disabled - form will always submit
+            return true;
+        }
+
+        function validateText(input, fieldName) {
+            // Validation disabled
+            return true;
+        }
+
+        function validatePhone(input) {
+            // Validation disabled
+            return true;
+        }
+
+        function validatePassword(input) {
+            // Validation disabled
+            return true;
+        }
     </script>
 </body>
 </html>

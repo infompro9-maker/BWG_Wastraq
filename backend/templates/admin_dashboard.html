@@ -615,18 +615,8 @@
             letter-spacing: 0.5px;
         }
         
-        .role-super_admin {
-            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-            color: white;
-        }
-        
         .role-admin {
             background: linear-gradient(135deg, #2c5aa0 0%, #1e3a8a 100%);
-            color: white;
-        }
-        
-        .role-moderator {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
             color: white;
         }
         
@@ -636,7 +626,7 @@
         }
     </style>
 </head>
-<body>
+<body data-show-admin-section="{% if show_admin_section %}true{% else %}false{% endif %}">
     <div class="container">
         <!-- Hoverable Sidebar -->
         <div class="sidebar">
@@ -697,18 +687,20 @@
             </div>
             
             <!-- Flash Messages -->
-        {% with messages = get_flashed_messages() %}
-            {% if messages %}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
                     <div class="flash-messages">
-                    {% for message in messages %}
-                            <div class="flash flash-success">{{ message }}</div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
+                        {% for category, message in messages %}
+                            <div class="flash {% if category == 'error' %}flash-error{% else %}flash-success{% endif %}">
+                                {{ message|e }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
 
             <!-- Dashboard Section -->
-            <div id="dashboard-section" class="content-section">
+            <div id="dashboard-section" class="content-section" style="display: {% if not show_admin_section %}block{% else %}none{% endif %};">
                 <div class="content-grid">
                     <!-- Vendors Card -->
                     <div class="card">
@@ -718,39 +710,44 @@
                         </div>
                         <p style="color: #6b7280; margin-bottom: 20px;">Manage waste collection vendors and their QR codes</p>
                         <div class="table-container">
-            <table>
+                            {% if vendors %}
+                            <table>
                                 <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Entity Name</th>
-                    <th>Zone</th>
-                    <th>Ward</th>
-                    <th>Actions</th>
-                </tr>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Entity Name</th>
+                                        <th>Zone</th>
+                                        <th>Ward</th>
+                                        <th>Actions</th>
+                                    </tr>
                                 </thead>
                                 <tbody>
-                {% for vendor in vendors %}
-                    <tr>
-                        <td>{{ vendor.id }}</td>
-                        <td>{{ vendor.entity_name }}</td>
-                        <td>{{ vendor.zone }}</td>
-                        <td>{{ vendor.ward }}</td>
+                                    {% for vendor in vendors %}
+                                    <tr>
+                                        <td>{{ vendor.id }}</td>
+                                        <td>{{ vendor.entity_name|default('N/A')|e }}</td>
+                                        <td>{{ vendor.zonenumber|default('N/A')|e }}</td>
+                                        <td>{{ vendor.wardnumber|default('N/A')|e }}</td>
                                         <td>
                                             <div class="action-buttons">
                                                 <a href="{{ url_for('edit_vendor', vendor_id=vendor.id) }}" class="btn btn-primary">Edit</a>
-                                                <a href="{{ url_for('download_vendor_qr', vendor_id=vendor.id) }}" class="btn btn-success">Download QR</a>
+                                                <a href="{{ url_for('download_qr', vendor_id=vendor.id) }}" class="btn">Download QR</a>
+                                                <button onclick="deleteVendor({{ vendor.id }}, '{{ vendor.entity_name|default('Vendor')|e|replace("'", "\\'") }}')" class="btn btn-danger">Delete</button>
                                             </div>
-                        </td>
-                    </tr>
-                {% endfor %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
                                 </tbody>
-            </table>
+                            </table>
+                            {% else %}
+                            <p style="color: #6b7280;">No vendors available.</p>
+                            {% endif %}
                         </div>
                         <div style="margin-top: 20px;">
                             <a href="{{ url_for('add_vendor') }}" class="btn btn-primary">+ Add New Vendor</a>
-                            <a href="{{ url_for('download_qr_codes') }}" class="btn btn-success">📦 Download All QR Codes</a>
+                            <a href="{{ url_for('download_all_qr') }}" class="btn btn-success">📦 Download All QR Codes</a>
                         </div>
-        </div>
+                    </div>
 
                     <!-- Collectors Card -->
                     <div class="card">
@@ -760,32 +757,35 @@
                         </div>
                         <p style="color: #6b7280; margin-bottom: 20px;">Manage waste collection personnel</p>
                         <div class="table-container">
-            <table>
+                            {% if collectors %}
+                            <table>
                                 <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                                        <th>Phone</th>
-                                        <th>Email</th>
-                    <th>Actions</th>
-                </tr>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Mobile Number</th>
+                                        <th>Actions</th>
+                                    </tr>
                                 </thead>
                                 <tbody>
-                {% for collector in collectors %}
-                    <tr>
-                        <td>{{ collector.id }}</td>
-                                        <td>{{ collector.collector_name }}</td>
-                                        <td>{{ collector.mobile_number }}</td>
-                                        <td>-</td>
+                                    {% for collector in collectors %}
+                                    <tr>
+                                        <td>{{ collector.id }}</td>
+                                        <td>{{ collector.collector_name|default('N/A')|e }}</td>
+                                        <td>{{ collector.mobile_number|default('N/A')|e }}</td>
                                         <td>
                                             <div class="action-buttons">
                                                 <a href="{{ url_for('edit_collector', collector_id=collector.id) }}" class="btn btn-primary">Edit</a>
+                                                <button onclick="deleteCollector({{ collector.id }}, '{{ collector.collector_name|default('Collector')|e|replace("'", "\\'") }}')" class="btn btn-danger">Delete</button>
                                             </div>
                                         </td>
-                    </tr>
-                {% endfor %}
+                                    </tr>
+                                    {% endfor %}
                                 </tbody>
-            </table>
+                            </table>
+                            {% else %}
+                            <p style="color: #6b7280;">No collectors available.</p>
+                            {% endif %}
                         </div>
                         <div style="margin-top: 20px;">
                             <a href="{{ url_for('add_collector') }}" class="btn btn-primary">+ Add New Collector</a>
@@ -805,6 +805,7 @@
                     
                     <!-- Admins Table -->
                     <div class="table-container">
+                        {% if admins %}
                         <table>
                             <thead>
                                 <tr>
@@ -820,28 +821,31 @@
                                 {% for admin in admins %}
                                 <tr>
                                     <td>{{ admin.id }}</td>
-                                    <td>{{ admin.name or 'N/A' }}</td>
-                                    <td>{{ admin.username }}</td>
-                                    <td>{{ admin.email or 'N/A' }}</td>
+                                    <td>{{ admin.name|default('N/A')|e }}</td>
+                                    <td>{{ admin.username|default('N/A')|e }}</td>
+                                    <td>{{ admin.email|default('N/A')|e }}</td>
                                     <td>
-                                        <span class="role-badge role-{{ admin.role or 'admin' }}">
-                                            {{ admin.role or 'admin' }}
+                                        <span class="role-badge role-{{ admin.role|default('admin')|e }}">
+                                            {{ admin.role|default('admin')|e }}
                                         </span>
                                     </td>
                                     <td>
                                         <div class="action-buttons">
-                                            <button class="btn btn-warning btn-sm" onclick="openResetPasswordModal({{ admin.id }}, '{{ admin.name or admin.username }}')" title="Reset Password">
+                                            <button class="btn btn-warning btn-sm" onclick="openResetPasswordModal('{{ admin.id }}', '{{ (admin.name|default(admin.username))|e|replace("'", "\\'") }}')" title="Reset Password">
                                                 🔑
                                             </button>
-                                            <button class="btn btn-danger btn-sm" onclick="deleteAdmin({{ admin.id }})" title="Delete Admin">
+                                            <button class="btn btn-danger btn-sm" onclick="deleteAdmin('{{ admin.id }}', '{{ (admin.name|default(admin.username))|e|replace("'", "\\'") }}')" title="Delete Admin">
                                                 🗑️
                                             </button>
                                         </div>
                                     </td>
-                    </tr>
-                {% endfor %}
+                                </tr>
+                                {% endfor %}
                             </tbody>
-            </table>
+                        </table>
+                        {% else %}
+                        <p style="color: #6b7280;">No administrators available.</p>
+                        {% endif %}
                     </div>
                     
                     <div style="margin-top: 20px;">
@@ -850,7 +854,7 @@
                 </div>
             </div>
         </div>
-        </div>
+    </div>
 
     <!-- Add Admin Modal -->
     <div id="addAdminModal" class="modal">
@@ -859,26 +863,24 @@
                 <h3 class="modal-title">Add New Administrator</h3>
                 <button class="close-btn" onclick="closeAddAdminModal()">&times;</button>
             </div>
-            <form method="POST" action="{{ url_for('add_admin') }}">
+            <form method="POST" action="{{ url_for('add_admin') }}" onsubmit="return validateAddAdminForm()">
                 <div class="form-group">
                     <label class="form-label" for="admin_name">Administrator Name</label>
-                    <input type="text" id="admin_name" name="admin_name" class="form-input" required>
+                    <input type="text" id="admin_name" name="name" class="form-input" autocomplete="off">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="admin_email">Email Address</label>
-                    <input type="email" id="admin_email" name="admin_email" class="form-input" required>
+                    <input type="email" id="admin_email" name="email" class="form-input" autocomplete="off">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="admin_password">Password</label>
-                    <input type="password" id="admin_password" name="admin_password" class="form-input" required>
+                    <input type="password" id="admin_password" name="password" class="form-input" autocomplete="new-password">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="admin_role">Role</label>
-                    <select id="admin_role" name="admin_role" class="form-input" required>
+                    <select id="admin_role" name="role" class="form-input">
                         <option value="">Select Role</option>
-                        <option value="super_admin">Super Administrator</option>
                         <option value="admin">Administrator</option>
-                        <option value="moderator">Moderator</option>
                     </select>
                 </div>
                 <div class="form-actions">
@@ -887,7 +889,7 @@
                 </div>
             </form>
         </div>
-        </div>
+    </div>
 
     <!-- Reset Password Modal -->
     <div id="resetPasswordModal" class="modal">
@@ -896,22 +898,21 @@
                 <h3 class="modal-title">Reset Password</h3>
                 <button class="close-btn" onclick="closeResetPasswordModal()">&times;</button>
             </div>
-            <form method="POST" action="{{ url_for('reset_admin_password') }}">
-                <input type="hidden" id="reset_admin_id" name="admin_id" value="">
+            <form method="POST" action="" onsubmit="return validateResetPasswordForm()" id="resetPasswordForm">
                 <div class="form-group">
                     <label class="form-label" for="admin_name_display">Administrator</label>
                     <input type="text" id="admin_name_display" class="form-input" readonly style="background: #f3f4f6;">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="new_password">New Password</label>
-                    <input type="password" id="new_password" name="new_password" class="form-input" required placeholder="Enter new password">
+                    <input type="password" id="new_password" name="new_password" class="form-input" placeholder="Enter new password" autocomplete="new-password">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="confirm_password">Confirm Password</label>
-                    <input type="password" id="confirm_password" class="form-input" required placeholder="Confirm new password">
+                    <input type="password" id="confirm_password" class="form-input" placeholder="Confirm new password" autocomplete="new-password">
                 </div>
                 <div class="form-actions">
-                    <button type="button" class="btn btn-secondary" onclick="closeResetPasswordModal()">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="closeResetPasswordModal()">Cancel</button>
                     <button type="submit" class="btn btn-warning">Reset Password</button>
                 </div>
             </form>
@@ -920,39 +921,36 @@
     
     <script>
         function showSection(sectionName) {
-            // Hide all sections
             const sections = document.querySelectorAll('.content-section');
             sections.forEach(section => section.style.display = 'none');
             
-            // Remove active class from all menu links
             const menuLinks = document.querySelectorAll('.menu-link');
             menuLinks.forEach(link => link.classList.remove('active'));
             
-            // Show selected section
             document.getElementById(sectionName + '-section').style.display = 'block';
             
-            // Add active class to clicked menu link
-            event.target.classList.add('active');
+            const activeLink = document.querySelector(`a[href="#${sectionName}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
         }
         
-        // Set active state based on current section
         document.addEventListener('DOMContentLoaded', function() {
-            {% if show_admin_section %}
-            // Show admin section and set active state
-            const sections = document.querySelectorAll('.content-section');
-            sections.forEach(section => section.style.display = 'none');
-            
-            const menuLinks = document.querySelectorAll('.menu-link');
-            menuLinks.forEach(link => link.classList.remove('active'));
-            
-            document.getElementById('admins-section').style.display = 'block';
-            
-            // Find and activate the admin menu link
-            const adminLink = document.querySelector('a[href*="section=admins"]');
-            if (adminLink) {
-                adminLink.classList.add('active');
+            const showAdminSection = document.body.dataset.showAdminSection === 'true';
+            if (showAdminSection) {
+                const sections = document.querySelectorAll('.content-section');
+                sections.forEach(section => section.style.display = 'none');
+                
+                const menuLinks = document.querySelectorAll('.menu-link');
+                menuLinks.forEach(link => link.classList.remove('active'));
+                
+                document.getElementById('admins-section').style.display = 'block';
+                
+                const adminLink = document.querySelector('a[href="#admins"]');
+                if (adminLink) {
+                    adminLink.classList.add('active');
+                }
             }
-            {% endif %}
         });
         
         function openAddAdminModal() {
@@ -961,73 +959,70 @@
         
         function closeAddAdminModal() {
             document.getElementById('addAdminModal').style.display = 'none';
+            document.getElementById('admin_name').value = '';
+            document.getElementById('admin_email').value = '';
+            document.getElementById('admin_password').value = '';
+            document.getElementById('admin_role').value = '';
         }
         
-        // Close modal when clicking outside
-        window.onclick = function(event) {
-            const addModal = document.getElementById('addAdminModal');
-            const resetModal = document.getElementById('resetPasswordModal');
-            if (event.target === addModal) {
-                addModal.style.display = 'none';
-            }
-            if (event.target === resetModal) {
-                resetModal.style.display = 'none';
-            }
+        function validateAddAdminForm() {
+            // All validation disabled
+            return true;
         }
         
-        // Password reset modal functions
         function openResetPasswordModal(adminId, adminName) {
-            document.getElementById('reset_admin_id').value = adminId;
             document.getElementById('admin_name_display').value = adminName;
+            document.getElementById('resetPasswordForm').action = `/admin/reset_password/${adminId}`;
             document.getElementById('resetPasswordModal').style.display = 'block';
         }
         
         function closeResetPasswordModal() {
             document.getElementById('resetPasswordModal').style.display = 'none';
-            // Clear form
             document.getElementById('new_password').value = '';
             document.getElementById('confirm_password').value = '';
         }
         
-        // Password confirmation validation
-        document.addEventListener('DOMContentLoaded', function() {
-            const resetForm = document.querySelector('#resetPasswordModal form');
-            if (resetForm) {
-                resetForm.addEventListener('submit', function(e) {
-                    const newPassword = document.getElementById('new_password').value;
-                    const confirmPassword = document.getElementById('confirm_password').value;
-                    
-                    if (newPassword !== confirmPassword) {
-                        e.preventDefault();
-                        alert('Passwords do not match!');
-                        return false;
-                    }
-                    
-                    if (newPassword.length < 3) {
-                        e.preventDefault();
-                        alert('Password must be at least 3 characters long!');
-                        return false;
-                    }
-                });
+        function validateResetPasswordForm() {
+            const newPassword = document.getElementById('new_password').value.trim();
+            const confirmPassword = document.getElementById('confirm_password').value.trim();
+            
+            if (!newPassword || newPassword.length < 8) {
+                alert('New password must be at least 8 characters long.');
+                return false;
             }
-        });
+            if (newPassword !== confirmPassword) {
+                alert('Passwords do not match!');
+                return false;
+            }
+            return true;
+        }
         
-        // Delete admin function
-        function deleteAdmin(adminId) {
-            if (confirm('Are you sure you want to delete this administrator? This action cannot be undone.')) {
-                // Create a form to submit the delete request
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = '/admin/delete_admin';
-                
-                const adminIdInput = document.createElement('input');
-                adminIdInput.type = 'hidden';
-                adminIdInput.name = 'admin_id';
-                adminIdInput.value = adminId;
-                
-                form.appendChild(adminIdInput);
-                document.body.appendChild(form);
-                form.submit();
+        window.onclick = function(event) {
+            const addModal = document.getElementById('addAdminModal');
+            const resetModal = document.getElementById('resetPasswordModal');
+            if (event.target === addModal) {
+                closeAddAdminModal();
+            }
+            if (event.target === resetModal) {
+                closeResetPasswordModal();
+            }
+        }
+        
+        function deleteAdmin(adminId, adminName) {
+            if (confirm(`Are you sure you want to delete administrator "${adminName}"? This action cannot be undone.`)) {
+                window.location.href = `/admin/delete_admin/${adminId}`;
+            }
+        }
+        
+        function deleteVendor(vendorId, vendorName) {
+            if (confirm(`Are you sure you want to delete vendor "${vendorName}"? This action cannot be undone.`)) {
+                window.location.href = `/admin/delete_vendor/${vendorId}`;
+            }
+        }
+        
+        function deleteCollector(collectorId, collectorName) {
+            if (confirm(`Are you sure you want to delete collector "${collectorName}"? This action cannot be undone.`)) {
+                window.location.href = `/admin/delete_collector/${collectorId}`;
             }
         }
     </script>

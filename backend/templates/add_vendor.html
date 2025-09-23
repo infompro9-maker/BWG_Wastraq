@@ -610,22 +610,42 @@
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="entity_name" class="form-label">Entity Name</label>
-                            <input type="text" id="entity_name" name="entity_name" class="form-input" required placeholder="Enter vendor entity name">
+                            <input type="text" id="entity_name" name="entity_name" class="form-input" placeholder="Enter vendor entity name">
                         </div>
                         
                         <div class="form-group">
-                            <label for="phone_number" class="form-label">Phone Number</label>
-                            <input type="tel" id="phone_number" name="phone_number" class="form-input" required placeholder="Enter contact number">
+                            <label for="permanent_phone_number" class="form-label">Permanent Phone Number</label>
+                            <input type="tel" id="permanent_phone_number" name="permanent_phone_number" class="form-input" placeholder="Enter phone number">
                         </div>
                         
                         <div class="form-group">
-                            <label for="add_vendor_email_id" class="form-label">Email ID</label>
-                            <input type="email" id="add_vendor_email_id" name="email_id" class="form-input" required placeholder="Enter email address" autocomplete="off">
+                            <label for="permanent_whatsapp_number" class="form-label">Permanent WhatsApp Number</label>
+                            <input type="tel" id="permanent_whatsapp_number" name="permanent_whatsapp_number" class="form-input" placeholder="Enter WhatsApp number">
                         </div>
                         
                         <div class="form-group">
-                            <label for="zone" class="form-label">Zone</label>
-                            <select id="zone" name="zone" class="form-select" required>
+                            <label for="email_id" class="form-label">Email ID</label>
+                            <input type="email" id="email_id" name="email_id" class="form-input" placeholder="Enter email address" autocomplete="off">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gstin" class="form-label">GSTIN</label>
+                            <input type="text" id="gstin" name="gstin" class="form-input" placeholder="Enter GSTIN">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="trade_license_number" class="form-label">Trade License Number</label>
+                            <input type="text" id="trade_license_number" name="trade_license_number" class="form-input" placeholder="Enter trade license number">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="trade_licence_validity_date" class="form-label">Trade Licence Validity Date</label>
+                            <input type="date" id="trade_licence_validity_date" name="trade_licence_validity_date" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="zonenumber" class="form-label">Zone Number</label>
+                            <select id="zonenumber" name="zonenumber" class="form-select" onchange="updateWards()">
                                 <option value="">-- Choose Zone --</option>
                                 <option value="Z1">Z1</option>
                                 <option value="Z2">Z2</option>
@@ -640,18 +660,23 @@
                         </div>
                         
                         <div class="form-group">
-                            <label for="ward" class="form-label">Ward</label>
-                            <select id="ward" name="ward" class="form-select" required>
+                            <label for="wardnumber" class="form-label">Ward Number</label>
+                            <select id="wardnumber" name="wardnumber" class="form-select">
                                 <option value="">-- Choose Ward (select zone first) --</option>
                             </select>
                         </div>
                         
                         <div class="form-group full-width">
-                            <label for="address" class="form-label">Address</label>
-                            <textarea id="address" name="address" class="form-textarea" required placeholder="Enter complete address"></textarea>
+                            <label for="ENTITY_address" class="form-label">Entity Address</label>
+                            <textarea id="ENTITY_address" name="ENTITY_address" class="form-textarea" placeholder="Enter complete address"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pin_code_number" class="form-label">Pin Code</label>
+                            <input type="text" id="pin_code_number" name="pin_code_number" class="form-input" placeholder="Enter pin code">
                         </div>
                     </div>
-                    
+
                     <div class="form-actions">
                         <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
                         <button type="submit" class="btn btn-primary">Add Vendor</button>
@@ -674,21 +699,59 @@
             "Z9": ["W30 - Kyathamaranahalli", "W31 - K N Pura", "W32 - Gousiya Nagara", "W34 - Kalyangiri Nagara", "W35 - Sathagalli", "W36 - Yaraganahalli", "W37 - Raghavendra Nagara", "W38 - Giriyabhovi Paalya", "W39 - Gayathri Puram Stage 1", "W53 - Kurubarahalli"]
         };
 
-        const zoneSelect = document.getElementById('zone');
-        const wardSelect = document.getElementById('ward');
+        const zonenumberSelect = document.getElementById('zonenumber');
+        const wardnumberSelect = document.getElementById('wardnumber');
 
-        zoneSelect.addEventListener('change', function() {
-            const selectedZone = this.value;
-            wardSelect.innerHTML = '<option value="">-- Choose Ward (select zone first) --</option>';
+        function updateWards() {
+            const selectedZone = zonenumberSelect.value;
+            wardnumberSelect.innerHTML = '<option value="">-- Choose Ward (select zone first) --</option>';
             if (selectedZone && wardsByZone[selectedZone]) {
                 wardsByZone[selectedZone].forEach(function(ward) {
                     const option = document.createElement('option');
                     option.value = ward;
                     option.textContent = ward;
-                    wardSelect.appendChild(option);
+                    wardnumberSelect.appendChild(option);
                 });
             }
-        });
+        }
+
+        function validateForm(event) {
+            // Validation disabled - form will always submit
+            return true;
+        }
+
+        function validateText(input, fieldName) {
+            // Validation disabled
+            return true;
+        }
+
+        function validatePhone(input) {
+            // Validation disabled
+            return true;
+        }
+
+        function validateEmail(input) {
+            // Validation disabled
+            return true;
+        }
+
+        function validateGSTIN(input) {
+            // Validation disabled
+            return true;
+        }
+
+        function validateDate(input) {
+            // Validation disabled
+            return true;
+        }
+
+        function validatePinCode(input) {
+            // Validation disabled
+            return true;
+        }
+
+        // Initial call to set up wards
+        updateWards();
     </script>
 </body>
 </html>

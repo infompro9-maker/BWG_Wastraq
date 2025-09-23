@@ -662,31 +662,31 @@
             <!-- Navigation Menu -->
             <ul class="sidebar-menu">
                 <li class="menu-item">
-                    <a href="{{ url_for('admin_dashboard') }}" class="menu-link">
+                    <a href="{{ url_for('admin_dashboard')|e }}" class="menu-link">
                         <span class="menu-icon">📊</span>
                         <span class="menu-text">Dashboard</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="{{ url_for('manage_vendors') }}" class="menu-link">
+                    <a href="{{ url_for('manage_vendors')|e }}" class="menu-link">
                         <span class="menu-icon">🏢</span>
                         <span class="menu-text">Manage Vendors</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="{{ url_for('manage_collectors') }}" class="menu-link">
+                    <a href="{{ url_for('manage_collectors')|e }}" class="menu-link">
                         <span class="menu-icon">👥</span>
                         <span class="menu-text">Manage Collectors</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="{{ url_for('admin_dashboard', section='admins') }}" class="menu-link">
+                    <a href="{{ url_for('admin_dashboard', section='admins')|e }}" class="menu-link">
                         <span class="menu-icon">👨‍💼</span>
                         <span class="menu-text">Manage Admins</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="{{ url_for('admin_reports') }}" class="menu-link active">
+                    <a href="{{ url_for('admin_reports')|e }}" class="menu-link active">
                         <span class="menu-icon">📈</span>
                         <span class="menu-text">Reports</span>
                     </a>
@@ -695,7 +695,7 @@
             
             <!-- Logout Section -->
             <div class="logout-section">
-                <a href="{{ url_for('admin_logout') }}" class="logout-link">
+                <a href="{{ url_for('admin_logout')|e }}" class="logout-link">
                     <span class="menu-icon">🚪</span>
                     <span class="logout-text">Logout</span>
                 </a>
@@ -713,46 +713,50 @@
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-icon">📋</div>
-                    <div class="stat-value">{{ total_submissions }}</div>
+                    <div class="stat-value">{{ total_submissions|default(0) }}</div>
                     <div class="stat-label">Total Submissions</div>
                 </div>
                 
                 <div class="stat-card">
                     <div class="stat-icon">⚖️</div>
-                    <div class="stat-value">{{ "%.1f"|format(total_quantity) }}</div>
+                    <div class="stat-value">{{ "%.1f"|format(total_quantity|default(0)) }}</div>
                     <div class="stat-label">Total Waste (KG)</div>
                 </div>
                 
                 <div class="stat-card">
                     <div class="stat-icon">👥</div>
-                    <div class="stat-value">{{ unique_collectors }}</div>
+                    <div class="stat-value">{{ unique_collectors|default(0) }}</div>
                     <div class="stat-label">Active Collectors</div>
                 </div>
                 
                 <div class="stat-card">
                     <div class="stat-icon">🏢</div>
-                    <div class="stat-value">{{ unique_vendors }}</div>
+                    <div class="stat-value">{{ unique_vendors|default(0) }}</div>
                     <div class="stat-label">Vendors Served</div>
                 </div>
             </div>
             
             <!-- Zone Statistics -->
-            {% if zone_stats %}
             <div class="zone-stats">
                 <h3>📊 Zone-wise Collection Statistics</h3>
+                {% if zone_stats and zone_stats.items() %}
                 <div class="zone-grid">
                     {% for zone, stats in zone_stats.items() %}
                     <div class="zone-item">
-                        <div class="zone-name">{{ zone }}</div>
+                        <div class="zone-name">{{ zone|default('Unknown Zone')|e }}</div>
                         <div class="zone-details">
-                            {{ stats.count }} collections<br>
-                            {{ "%.1f"|format(stats.quantity) }} KG collected
+                            {{ stats.count|default(0) }} collections<br>
+                            {{ "%.1f"|format(stats.quantity|default(0)) }} KG collected
                         </div>
                     </div>
                     {% endfor %}
                 </div>
+                {% else %}
+                <div style="text-align: center; padding: 20px; color: #6b7280;">
+                    No zone-wise statistics available.
+                </div>
+                {% endif %}
             </div>
-            {% endif %}
             
             <!-- Enhanced Submissions -->
             <div class="submissions-container">
@@ -761,92 +765,92 @@
                         <span class="submissions-icon">📝</span>
                         <h2 class="submissions-title-text">All Submissions</h2>
                     </div>
-                    <div class="submissions-count">{{ total_submissions }} Total</div>
+                    <div class="submissions-count">{{ total_submissions|default(0) }} Total</div>
                 </div>
                 
-                {% if submissions %}
-                    <div class="submission-cards">
-                        {% for submission in submissions %}
-                        <div class="submission-card">
-                            <div class="submission-header">
-                                <div class="submission-id">Submission #{{ submission.id }}</div>
-                                <div class="submission-time">{{ submission.timestamp.strftime('%Y-%m-%d %H:%M') }}</div>
+                {% if submissions and submissions|length > 0 %}
+                <div class="submission-cards">
+                    {% for submission in submissions %}
+                    <div class="submission-card">
+                        <div class="submission-header">
+                            <div class="submission-id">Submission #{{ submission.id|default('N/A') }}</div>
+                            <div class="submission-time">{{ submission.timestamp.strftime('%Y-%m-%d %H:%M') if submission.timestamp else 'N/A' }}</div>
+                        </div>
+                        
+                        <div class="submission-details">
+                            <div class="detail-group">
+                                <div class="detail-label">Collector</div>
+                                <div class="detail-value">{{ submission.collector_name|default('N/A')|e }}</div>
                             </div>
                             
-                            <div class="submission-details">
-                                <div class="detail-group">
-                                    <div class="detail-label">Collector</div>
-                                    <div class="detail-value">{{ submission.collector_name }}</div>
-                                </div>
-                                
-                                <div class="detail-group">
-                                    <div class="detail-label">Mobile</div>
-                                    <div class="detail-value">{{ submission.collector_mobile }}</div>
-                                </div>
-                                
-                                <div class="detail-group">
-                                    <div class="detail-label">Vendor</div>
-                                    <div class="detail-value">{{ submission.entity_name }}</div>
-                                </div>
-                                
-                                <div class="detail-group">
-                                    <div class="detail-label">Vendor Phone</div>
-                                    <div class="detail-value">{{ submission.vendor_phone }}</div>
-                                </div>
-                                
-                                <div class="detail-group">
-                                    <div class="detail-label">Vendor Email</div>
-                                    <div class="detail-value">{{ submission.vendor_email }}</div>
-                                </div>
-                                
-                                <div class="detail-group">
-                                    <div class="detail-label">Zone</div>
-                                    <div class="detail-value">{{ submission.zone }}</div>
-                                </div>
-                                
-                                <div class="detail-group">
-                                    <div class="detail-label">Ward</div>
-                                    <div class="detail-value">{{ submission.ward }}</div>
-                                </div>
-                                
-                                <div class="detail-group">
-                                    <div class="detail-label">Address</div>
-                                    <div class="detail-value">{{ submission.vendor_address }}</div>
-                                </div>
-                                
-                                <div class="detail-group">
-                                    <div class="detail-label">Quantity</div>
-                                    <div class="detail-value">{{ submission.quantity_kg }} KG</div>
-                                </div>
-                                
-                                <div class="detail-group">
-                                    <div class="detail-label">Collection Location</div>
-                                    <div class="detail-value">{{ submission.location }}</div>
-                                </div>
-                                
-                                <div class="detail-group">
-                                    <div class="detail-label">Coordinates</div>
-                                    <div class="detail-value">{{ submission.geo_lat }}, {{ submission.geo_lon }}</div>
-                                </div>
+                            <div class="detail-group">
+                                <div class="detail-label">Mobile</div>
+                                <div class="detail-value">{{ submission.collector_mobile|default('N/A')|e }}</div>
                             </div>
                             
-                            <div class="submission-actions">
-                                {% if submission.image_path %}
-                                <button class="btn btn-info" onclick="openImageModal('{{ submission.image_path }}')">
-                                    📷 View Photo
-                                </button>
-                                {% endif %}
-                                <span class="btn btn-success">✅ Completed</span>
+                            <div class="detail-group">
+                                <div class="detail-label">Vendor</div>
+                                <div class="detail-value">{{ submission.entity_name|default('N/A')|e }}</div>
+                            </div>
+                            
+                            <div class="detail-group">
+                                <div class="detail-label">Vendor Phone</div>
+                                <div class="detail-value">{{ submission.vendor_phone|default('N/A')|e }}</div>
+                            </div>
+                            
+                            <div class="detail-group">
+                                <div class="detail-label">Vendor Email</div>
+                                <div class="detail-value">{{ submission.vendor_email|default('N/A')|e }}</div>
+                            </div>
+                            
+                            <div class="detail-group">
+                                <div class="detail-label">Zone</div>
+                                <div class="detail-value">{{ submission.zone|default('N/A')|e }}</div>
+                            </div>
+                            
+                            <div class="detail-group">
+                                <div class="detail-label">Ward</div>
+                                <div class="detail-value">{{ submission.ward|default('N/A')|e }}</div>
+                            </div>
+                            
+                            <div class="detail-group">
+                                <div class="detail-label">Address</div>
+                                <div class="detail-value">{{ submission.vendor_address|default('N/A')|e }}</div>
+                            </div>
+                            
+                            <div class="detail-group">
+                                <div class="detail-label">Quantity</div>
+                                <div class="detail-value">{{ submission.quantity_kg|default(0) }} KG</div>
+                            </div>
+                            
+                            <div class="detail-group">
+                                <div class="detail-label">Collection Location</div>
+                                <div class="detail-value">{{ submission.location|default('N/A')|e }}</div>
+                            </div>
+                            
+                            <div class="detail-group">
+                                <div class="detail-label">Coordinates</div>
+                                <div class="detail-value">{{ submission.geo_lat|default('N/A') }}, {{ submission.geo_lon|default('N/A') }}</div>
                             </div>
                         </div>
-                        {% endfor %}
+                        
+                        <div class="submission-actions">
+                            {% if submission.image_path and submission.image_path|trim %}
+                            <button class="btn btn-info" onclick="openImageModal('{{ submission.image_path|e|replace("'", "\\'") }}')">
+                                📷 View Photo
+                            </button>
+                            {% endif %}
+                            <span class="btn btn-success">✅ Completed</span>
+                        </div>
                     </div>
+                    {% endfor %}
+                </div>
                 {% else %}
-                    <div style="text-align: center; padding: 40px; color: #6b7280;">
-                        <div style="font-size: 3rem; margin-bottom: 15px;">📝</div>
-                        <div style="font-size: 1.1rem; margin-bottom: 20px;">No submissions found</div>
-                        <p>Submissions will appear here once collectors start reporting waste collection data.</p>
-                    </div>
+                <div style="text-align: center; padding: 40px; color: #6b7280;">
+                    <div style="font-size: 3rem; margin-bottom: 15px;">📝</div>
+                    <div style="font-size: 1.1rem; margin-bottom: 20px;">No submissions found</div>
+                    <p>Submissions will appear here once collectors start reporting waste collection data.</p>
+                </div>
                 {% endif %}
             </div>
             
@@ -855,7 +859,7 @@
                 <div class="download-icon">📊</div>
                 <h3 class="download-title">Download Complete Reports</h3>
                 <p class="download-description">Export all submission data to Excel for detailed analysis and record keeping.</p>
-                <a href="{{ url_for('download_excel_reports') }}" class="btn btn-primary btn-large">
+                <a href="{{ url_for('download_excel_reports')|e }}" class="btn btn-primary btn-large">
                     📥 Download Excel Report
                 </a>
             </div>
@@ -873,8 +877,8 @@
             const modal = document.getElementById('imageModal');
             const modalImg = document.getElementById('modalImage');
             
-            // Handle relative paths
-            const fullPath = imagePath.startsWith('http') ? imagePath : '/' + imagePath;
+            // Handle relative paths and ensure valid URL
+            const fullPath = imagePath.startsWith('http') ? imagePath : '/' + imagePath.replace(/^\/+/, '');
             modalImg.src = fullPath;
             modal.style.display = 'block';
             
@@ -885,7 +889,7 @@
         function closeImageModal() {
             const modal = document.getElementById('imageModal');
             modal.style.display = 'none';
-            
+            document.getElementById('modalImage').src = ''; // Clear image source
             // Restore body scroll
             document.body.style.overflow = 'auto';
         }

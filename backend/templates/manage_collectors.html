@@ -622,7 +622,7 @@
                                     <td>
                                         <div class="action-buttons">
                                             <a href="{{ url_for('edit_collector', collector_id=collector.id) }}" class="btn btn-primary">Edit</a>
-                                            <button class="btn btn-danger" onclick="deleteCollector({{ collector.id }}, '{{ collector.collector_name }}')">Delete</button>
+                                            <button class="btn btn-danger" onclick="deleteCollector('{{ collector.id }}', '{{ collector.collector_name|replace("'", "\\'") }}')">Delete</button>
                                         </div>
                                     </td>
                                 </tr>
@@ -664,19 +664,8 @@
         
         function deleteCollector(collectorId, collectorName) {
             if (confirm(`Are you sure you want to delete collector "${collectorName}"? This action cannot be undone.`)) {
-                // Create a form to submit the delete request
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = '/admin/delete_collector';
-                
-                const collectorIdInput = document.createElement('input');
-                collectorIdInput.type = 'hidden';
-                collectorIdInput.name = 'collector_id';
-                collectorIdInput.value = collectorId;
-                
-                form.appendChild(collectorIdInput);
-                document.body.appendChild(form);
-                form.submit();
+                // Redirect directly to the delete URL
+                window.location.href = '{{ url_for("delete_collector", collector_id=0) }}'.replace('0', collectorId);
             }
         }
     </script>

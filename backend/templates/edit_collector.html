@@ -36,15 +36,83 @@
             {% endif %}
         {% endwith %}
         <form method="POST">
-            <label for="edit_collector_name">Collector Name</label>
-            <input type="text" id="edit_collector_name" name="collector_name" value="{{ collector.collector_name }}" required autocomplete="off">
-            <label for="edit_mobile_number">Mobile Number</label>
-            <input type="text" id="edit_mobile_number" name="mobile_number" value="{{ collector.mobile_number }}" required autocomplete="off">
-            <label for="edit_password">Password (leave blank if no change)</label>
-            <input type="password" id="edit_password" name="password" autocomplete="new-password">
+            <label for="collector_name">Collector Name</label>
+            <input type="text" id="collector_name" name="collector_name" value="{{ collector.collector_name }}" autocomplete="off" maxlength="200">
+            <label for="mobile_number">Mobile Number</label>
+            <input type="tel" id="mobile_number" name="mobile_number" value="{{ collector.mobile_number }}" autocomplete="off" maxlength="10">
+            <label for="password">Password (leave blank if no change)</label>
+            <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" oninput="validatePassword(this)">
             <button type="submit">Update Collector</button>
         </form>
         <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
     </div>
+    <script>
+        // Clear password field on page load and prevent autofill
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInput = document.getElementById('password');
+            passwordInput.value = '';
+            document.getElementById('collector_name').setAttribute('autocomplete', 'off');
+            document.getElementById('mobile_number').setAttribute('autocomplete', 'off');
+        });
+
+        function validateForm(event) {
+            const collectorName = document.getElementById('collector_name');
+            const mobileNumber = document.getElementById('mobile_number');
+            const password = document.getElementById('password');
+
+            let isValid = true;
+
+            if (!validateText(collectorName, 'Collector Name')) isValid = false;
+            if (!validatePhone(mobileNumber)) isValid = false;
+            if (password.value && !validatePassword(password)) isValid = false;
+
+            if (!isValid) event.preventDefault();
+            return isValid;
+        }
+
+        function validateText(input, fieldName) {
+            const value = input.value.trim();
+            if (!value) {
+                alert(`${fieldName} is required.`);
+                return false;
+            }
+            if (!/^[a-zA-Z\s]+$/.test(value)) {
+                alert(`${fieldName} can only contain letters and spaces.`);
+                input.value = value.replace(/[^a-zA-Z\s]/g, '');
+                return false;
+            }
+            if (value.length > 200) {
+                alert(`${fieldName} cannot exceed 200 characters.`);
+                input.value = value.slice(0, 200);
+                return false;
+            }
+            return true;
+        }
+
+        function validatePhone(input) {
+            const value = input.value.replace(/\D/g, '');
+            if (!value || value.length !== 10 || !/^[6-9]\d{9}$/.test(value)) {
+                alert('Mobile Number must be exactly 10 digits and start with 6-9.');
+                input.value = value.slice(0, 10);
+                return false;
+            }
+            input.value = value;
+            return true;
+        }
+
+        function validatePassword(input) {
+            const value = input.value;
+            if (!value) return true; // Password is optional
+            if (value.length < 8) {
+                alert('Password must be at least 8 characters long.');
+                return false;
+            }
+            if (!/[A-Z]/.test(value) || !/[a-z]/.test(value) || !/[0-9]/.test(value) || !/[!@#$%^&*]/.test(value)) {
+                alert('Password must include at least one uppercase letter, one lowercase letter, one number, and one special character (!@#$%^&*).');
+                return false;
+            }
+            return true;
+        }
+    </script>
 </body>
 </html>

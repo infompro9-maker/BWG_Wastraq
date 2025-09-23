@@ -627,11 +627,16 @@
                                 <tr>
                                     <th>ID</th>
                                     <th>Entity Name</th>
-                                    <th>Phone</th>
+                                    <th>Phone Number</th>
+                                    <th>WhatsApp Number</th>
                                     <th>Email</th>
+                                    <th>GSTIN</th>
+                                    <th>Trade License</th>
+                                    <th>Trade License Validity</th>
                                     <th>Zone</th>
                                     <th>Ward</th>
                                     <th>Address</th>
+                                    <th>Pin Code</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -640,15 +645,21 @@
                                 <tr>
                                     <td>{{ vendor.id }}</td>
                                     <td>{{ vendor.entity_name }}</td>
-                                    <td>{{ vendor.phone_number }}</td>
+                                    <td>{{ vendor.permanent_phone_number }}</td>
+                                    <td>{{ vendor.permanent_whatsapp_number or '-' }}</td>
                                     <td>{{ vendor.email_id }}</td>
-                                    <td>{{ vendor.zone }}</td>
-                                    <td>{{ vendor.ward }}</td>
-                                    <td>{{ vendor.address[:50] }}{{ '...' if vendor.address|length > 50 else '' }}</td>
+                                    <td>{{ vendor.gstin }}</td>
+                                    <td>{{ vendor.trade_license_number }}</td>
+                                    <td>{{ vendor.trade_licence_validity_date.strftime('%Y-%m-%d') if vendor.trade_licence_validity_date else '-' }}</td>
+                                    <td>{{ vendor.zonenumber }}</td>
+                                    <td>{{ vendor.wardnumber }}</td>
+                                    <td>{{ vendor.ENTITY_address[:50] }}{{ '...' if vendor.ENTITY_address|length > 50 else '' }}</td>
+                                    <td>{{ vendor.pin_code_number or '-' }}</td>
                                     <td>
                                         <div class="action-buttons">
                                             <a href="{{ url_for('edit_vendor', vendor_id=vendor.id) }}" class="btn btn-primary">Edit</a>
-                                            <a href="{{ url_for('download_vendor_qr', vendor_id=vendor.id) }}" class="btn btn-success">QR Code</a>
+                                            <a href="{{ url_for('download_qr', vendor_id=vendor.id) }}" class="btn btn-success">QR Code</a>
+                                            <button onclick="deleteVendor('{{ vendor.id }}', '{{ vendor.entity_name }}')" class="btn btn-danger">Delete</button>
                                         </div>
                                     </td>
                                 </tr>
@@ -667,7 +678,7 @@
                 <div class="action-bar">
                     <a href="{{ url_for('add_vendor') }}" class="btn btn-primary btn-large">+ Add New Vendor</a>
                     {% if vendors %}
-                        <a href="{{ url_for('download_qr_codes') }}" class="btn btn-success btn-large">📦 Download All QR Codes</a>
+                        <a href="{{ url_for('download_all_qr') }}" class="btn btn-success btn-large">📦 Download All QR Codes</a>
                     {% endif %}
                 </div>
             </div>
@@ -690,7 +701,25 @@
                 sessionStorage.setItem('manage_vendors_timestamp', timestamp);
             }
         });
+        
+        // Delete vendor function
+        function deleteVendor(vendorId, vendorName) {
+            if (confirm(`Are you sure you want to delete vendor "${vendorName}"? This action cannot be undone.`)) {
+                // Create a form to submit the delete request
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/admin/delete_vendor';
+                
+                const vendorIdInput = document.createElement('input');
+                vendorIdInput.type = 'hidden';
+                vendorIdInput.name = 'vendor_id';
+                vendorIdInput.value = vendorId;
+                
+                form.appendChild(vendorIdInput);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
     </script>
 </body>
 </html>
-
