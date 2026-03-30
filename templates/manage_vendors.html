@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Vendors - Namma Mysore Foundation ({{ "%.0f"|format(timestamp) }})</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+            color: #111827;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 80px;
+            background: #1E293B;
+            color: white;
+            padding: 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: width 0.3s ease-in-out;
+            z-index: 1000;
+        }
+
+        .sidebar:hover {
+            width: 250px;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .org-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+        }
+
+        .dashboard-title {
+            font-size: 0.8rem;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+        }
+
+        .sidebar:hover .org-name,
+        .sidebar:hover .dashboard-title {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 10px;
+        }
+
+        .menu-item {
+            margin-bottom: 5px;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 10px;
+            color: #CBD5E1;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease-in-out;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-link:hover {
+            background: rgba(30, 41, 59, 0.2);
+            color: #94A3B8;
+            transform: translateX(5px);
+        }
+
+        .menu-link.active {
+            background: linear-gradient(135deg, #1E293B 0%, #0EA5E9 100%);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .menu-icon {
+            font-size: 1.3rem;
+            min-width: 20px;
+            text-align: center;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .menu-text {
+            margin-left: 15px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+
+        .sidebar:hover .menu-text {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .logout-section {
+            margin-top: auto;
+            padding: 20px 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 10px;
+            color: #FCA5A5;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease-in-out;
+            font-weight: 500;
+        }
+
+        .logout-link:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #F87171;
+            transform: translateX(5px);
+        }
+
+        .logout-text {
+            margin-left: 15px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+
+        .sidebar:hover .logout-text {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 80px;
+            padding: 30px;
+            transition: margin-left 0.3s ease-in-out;
+            min-height: 100vh;
+            overflow-x: hidden;
+            max-width: 100%;
+            background: #F8FAFC;
+        }
+
+        .content-header {
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            border-left: 4px solid #1E293B;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #4B5563;
+            font-size: 0.95rem;
+        }
+
+        .vendors-container {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid #1E293B;
+            transition: transform 0.2s ease-in-out;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .vendors-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .vendors-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .vendors-title {
+            display: flex;
+            align-items: center;
+        }
+
+        .vendors-icon {
+            font-size: 1.5rem;
+            margin-right: 12px;
+            color: #1E293B;
+        }
+
+        .vendors-title-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .vendors-count {
+            background: #E5E7EB;
+            color: #374151;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash {
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-weight: 500;
+            border-left: 4px solid;
+        }
+
+        .flash-success {
+            background: #D1FAE5;
+            color: #065F46;
+            border-left-color: #10B981;
+        }
+
+        .flash-error {
+            background: #FEE2E2;
+            color: #991B1B;
+            border-left-color: #EF4444;
+        }
+
+        .vendors-table-wrapper {
+            max-height: 60vh;
+            overflow: auto;
+            margin-bottom: 25px;
+        }
+
+        .vendors-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1400px;
+        }
+
+        .vendors-table th,
+        .vendors-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #E5E7EB;
+            white-space: nowrap;
+        }
+
+        .vendors-table th {
+            background: #1E293B;
+            color: #ffffff;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .vendors-table td {
+            background: #F9FAFB;
+            color: #111827;
+            font-weight: 500;
+        }
+
+        .vendors-table tr:hover td {
+            background: #E5E7EB;
+        }
+
+        .vendor-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1E293B 0%, #0EA5E9 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #17212B 0%, #0D9488 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #B91C1C 0%, #991B1B 100%);
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 15px;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #E5E7EB;
+        }
+
+        .btn-large {
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .no-vendors {
+            text-align: center;
+            padding: 40px;
+            color: #6B7280;
+        }
+
+        .no-vendors-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .no-vendors-text {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+                padding: 0;
+                box-shadow: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            }
+
+            .sidebar:hover {
+                width: 100%;
+            }
+
+            .sidebar-header {
+                padding: 15px 20px;
+                text-align: center;
+            }
+
+            .org-name,
+            .dashboard-title {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            .menu-text,
+            .logout-text {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            .sidebar-menu {
+                padding: 0 20px;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .menu-item {
+                margin-bottom: 0;
+            }
+
+            .menu-link {
+                padding: 10px 15px;
+                border-radius: 20px;
+                background: rgba(255, 255, 255, 0.1);
+                min-width: auto;
+            }
+
+            .logout-section {
+                padding: 15px 20px;
+                border-top: none;
+                text-align: center;
+            }
+
+            .logout-link {
+                justify-content: center;
+                padding: 10px 20px;
+                border-radius: 20px;
+                background: rgba(239, 68, 68, 0.1);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+                min-height: auto;
+            }
+
+            .content-header {
+                padding: 15px 20px;
+                margin-bottom: 20px;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .vendors-container {
+                padding: 20px;
+            }
+
+            .vendors-table-wrapper {
+                max-height: 50vh;
+            }
+
+            .vendor-actions {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .action-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn-large {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            .content-header {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .page-title {
+                font-size: 1.3rem;
+            }
+
+            .vendors-container {
+                padding: 15px;
+            }
+
+            .sidebar-menu {
+                padding: 0 15px;
+                gap: 8px;
+            }
+
+            .menu-link {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+
+            .menu-icon {
+                font-size: 1.1rem;
+            }
+
+            .btn {
+                padding: 5px 10px;
+                font-size: 0.8rem;
+            }
+
+            .btn-large {
+                padding: 10px 20px;
+            }
+
+            .vendors-table-wrapper {
+                max-height: 40vh;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar:hover {
+                width: 220px;
+            }
+
+            .main-content {
+                padding: 25px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .main-content {
+                padding: 40px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="org-name">Namma Mysore Foundation</div>
+                <div class="dashboard-title">Administrator Portal</div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="menu-item">
+                    <a href="{{ url_for('admin_dashboard') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-tachometer-alt"></i></span>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('manage_vendors') }}" class="menu-link active">
+                        <span class="menu-icon"><i class="fas fa-building"></i></span>
+                        <span class="menu-text">Manage Vendors</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('manage_collectors') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-users"></i></span>
+                        <span class="menu-text">Manage Collectors</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('admin_dashboard', section='admins') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-user-tie"></i></span>
+                        <span class="menu-text">Manage Admins</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('admin_reports') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-chart-line"></i></span>
+                        <span class="menu-text">Reports</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="logout-section">
+                <a href="{{ url_for('admin_logout') }}" class="logout-link">
+                    <span class="menu-icon"><i class="fas fa-sign-out-alt"></i></span>
+                    <span class="logout-text">Logout</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Cache busting timestamp -->
+            <div style="display: none;" data-timestamp="{{ "%.0f"|format(timestamp) }}"></div>
+            <div class="content-header">
+                <h1 class="page-title">Manage Vendors</h1>
+                <p class="page-subtitle">View and manage all waste collection vendors</p>
+            </div>
+
+            <div class="vendors-container">
+                <div class="vendors-header">
+                    <div class="vendors-title">
+                        <span class="vendors-icon"><i class="fas fa-building"></i></span>
+                        <h2 class="vendors-title-text">Vendors List</h2>
+                    </div>
+                    <div class="vendors-count">{{ vendors|length }} Vendor{{ 's' if vendors|length != 1 else '' }}</div>
+                </div>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                    <div class="flash {% if category == 'error' %}flash-error{% else %}flash-success{% endif %}">
+                        {{ message|e }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <!-- Debug Info -->
+                <div
+                    style="background: #F8FAFC; padding: 10px; margin: 10px 0; border-radius: 5px; font-size: 12px; color: #6B7280;">
+                    <strong>Debug Info:</strong><br>
+                    Vendors count: {{ vendors|length }}<br>
+                    Vendors type: {{ vendors.__class__.__name__ }}<br>
+                    Timestamp: {{ "%.0f"|format(timestamp) }}
+                </div>
+
+                {% if vendors %}
+                <div class="vendors-table-wrapper">
+                    <table class="vendors-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Registered Entity Name</th>
+                                <th>Business Name</th>
+                                <th>Phone Number</th>
+                                <th>WhatsApp Number</th>
+                                <th>Email</th>
+                                <th>GSTIN</th>
+                                <th>Trade License</th>
+                                <th>License Validity</th>
+                                <th>Revenue Tax</th>
+                                <th>Zone</th>
+                                <th>Ward</th>
+                                <th>Address</th>
+                                <th>Pin Code</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for vendor in vendors %}
+                            <tr>
+                                <td>{{ vendor.custom_id }}</td>
+                                <td>{{ vendor.registered_entity_name|default('N/A')|e }}</td>
+                                <td>{{ vendor.business_name|default('-')|e }}</td>
+                                <td>{{ vendor.permanent_phone_number|default('N/A')|e }}</td>
+                                <td>{{ vendor.permanent_whatsapp_number|default('-')|e }}</td>
+                                <td>{{ vendor.email_id|default('N/A')|e }}</td>
+                                <td>
+                                    {% if vendor.gstin %}
+                                    {{ vendor.gstin|e }}
+                                    {% else %}
+                                    <span style="color: #9CA3AF; font-style: italic;">Not provided</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if vendor.trade_license_number %}
+                                    {{ vendor.trade_license_number|e }}
+                                    {% else %}
+                                    <span style="color: #9CA3AF; font-style: italic;">Not provided</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if vendor.trade_licence_validity_date %}
+                                    {{ vendor.trade_licence_validity_date.strftime('%Y-%m-%d') }}
+                                    {% else %}
+                                    <span style="color: #9CA3AF; font-style: italic;">Not provided</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if vendor.revenue_tax_document_name %}
+                                    <a href="{{ url_for('view_revenue_tax', vendor_id=vendor.id) }}" target="_blank"
+                                        style="color: #10B981; text-decoration: none;"
+                                        title="{{ vendor.revenue_tax_document_name }}">
+                                        <i class="fas fa-file-pdf"></i> View
+                                    </a>
+                                    {% else %}
+                                    <span style="color: #9CA3AF; font-style: italic;">Not provided</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ vendor.zonenumber|default('N/A')|e }}</td>
+                                <td>{{ vendor.wardnumber|default('N/A')|e }}</td>
+                                <td>{{ vendor.ENTITY_address|default('N/A')|e }}</td>
+                                <td>{{ vendor.pin_code_number|default('-')|e }}</td>
+                                <td class="vendor-actions">
+                                    <a href="{{ url_for('edit_vendor', vendor_id=vendor.id) }}"
+                                        class="btn btn-primary"><i class="fas fa-edit"></i> Edit</a>
+                                    <a href="{{ url_for('download_qr', vendor_id=vendor.id) }}"
+                                        class="btn btn-success"><i class="fas fa-qrcode"></i> QR</a>
+                                    <button onclick="deleteVendor('{{ vendor.id }}', '{{ vendor.registered_entity_name|replace("'", "\\'")|replace('"', '&quot;')|safe }}')"
+                                        class="btn btn-danger"><i class="fas fa-trash"></i> Delete</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="no-vendors">
+                    <div class="no-vendors-icon"><i class="fas fa-building"></i></div>
+                    <div class="no-vendors-text">No vendors found</div>
+                    <p>Start by adding your first vendor to the system.</p>
+                </div>
+                {% endif %}
+
+                <div class="action-bar">
+                    <a href="{{ url_for('add_vendor') }}" class="btn btn-primary btn-large"><i class="fas fa-plus"></i>
+                        Add New Vendor</a>
+                    {% if vendors %}
+                    <a href="{{ url_for('download_all_qr') }}" class="btn btn-success btn-large"><i
+                            class="fas fa-download"></i> Download All QR Codes</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Force page refresh to ensure fresh data
+        document.addEventListener('DOMContentLoaded', function () {
+            const timestamp = document.querySelector('[data-timestamp]').getAttribute('data-timestamp');
+            const lastTimestamp = sessionStorage.getItem('manage_vendors_timestamp');
+
+            if (lastTimestamp && lastTimestamp !== timestamp) {
+                console.log('Page timestamp changed, ensuring fresh data');
+                // Force a hard refresh if timestamp changed
+                if (performance.navigation.type === 1) { // Page was refreshed
+                    sessionStorage.setItem('manage_vendors_timestamp', timestamp);
+                }
+            } else {
+                sessionStorage.setItem('manage_vendors_timestamp', timestamp);
+            }
+        });
+
+        // Delete vendor function
+        function deleteVendor(vendorId, vendorName) {
+            if (confirm(`Are you sure you want to delete vendor "${vendorName}"? This action cannot be undone.`)) {
+                window.location.href = `/admin/delete_vendor/${vendorId}`;
+            }
+        }
+    </script>
+</body>
+
+</html>

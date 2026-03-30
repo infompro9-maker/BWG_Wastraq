@@ -1,0 +1,3034 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NMF Collector Dashboard - Namma Mysore Foundation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- PWA Configuration -->
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-96x96.png">
+  <link rel="shortcut icon" href="/static/icons/favicon.ico" type="image/x-icon">
+  <meta name="theme-color" content="#2c5aa0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NMF Collector">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      padding: 15px;
+      overflow-x: hidden;
+      color: #2c3e50;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #2c5aa0 0%, #1e3a8a 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(44, 90, 160, 0.3);
+      text-align: center;
+    }
+
+    .org-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .dashboard-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+
+    .collector-info {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-top: 6px;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 1500px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      border: 1px solid #d1d5db;
+      overflow: hidden;
+    }
+
+    .content {
+      padding: 25px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e5e7eb;
+      border-left: 4px solid #2c5aa0;
+    }
+
+    h2 {
+      color: #2c5aa0;
+      margin-bottom: 18px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 {
+      color: #374151;
+      margin: 15px 0 10px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin: 15px 0 8px;
+      color: #374151;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      background: #f9fafb;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #2c5aa0;
+      outline: none;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.1);
+    }
+
+    input[readonly] {
+      background: #f3f4f6;
+      color: #6b7280;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 12px 18px;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.95rem;
+    }
+
+    .blue-btn {
+      background: linear-gradient(135deg, #2c5aa0 0%, #1e3a8a 100%);
+    }
+
+    .blue-btn:hover {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    }
+
+    .green-btn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    .green-btn:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    }
+
+    .purple-btn {
+      background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    }
+
+    .purple-btn:hover {
+      background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    }
+
+    .orange-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .orange-btn:hover {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    }
+
+    .red-btn {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    }
+
+    .red-btn:hover {
+      background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+    }
+
+    .bluetooth-btn {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+
+    .bluetooth-btn:hover {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    }
+
+    .stop-button {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    }
+
+    .status-box {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border-left: 4px solid #3b82f6;
+      padding: 12px;
+      border-radius: 6px;
+      margin: 10px 0 15px;
+      font-size: 0.95rem;
+    }
+
+    .validation-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .badge-accurate {
+      background: #d1fae5;
+      color: #065f46;
+      border-left: 4px solid #10b981;
+    }
+
+    .badge-problem {
+      background: #fee2e2;
+      color: #991b1b;
+      border-left: 4px solid #ef4444;
+    }
+
+    .dual-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin: 15px 0;
+    }
+
+    .summary-manual,
+    .summary-auto {
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .summary-manual {
+      border-left: 4px solid #2c5aa0;
+    }
+
+    .summary-auto {
+      border-left: 4px solid #3b82f6;
+    }
+
+    .summary-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .summary-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .diff-box {
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    #video-container {
+      display: none;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    #video {
+      width: 100%;
+      max-width: 400px;
+      border: 2px solid #10b981;
+      border-radius: 8px;
+    }
+
+    .entry-container {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .entry-number {
+      background: #2c5aa0;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .weight-input-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .weight-input-group input {
+      flex: 2;
+    }
+
+    .weight-input-group button {
+      flex: 1;
+      margin-top: 0;
+    }
+
+    .photo-box {
+      margin-top: 12px;
+      padding: 12px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      text-align: center;
+      color: #64748b;
+      background: #fff;
+    }
+
+    .photo-preview {
+      margin-top: 10px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .photo-preview img {
+      max-width: 100%;
+      max-height: 150px;
+      border-radius: 6px;
+      border: 2px solid #10b981;
+      cursor: pointer;
+    }
+
+    .remove-photo-btn {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #dc2626;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      padding: 0;
+    }
+
+    .bluetooth-status {
+      font-size: 0.75rem;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .bluetooth-connected {
+      background: #d1fae5;
+      color: #065f46;
+      border-left: 3px solid #10b981;
+    }
+
+    .bluetooth-disconnected {
+      background: #fee2e2;
+      color: #991b1b;
+      border-left: 3px solid #ef4444;
+    }
+
+    .bluetooth-connecting {
+      background: #fef3c7;
+      color: #92400e;
+      border-left: 3px solid #f59e0b;
+    }
+
+    .info-hint {
+      color: #6b7280;
+      font-size: 0.7rem;
+      margin-top: 5px;
+      display: block;
+    }
+
+    .info-hint i {
+      margin-right: 4px;
+    }
+
+    .calc-box {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 15px 0;
+      text-align: center;
+    }
+
+    .calc-box h3 {
+      margin: 0 0 10px;
+      color: #92400e;
+    }
+
+    .preview {
+      margin-top: 20px;
+      padding: 18px;
+      background: #f8fafc;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #2c5aa0;
+    }
+
+    .preview p {
+      margin: 10px 0;
+      font-size: 0.9rem;
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .preview p:last-child {
+      border-bottom: none;
+    }
+
+    .preview strong {
+      color: #2c5aa0;
+      font-weight: 700;
+      min-width: 130px;
+      display: inline-block;
+    }
+
+    .geolocation {
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      padding: 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      color: #1e40af;
+      border-left: 4px solid #3b82f6;
+      margin: 12px 0;
+    }
+
+    .waste-types-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-right: 5px;
+    }
+
+    .dry-badge {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .wet-badge {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .logout-link {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .logout-link:hover {
+      background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+      transform: translateY(-1px);
+    }
+
+    #cameraModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 1000;
+    }
+
+    #photoModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 1000;
+    }
+
+    @media (max-width: 768px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .dual-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .weight-input-group {
+        flex-direction: column;
+      }
+
+      .weight-input-group button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <div class="org-name">Namma Mysore Foundation</div>
+    <div class="dashboard-title">Collector Dashboard</div>
+    <div class="collector-info" id="collectorWelcomeText">Welcome, {{ collector.collector_name|default('Collector')|e }}
+    </div>
+  </div>
+
+  <div id="collectorOfflineBanner"
+    style="display:none; max-width:1500px; margin:0 auto 15px auto; background:#fef3c7; color:#92400e; border-left:4px solid #f59e0b; padding:12px 16px; border-radius:8px; font-weight:600;">
+    <i class="fas fa-triangle-exclamation"></i>
+    Offline collector mode active. Data shown here is using remembered collector session on this device.
+  </div>
+
+  <div class="wrapper">
+    <div class="content">
+      <!-- QR Scanner Card -->
+      <div class="card">
+        <h2><i class="fas fa-qrcode"></i> Scan Vendor QR</h2>
+
+        <div style="margin-bottom: 20px;">
+          <label for="qrUpload">Upload QR Code Image:</label>
+          <input type="file" id="qrUpload" accept="image/*" onchange="handleQRUpload(this)">
+        </div>
+
+        <label for="cameraSelect">Or Use Camera:</label>
+        <select id="cameraSelect"></select>
+        <button class="blue-btn" onclick="scanQR()"><i class="fas fa-camera"></i> Start Camera Scan</button>
+
+        <div id="video-container">
+          <video id="video" autoplay playsinline></video>
+          <canvas id="canvas" style="display:none;"></canvas><br>
+          <button class="stop-button" onclick="stopScanning()"><i class="fas fa-stop"></i> Stop</button>
+        </div>
+
+        <p style="margin-top:14px;"><strong>Scanned Vendor ID:</strong> <span id="scanned-vendor-id"></span></p>
+      </div>
+
+      <!-- Waste Collection Card -->
+      <div class="card">
+        <h2><i class="fas fa-recycle"></i> Waste Collection</h2>
+
+        <form id="wasteForm" method="POST" action="{{ url_for('collector_form')|e }}" enctype="multipart/form-data">
+          <!-- Hidden vendor fields -->
+          <input type="hidden" name="vendor_id" id="vendor_id" value="">
+          <input type="hidden" name="registered_entity_name" id="registered_entity_name" value="">
+          <input type="hidden" name="business_name" id="business_name" value="">
+          <input type="hidden" name="permanent_phone_number" id="permanent_phone_number" value="">
+          <input type="hidden" name="permanent_whatsapp_number" id="permanent_whatsapp_number" value="">
+          <input type="hidden" name="email_id" id="email_id" value="vendor@email.com">
+          <input type="hidden" name="gstin" id="gstin" value="">
+          <input type="hidden" name="trade_license_number" id="trade_license_number" value="">
+          <input type="hidden" name="trade_licence_validity_date" id="trade_licence_validity_date" value="">
+          <input type="hidden" name="revenue_tax_document_name" id="revenue_tax_document_name" value="">
+          <input type="hidden" name="revenue_tax_document_path" id="revenue_tax_document_path" value="">
+          <input type="hidden" name="ENTITY_address" id="ENTITY_address" value="">
+          <input type="hidden" name="pin_code" id="pin_code" value="">
+          <input type="hidden" name="collector_name" id="collector_name"
+            value="{{ collector.collector_name|default('')|e }}">
+          <input type="hidden" name="collector_mobile" id="collector_mobile"
+            value="{{ collector.mobile_number|default('')|e }}">
+          <input type="hidden" name="collector_custom_id" id="collector_custom_id"
+            value="{{ collector.custom_id|default('')|e }}">
+          <input type="hidden" name="vendor_custom_id" id="vendor_custom_id" value="">
+          <input type="hidden" name="geo_lat" id="geo_lat" value="">
+          <input type="hidden" name="geo_lon" id="geo_lon" value="">
+
+          <!-- Hidden fields for validation data -->
+          <input type="hidden" name="validation_status" id="validation_status" value="">
+          <input type="hidden" name="weight_difference" id="weight_difference" value="">
+          <input type="hidden" name="manual_total" id="manual_total" value="">
+          <input type="hidden" name="auto_total" id="auto_total" value="">
+
+          <input type="hidden" name="submission_id" id="submission_id" value="">
+
+          <!-- Status Box -->
+          <div class="status-box">
+            Currently adding: <strong>Dry Waste</strong>
+          </div>
+
+          <!-- Waste Type Dropdown -->
+          <label>Select Waste Type</label>
+          <select name="type_of_waste" id="type_of_waste" onchange="selectWasteType()">
+            <option value="Dry Waste" selected>Dry Waste</option>
+            <option value="Wet Waste">Wet Waste</option>
+          </select>
+
+          <!-- Weighing Machine Selection -->
+          <div style="margin-bottom: 20px; padding: 12px; background: #f0f9ff; border-radius: 8px;">
+            <label style="color: #3b82f6;"><i class="fas fa-weight-hanging"></i> Weighing Machine</label>
+            <select id="weighing_machine_select" style="margin-top: 5px;" onchange="handleMachineSelectionChange()">
+              <option value="">-- Select Weighing Machine --</option>
+            </select>
+
+            <div id="selected-machine-box"
+              style="margin-top: 10px; padding: 10px; background: #ffffff; border: 1px solid #bfdbfe; border-radius: 6px; color: #1e3a8a;">
+              <strong>Selected Machine:</strong> <span id="selected-machine-name">None</span>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+              <button type="button" class="bluetooth-btn" onclick="connectSelectedMachine()" style="margin-top:0;">
+                <i class="fas fa-link"></i> Connect Machine
+              </button>
+              <button type="button" class="red-btn" onclick="disconnectBluetoothManual()" style="margin-top:0;">
+                <i class="fas fa-unlink"></i> Disconnect
+              </button>
+            </div>
+
+            <div id="global-bluetooth-status" class="bluetooth-status bluetooth-disconnected"
+              style="display:block; margin-top:12px;">
+              Not connected
+            </div>
+
+            <div id="offline-fallback-message"
+              style="display:none; margin-top:10px; padding:10px; background:#fff7ed; border-left:4px solid #f59e0b; color:#92400e; border-radius:6px;">
+              <i class="fas fa-triangle-exclamation"></i>
+              Internet is offline. Bluetooth fetch can still work if the weighing machine is powered on and nearby.
+            </div>
+
+            <small class="info-hint">
+              <i class="fas fa-info-circle"></i>
+              Select a machine, connect once, then use Fetch for any entry.
+            </small>
+          </div>
+
+          <h3 id="wasteTypeTitle">Entries for Dry Waste</h3>
+
+          <!-- ENTRY 1 - With BOTH Manual and Automatic Weight Fields -->
+          <div class="entry-container" id="entry-1">
+            <div class="entry-header">
+              <span class="entry-number">Entry 1</span>
+              <button type="button" class="red-btn" onclick="cancelEntry('entry-1')"
+                style="margin-top:0;padding:8px 12px;">Remove</button>
+            </div>
+
+
+
+            <!-- AUTOMATIC WEIGHT FIELD (Bluetooth) -->
+            <div style="margin-bottom: 15px;">
+              <label>Automatic Weight (kg) <span style="color: #3b82f6;"><i class="fas fa-bluetooth"></i>
+                  Bluetooth</span></label>
+              <div class="weight-input-group">
+                <input type="number" id="auto-weight-entry-1" step="0.1" min="0.1" value=""
+                  placeholder="Click Fetch to get weight" readonly
+                  style="flex: 2; background: #f0f9ff; border-color: #3b82f6;">
+                <button type="button" class="bluetooth-btn" onclick="fetchWeightFromMachine('entry-1')"
+                  style="flex: 1; margin-top: 0;">
+                  <i class="fas fa-bluetooth"></i> Fetch
+                </button>
+              </div>
+              <div id="bluetooth-status-entry-1" class="bluetooth-status bluetooth-disconnected" style="display: none;">
+                Not connected
+              </div>
+              <small class="info-hint">
+                <i class="fas fa-info-circle"></i> Click Fetch to get weight from weighing machine
+              </small>
+            </div>
+
+            <!-- MANUAL WEIGHT FIELD -->
+            <div style="margin-bottom: 15px;">
+              <label>Manual Weight (kg)</label>
+              <div class="weight-input-group">
+                <input type="number" id="manual-weight-entry-1" step="0.1" min="0.1" value=""
+                  placeholder="Enter weight manually"
+                  onkeyup="onManualWeightChange('entry-1'); checkEntryComplete('entry-1');"
+                  onchange="onManualWeightChange('entry-1'); checkEntryComplete('entry-1');">
+              </div>
+              <small class="info-hint">
+                <i class="fas fa-pen"></i> Enter weight manually if known
+              </small>
+            </div>
+
+            <!-- PHOTO PROOF SECTION -->
+            <label>Photo Proof</label>
+            <input type="file" id="photo-entry-1" accept="image/*" capture="environment" style="display: none;"
+              onchange="handlePhotoSelect(this, 'entry-1')">
+            <button type="button" class="green-btn" onclick="openCameraForEntry('entry-1')" style="width:100%;">
+              <i class="fas fa-camera"></i> Capture Photo
+            </button>
+
+            <div id="preview-entry-1" class="photo-preview" style="display: none;">
+              <img id="previewImg-entry-1" src="" alt="Preview" onclick="openPhotoModal(this.src)">
+              <button type="button" class="remove-photo-btn" onclick="removePhoto('entry-1')">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <div class="photo-box" id="photoBox-entry-1" style="display: block;">
+              <i class="fas fa-image"></i> Photo Preview Here
+            </div>
+          </div>
+
+          <!-- Container for dynamically added entries -->
+          <div id="entriesList"></div>
+
+          <!-- Action Buttons -->
+          <button type="button" class="purple-btn" onclick="addEntry()" style="width:100%; margin-top: 15px;">
+            <i class="fas fa-plus"></i> Add Another Weight
+          </button>
+
+          <div class="calc-box">
+            <h3>Calculate Total</h3>
+            <p>You have added <span id="entryCount">1</span> entries for <span id="currentWasteTypeDisplay">Dry
+                Waste</span></p>
+            <button type="button" class="orange-btn" onclick="calculateWasteType()" id="calculateBtn">
+              Calculate Dry Waste
+            </button>
+          </div>
+
+          <!-- Location Section -->
+          <label>Collection Address</label>
+          <div style="display:flex; gap: 10px;">
+            <input type="text" name="location" id="current_address" value="Current location will appear here" readonly
+              style="flex: 2;" />
+            <button type="button" class="green-btn" onclick="getCurrentLocation()" style="margin-top:0;">
+              <i class="fas fa-location-dot"></i> Get Location
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Summary Card -->
+      <div class="card">
+        <h2><i class="fas fa-chart-bar"></i> Collection Summary</h2>
+
+        <!-- DUAL SUMMARY SECTION - Manual vs Auto -->
+        <div class="dual-summary">
+          <div class="summary-manual">
+            <div class="summary-title">Manual Entry</div>
+            <div>Dry: <span id="manual-dry-total" class="summary-value">0.0</span> kg</div>
+            <div>Wet: <span id="manual-wet-total" class="summary-value">0.0</span> kg</div>
+            <div><strong>Total: <span id="manual-grand-total" class="summary-value">0.0</span> kg</strong></div>
+          </div>
+          <div class="summary-auto">
+            <div class="summary-title">Auto Fetch (Bluetooth)</div>
+            <div>Dry: <span id="auto-dry-total" class="summary-value">0.0</span> kg</div>
+            <div>Wet: <span id="auto-wet-total" class="summary-value">0.0</span> kg</div>
+            <div><strong>Total: <span id="auto-grand-total" class="summary-value">0.0</span> kg</strong></div>
+          </div>
+        </div>
+
+        <!-- Validation Status Box -->
+        <div id="validation-status-box" style="display: none; margin: 15px 0; padding: 12px; border-radius: 8px;">
+          <div id="validation-message"></div>
+          <div id="validation-diff" style="font-size: 0.85rem; margin-top: 5px;"></div>
+        </div>
+
+        <div id="completedTypes"></div>
+
+        <!-- Preview Section -->
+        <div class="preview">
+          <p><strong>Vendor ID:</strong> <span id="preview-vendor-id"></span></p>
+          <p><strong>Registered Entity Name:</strong> <span id="preview-entity-name"></span></p>
+          <p><strong>Business Name:</strong> <span id="preview-business-name"></span></p>
+          <p><strong>Phone:</strong> <span id="preview-permanent_phone_number"></span></p>
+          <p><strong>WhatsApp:</strong> <span id="preview-permanent_whatsapp_number"></span></p>
+          <p><strong>Email:</strong> <span id="preview-email_id"></span></p>
+          <p><strong>GSTIN:</strong> <span id="preview-gstin"></span></p>
+          <p><strong>Trade License:</strong> <span id="preview-trade_license_number"></span></p>
+          <p><strong>License Validity:</strong> <span id="preview-trade_licence_validity_date"></span></p>
+          <p><strong>Revenue Tax:</strong> <span id="preview-revenue_tax"></span></p>
+          <p><strong>Address:</strong> <span id="preview-ENTITY_address"></span></p>
+          <p><strong>Pin Code:</strong> <span id="preview-pin_code"></span></p>
+          <p><strong>Collector:</strong> <span id="preview-collector_name">{{
+              collector.collector_name|default('Collector')|e }}</span></p>
+          <p><strong>Mobile:</strong> <span id="preview-collector_mobile">{{ collector.mobile_number|default('')|e
+              }}</span></p>
+          <!-- <p><strong>Validation Status:</strong> <span id="preview-validation-status">Pending</span></p> -->
+          <p><strong>Waste Types Added:</strong> <span id="preview-waste-types"><span
+                class="waste-types-badge dry-badge">None</span></span></p>
+          <p><strong>Collection Address:</strong> <span id="preview-current_address"></span></p>
+          <p class="geolocation">Lat: <span id="preview-geo_lat">N/A</span>, Lon: <span id="preview-geo_lon">N/A</span>
+          </p>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="button" class="green-btn" onclick="submitAllCollections()" id="submitBtn"
+          style="width: 100%; margin: 20px 0; padding: 15px; font-size: 1.1rem;">
+          <i class="fas fa-check-circle"></i> Submit All Collections
+        </button>
+
+        <a href="{{ url_for('collector_logout')|e }}" class="logout-link" id="collectorLogoutLink">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Camera Modal -->
+  <div id="cameraModal">
+    <div style="position: relative; width: 100%; height: 100%;">
+      <div id="locationOverlay"
+        style="position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.8); color: white; padding: 15px; border-radius: 8px; z-index: 1001; max-width: 300px;">
+        <div style="font-size: 14px; margin-bottom: 5px;">📍 Current Location</div>
+        <div id="currentLocationText" style="font-size: 12px;">Getting location...</div>
+        <div id="currentCoordinates" style="font-size: 11px; color: #ccc; margin-top: 5px;"></div>
+      </div>
+      <video id="cameraVideo" autoplay playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+      <canvas id="cameraCanvas" style="display: none;"></canvas>
+      <div style="position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 20px;">
+        <button onclick="capturePhoto()"
+          style="width: 70px; height: 70px; border-radius: 50%; background: white; border: 4px solid #10b981; cursor: pointer; font-size: 30px;">📷</button>
+        <button onclick="closeCamera()"
+          style="padding: 12px 24px; background: #dc2626; border: none; border-radius: 8px; color: white;">❌
+          Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Modal -->
+  <div id="photoModal" onclick="this.style.display='none'">
+    <img id="fullPhoto"
+      style="max-width: 90%; max-height: 90%; margin: auto; position: absolute; top: 0; left: 0; right: 0; bottom: 0;">
+  </div>
+
+  <script>
+    // ==================== GLOBAL VARIABLES ====================
+    let currentWasteType = 'Dry Waste';
+    let dryWasteEntries = [];
+    let wetWasteEntries = [];
+    let completedTypes = { dry: false, wet: false };
+    let cameraStream = null;
+    let currentLocation = null;
+    let currentEntryId = null;
+    let entryCounter = 1;
+
+    const OFFLINE_SESSION_KEY = 'nmf_offline_collector_session';
+    const ACTIVE_OFFLINE_PROFILE_KEY = 'nmf_active_collector_profile';
+    const OFFLINE_MODE_KEY = 'nmf_offline_mode_active';
+    const CACHED_MACHINES_KEY = 'nmf_cached_weighing_machines';
+    const CACHED_VENDORS_KEY = 'nmf_cached_vendors';
+
+    const OFFLINE_DB_NAME = 'nmfCollectorOfflineDB';
+    const OFFLINE_DB_VERSION = 1;
+    const OFFLINE_SUBMISSION_STORE = 'pendingSubmissions';
+
+    // ==================== BLUETOOTH VARIABLES ====================
+    let bluetoothDevice = null;
+    let bluetoothServer = null;
+    let bluetoothService = null;
+    let bluetoothCharacteristic = null;
+    let isBluetoothConnected = false;
+    let currentBluetoothEntry = null;
+    let selectedMachineName = null;
+    let bluetoothKeepAliveTimer = null;
+    let reconnectAttempted = false;
+
+    // BLE UUIDs - these MUST match ESP32 firmware
+    const WEIGHT_SERVICE_UUID = '0000181d-0000-1000-8000-00805f9b34fb';
+    const WEIGHT_CHARACTERISTIC_UUID = '00002a9d-0000-1000-8000-00805f9b34fb';
+
+    // ==================== UI HELPERS ====================
+    function getGlobalBluetoothStatusBox() {
+      return document.getElementById('global-bluetooth-status');
+    }
+
+    function getOfflineFallbackBox() {
+      return document.getElementById('offline-fallback-message');
+    }
+
+    function getSelectedMachineNameBox() {
+      return document.getElementById('selected-machine-name');
+    }
+
+    function updateGlobalBluetoothStatus(message, type = 'bluetooth-disconnected') {
+      const box = getGlobalBluetoothStatusBox();
+      if (!box) return;
+      box.style.display = 'block';
+      box.className = `bluetooth-status ${type}`;
+      box.innerHTML = message;
+    }
+
+    function updateEntryBluetoothStatus(entryId, message, type = 'bluetooth-disconnected', autoHide = false) {
+      const statusDiv = document.getElementById(`bluetooth-status-${entryId}`);
+      if (!statusDiv) return;
+
+      statusDiv.style.display = 'block';
+      statusDiv.className = `bluetooth-status ${type}`;
+      statusDiv.innerHTML = message;
+
+      if (autoHide) {
+        setTimeout(() => {
+          if (statusDiv) {
+            statusDiv.style.display = 'none';
+          }
+        }, 3000); // Increased to 3 seconds so user can see the success message
+      }
+    }
+
+    function showOfflineFallbackMessage() {
+      const box = getOfflineFallbackBox();
+      if (box) box.style.display = 'block';
+    }
+
+    function hideOfflineFallbackMessage() {
+      const box = getOfflineFallbackBox();
+      if (box) box.style.display = 'none';
+    }
+
+    function handleMachineSelectionChange() {
+      const select = document.getElementById('weighing_machine_select');
+      const machineName = select?.value || '';
+
+      selectedMachineName = machineName || null;
+
+      const selectedNameBox = getSelectedMachineNameBox();
+      if (selectedNameBox) {
+        selectedNameBox.textContent = machineName || 'None';
+      }
+
+      if (machineName) {
+        localStorage.setItem('last_selected_machine', machineName);
+        updateGlobalBluetoothStatus(
+          `<i class="fas fa-circle-info"></i> Selected machine: ${machineName}`,
+          'bluetooth-connecting'
+        );
+      } else {
+        updateGlobalBluetoothStatus('Not connected', 'bluetooth-disconnected');
+      }
+    }
+
+    // ==================== UPDATE TOTALS & VALIDATION ====================
+    function calculateManualTotals() {
+      let manualDryTotal = 0;
+      let manualWetTotal = 0;
+
+      dryWasteEntries.forEach(entry => {
+        manualDryTotal += entry.manualWeight || 0;  // ✅ ONLY manual weight
+      });
+      wetWasteEntries.forEach(entry => {
+        manualWetTotal += entry.manualWeight || 0;  // ✅ ONLY manual weight
+      });
+
+      return { manualDryTotal, manualWetTotal, manualGrandTotal: manualDryTotal + manualWetTotal };
+    }
+
+    function calculateAutoTotals() {
+      let autoDryTotal = 0;
+      let autoWetTotal = 0;
+
+      dryWasteEntries.forEach(entry => {
+        autoDryTotal += entry.autoWeight || 0;  // ✅ ONLY auto weight
+      });
+      wetWasteEntries.forEach(entry => {
+        autoWetTotal += entry.autoWeight || 0;  // ✅ ONLY auto weight
+      });
+
+      return { autoDryTotal, autoWetTotal, autoGrandTotal: autoDryTotal + autoWetTotal };
+    }
+
+    function updateAllTotals() {
+      const { manualDryTotal, manualWetTotal, manualGrandTotal } = calculateManualTotals();
+      const { autoDryTotal, autoWetTotal, autoGrandTotal } = calculateAutoTotals();
+
+      // Update Manual summary display
+      document.getElementById('manual-dry-total').textContent = manualDryTotal.toFixed(1);
+      document.getElementById('manual-wet-total').textContent = manualWetTotal.toFixed(1);
+      document.getElementById('manual-grand-total').textContent = manualGrandTotal.toFixed(1);
+
+      // Update Auto summary display
+      document.getElementById('auto-dry-total').textContent = autoDryTotal.toFixed(1);
+      document.getElementById('auto-wet-total').textContent = autoWetTotal.toFixed(1);
+      document.getElementById('auto-grand-total').textContent = autoGrandTotal.toFixed(1);
+
+      // ========== NEW VALIDATION LOGIC ==========
+      let validationStatus = 'Accurate';
+      let difference = 0;
+      let isAccurate = true;
+
+      // Check if BOTH waste types have manual entries AND BOTH have fetch entries
+      const hasManualDry = manualDryTotal > 0;
+      const hasManualWet = manualWetTotal > 0;
+      const hasAutoDry = autoDryTotal > 0;
+      const hasAutoWet = autoWetTotal > 0;
+
+      // Condition 4: All four fields have values
+      if (hasManualDry && hasManualWet && hasAutoDry && hasAutoWet) {
+        // Compare Dry vs Dry
+        const dryDifference = Math.abs(manualDryTotal - autoDryTotal);
+        const wetDifference = Math.abs(manualWetTotal - autoWetTotal);
+        const totalDifference = Math.abs(manualGrandTotal - autoGrandTotal);
+
+        difference = totalDifference;
+
+        // If ANY difference exceeds 5kg, mark as Problem
+        if (dryDifference > 5 || wetDifference > 5 || totalDifference > 5) {
+          isAccurate = false;
+          validationStatus = 'Problem';
+        } else {
+          validationStatus = 'Accurate';
+        }
+      }
+      // Conditions 1, 2, 3: Any other scenario - mark as Accurate
+      else {
+        validationStatus = 'Accurate';
+        difference = Math.abs(manualGrandTotal - autoGrandTotal);
+        isAccurate = true;
+      }
+
+      const validationBg = isAccurate ? '#d1fae5' : '#fee2e2';
+      const validationBorder = isAccurate ? '#10b981' : '#ef4444';
+
+      // Update validation box
+      const validationBox = document.getElementById('validation-status-box');
+      const validationMessage = document.getElementById('validation-message');
+      const validationDiff = document.getElementById('validation-diff');
+
+      if (manualGrandTotal > 0 || autoGrandTotal > 0) {
+        validationBox.style.display = 'block';
+        validationBox.style.backgroundColor = validationBg;
+        validationBox.style.borderLeft = `4px solid ${validationBorder}`;
+        validationMessage.innerHTML = `<strong>${validationStatus}</strong>`;
+
+        if (validationStatus === 'Accurate') {
+          validationDiff.innerHTML = '✓ Submission marked as Accurate';
+        } else {
+          validationDiff.innerHTML = '✗ Weight difference exceeds ±5 kg - Please verify';
+        }
+      } else {
+        validationBox.style.display = 'none';
+      }
+
+      // Update hidden fields for form submission
+      document.getElementById('validation_status').value = validationStatus;
+      document.getElementById('weight_difference').value = difference.toFixed(2);
+      document.getElementById('manual_total').value = manualGrandTotal.toFixed(2);
+      document.getElementById('auto_total').value = autoGrandTotal.toFixed(2);
+    }
+
+    // ==================== BLUETOOTH HELPERS ====================
+    function parseWeightFromData(dataView) {
+      try {
+        const raw = new TextDecoder().decode(dataView).trim();
+        console.log('🔵 Raw Bluetooth payload:', raw);
+
+        const match = raw.match(/(\d+(?:\.\d+)?)/);
+        if (!match) return null;
+
+        const weight = parseFloat(match[1]);
+        if (isNaN(weight)) return null;
+        if (weight < 0 || weight > 500) return null;
+
+        return weight;
+      } catch (err) {
+        console.error('Error parsing Bluetooth payload:', err);
+        return null;
+      }
+    }
+
+    function onBluetoothDisconnected() {
+      console.log('🔴 Bluetooth device disconnected');
+      isBluetoothConnected = false;
+      bluetoothServer = null;
+      bluetoothService = null;
+      bluetoothCharacteristic = null;
+      stopKeepAlive();
+
+      updateGlobalBluetoothStatus(
+        `<i class="fas fa-unlink"></i> Device disconnected`,
+        'bluetooth-disconnected'
+      );
+    }
+
+    function stopKeepAlive() {
+      if (bluetoothKeepAliveTimer) {
+        clearInterval(bluetoothKeepAliveTimer);
+        bluetoothKeepAliveTimer = null;
+      }
+    }
+
+    async function keepBluetoothAlive() {
+      if (!isBluetoothConnected || !bluetoothCharacteristic) return;
+
+      try {
+        await bluetoothCharacteristic.readValue();
+        console.log('✅ Keep-alive success');
+      } catch (err) {
+        console.warn('Keep-alive failed:', err);
+      }
+    }
+
+    function startKeepAlive() {
+      stopKeepAlive();
+      bluetoothKeepAliveTimer = setInterval(() => {
+        keepBluetoothAlive();
+      }, 15000);
+    }
+
+    function disconnectBluetoothManual() {
+      try {
+        if (bluetoothDevice && bluetoothDevice.gatt && bluetoothDevice.gatt.connected) {
+          bluetoothDevice.gatt.disconnect();
+        }
+      } catch (err) {
+        console.warn('Disconnect error:', err);
+      }
+
+      isBluetoothConnected = false;
+      bluetoothServer = null;
+      bluetoothService = null;
+      bluetoothCharacteristic = null;
+      stopKeepAlive();
+
+      updateGlobalBluetoothStatus(
+        `<i class="fas fa-unlink"></i> Disconnected`,
+        'bluetooth-disconnected'
+      );
+    }
+
+    async function connectSelectedMachine() {
+      const machineSelect = document.getElementById('weighing_machine_select');
+      const selectedMachine = machineSelect?.value;
+
+      if (!selectedMachine) {
+        alert('Please select a weighing machine first.');
+        return false;
+      }
+
+      selectedMachineName = selectedMachine;
+      localStorage.setItem('last_selected_machine', selectedMachine);
+
+      if (!navigator.bluetooth) {
+        alert('Web Bluetooth is not supported on this browser. Please use Chrome or Edge.');
+        updateGlobalBluetoothStatus('❌ Bluetooth not supported', 'bluetooth-disconnected');
+        return false;
+      }
+
+      try {
+        updateGlobalBluetoothStatus(
+          `<i class="fas fa-spinner fa-spin"></i> Connecting to ${selectedMachine}...`,
+          'bluetooth-connecting'
+        );
+
+        if (
+          bluetoothDevice &&
+          bluetoothDevice.gatt &&
+          bluetoothDevice.gatt.connected &&
+          bluetoothDevice.name === selectedMachine &&
+          bluetoothCharacteristic
+        ) {
+          isBluetoothConnected = true;
+          updateGlobalBluetoothStatus(
+            `<i class="fas fa-check-circle"></i> Connected to ${selectedMachine}`,
+            'bluetooth-connected'
+          );
+          return true;
+        }
+
+        if (bluetoothDevice && bluetoothDevice.gatt && bluetoothDevice.gatt.connected) {
+          try {
+            bluetoothDevice.gatt.disconnect();
+          } catch (e) {
+            console.warn('Old device disconnect failed:', e);
+          }
+        }
+
+        bluetoothDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ name: selectedMachine }],
+          optionalServices: [WEIGHT_SERVICE_UUID]
+        });
+
+        bluetoothDevice.addEventListener('gattserverdisconnected', onBluetoothDisconnected);
+
+        bluetoothServer = await bluetoothDevice.gatt.connect();
+        bluetoothService = await bluetoothServer.getPrimaryService(WEIGHT_SERVICE_UUID);
+        bluetoothCharacteristic = await bluetoothService.getCharacteristic(WEIGHT_CHARACTERISTIC_UUID);
+
+
+
+        isBluetoothConnected = true;
+        reconnectAttempted = false;
+        startKeepAlive();
+
+        updateGlobalBluetoothStatus(
+          `<i class="fas fa-check-circle"></i> Connected to ${selectedMachine}`,
+          'bluetooth-connected'
+        );
+
+        return true;
+      } catch (error) {
+        console.error('Bluetooth connection error:', error);
+
+        isBluetoothConnected = false;
+        bluetoothServer = null;
+        bluetoothService = null;
+        bluetoothCharacteristic = null;
+        stopKeepAlive();
+
+        let msg = 'Bluetooth connection failed.';
+        if (error.name === 'NotFoundError') {
+          msg = `No weighing machine found with name "${selectedMachine}". Make sure it is powered on and nearby.`;
+        } else if (error.message) {
+          msg = error.message;
+        }
+
+        updateGlobalBluetoothStatus(
+          `❌ Connection failed for ${selectedMachine}`,
+          'bluetooth-disconnected'
+        );
+
+        alert(`${msg}\n\nYou can still enter weight manually.`);
+        return false;
+      }
+    }
+
+    async function tryReconnectLastMachine() {
+      if (reconnectAttempted) return;
+      reconnectAttempted = true;
+
+      const lastMachine = localStorage.getItem('last_selected_machine');
+      if (!lastMachine) return;
+
+      const select = document.getElementById('weighing_machine_select');
+      if (!select) return;
+
+      const exists = [...select.options].some(opt => opt.value === lastMachine);
+      if (!exists) return;
+
+      select.value = lastMachine;
+      handleMachineSelectionChange();
+
+      updateGlobalBluetoothStatus(
+        `<i class="fas fa-circle-info"></i> Last machine remembered: ${lastMachine}. Tap Connect to reconnect.`,
+        'bluetooth-connecting'
+      );
+    }
+
+    async function fetchWeightFromMachine(entryId) {
+      console.log('🔵 Fetching weight for entry:', entryId);
+
+      const machineSelect = document.getElementById('weighing_machine_select');
+      const selectedMachine = machineSelect?.value;
+      const autoWeightInput = document.getElementById(`auto-weight-${entryId}`);
+
+      // ✅ Get the fetch button
+      const fetchButton = document.querySelector(`button[onclick*="fetchWeightFromMachine('${entryId}')"]`);
+
+      if (!selectedMachine) {
+        alert('Please select a weighing machine first.');
+        return;
+      }
+
+      if (!autoWeightInput) return;
+
+      currentBluetoothEntry = entryId;
+
+      // ✅ Disable fetch button
+      if (fetchButton) {
+        fetchButton.disabled = true;
+        fetchButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Reading weight...';
+      }
+
+      updateEntryBluetoothStatus(
+        entryId,
+        `<i class="fas fa-spinner fa-spin"></i> Reading weight...`,
+        'bluetooth-connecting'
+      );
+
+      try {
+        const connected = await connectSelectedMachine();
+        if (!connected || !bluetoothCharacteristic) {
+          throw new Error('Bluetooth not connected');
+        }
+
+        let weightReadings = [];
+        let readingStartTime = null;
+        let weightListener = null;
+        let captureTimeout = null;
+        let isResolved = false;
+
+        const weightCapturePromise = new Promise((resolve, reject) => {
+          captureTimeout = setTimeout(() => {
+            if (!isResolved) {
+              isResolved = true;
+              if (weightReadings.length > 0) {
+                const sum = weightReadings.reduce((a, b) => a + b, 0);
+                const average = sum / weightReadings.length;
+                const finalWeight = parseFloat(average.toFixed(2));
+                console.log(`📊 Captured weight after 3 seconds: ${finalWeight} kg`);
+                resolve(finalWeight);
+              } else {
+                reject(new Error('No weight readings received - check scale connection'));
+              }
+            }
+          }, 3000);
+
+          weightListener = async (event) => {
+            const weight = parseWeightFromData(event.target.value);
+            console.log('📊 Received weight:', weight);
+
+            if (weight === null) return;
+
+            if (readingStartTime === null) {
+              readingStartTime = Date.now();
+            }
+
+            weightReadings.push(weight);
+            updateEntryBluetoothStatus(
+              entryId,
+              `<i class="fas fa-spinner fa-spin"></i> Reading: ${weight} kg`,
+              'bluetooth-connecting'
+            );
+          };
+
+          bluetoothCharacteristic.addEventListener('characteristicvaluechanged', weightListener);
+          bluetoothCharacteristic.readValue().catch(() => { });
+        });
+
+        const capturedWeight = await weightCapturePromise;
+
+        // ✅ ONLY update auto weight - NEVER touch manual weight
+        autoWeightInput.value = capturedWeight;
+
+        // ✅ Update the entry in the array - ONLY auto weight
+        if (currentWasteType === 'Dry Waste') {
+          const existingEntry = dryWasteEntries.find(e => e.entryId === entryId);
+          if (existingEntry) {
+            existingEntry.autoWeight = capturedWeight;
+            // ✅ IMPORTANT: DO NOT change manualWeight
+          } else {
+            // If entry doesn't exist, create it with ONLY auto weight
+            dryWasteEntries.push({
+              entryId: entryId,
+              manualWeight: 0,  // ✅ Always 0 unless manually entered
+              autoWeight: capturedWeight,
+              photo: document.getElementById(`photo-${entryId}`)?.files[0],
+              timestamp: new Date().toISOString()
+            });
+          }
+        } else {
+          const existingEntry = wetWasteEntries.find(e => e.entryId === entryId);
+          if (existingEntry) {
+            existingEntry.autoWeight = capturedWeight;
+            // ✅ IMPORTANT: DO NOT change manualWeight
+          } else {
+            wetWasteEntries.push({
+              entryId: entryId,
+              manualWeight: 0,  // ✅ Always 0 unless manually entered
+              autoWeight: capturedWeight,
+              photo: document.getElementById(`photo-${entryId}`)?.files[0],
+              timestamp: new Date().toISOString()
+            });
+          }
+        }
+
+        autoWeightInput.style.backgroundColor = '#d1fae5';
+        autoWeightInput.style.borderColor = '#10b981';
+
+        updateEntryBluetoothStatus(
+          entryId,
+          `✓ Weight fetched: ${capturedWeight.toFixed(2)} kg`,
+          'bluetooth-connected',
+          true
+        );
+
+        updateAllTotals();
+
+      } catch (error) {
+        console.error('Fetch weight error:', error);
+
+        // ✅ CRITICAL: On error, set auto weight to 0, NOT manual weight
+        autoWeightInput.value = '';
+        autoWeightInput.placeholder = 'Fetch failed - enter manually if needed';
+
+        // ✅ Update entry array - set auto weight to 0
+        if (currentWasteType === 'Dry Waste') {
+          const existingEntry = dryWasteEntries.find(e => e.entryId === entryId);
+          if (existingEntry) {
+            existingEntry.autoWeight = 0;  // ✅ Reset to 0, not manual value
+          }
+        } else {
+          const existingEntry = wetWasteEntries.find(e => e.entryId === entryId);
+          if (existingEntry) {
+            existingEntry.autoWeight = 0;  // ✅ Reset to 0, not manual value
+          }
+        }
+
+        updateEntryBluetoothStatus(
+          entryId,
+          '❌ ' + error.message,
+          'bluetooth-disconnected'
+        );
+
+        alert(`Unable to fetch weight: ${error.message}\n\nPlease enter weight manually.`);
+
+      } finally {
+        if (fetchButton) {
+          fetchButton.disabled = false;
+          fetchButton.innerHTML = '<i class="fas fa-bluetooth"></i> Fetch';
+        }
+
+        if (captureTimeout) {
+          clearTimeout(captureTimeout);
+        }
+
+        if (weightListener && bluetoothCharacteristic) {
+          bluetoothCharacteristic.removeEventListener('characteristicvaluechanged', weightListener);
+        }
+
+        currentBluetoothEntry = null;
+
+        setTimeout(() => {
+          const statusDiv = document.getElementById(`bluetooth-status-${entryId}`);
+          if (statusDiv && statusDiv.innerHTML.includes('Reading weight')) {
+            statusDiv.style.display = 'none';
+          }
+        }, 1000);
+      }
+    }
+
+    function updateWasteTypesDisplay() {
+      const wasteTypesSpan = document.getElementById('preview-waste-types');
+      if (!wasteTypesSpan) return;
+
+      let wasteTypes = [];
+
+      if (completedTypes.dry && dryWasteEntries.length > 0) {
+        wasteTypes.push('<span class="waste-types-badge dry-badge">Dry Waste</span>');
+      }
+
+      if (completedTypes.wet && wetWasteEntries.length > 0) {
+        wasteTypes.push('<span class="waste-types-badge wet-badge">Wet Waste</span>');
+      }
+
+      if (wasteTypes.length === 0) {
+        wasteTypesSpan.innerHTML = '<span class="waste-types-badge dry-badge">None</span>';
+      } else {
+        wasteTypesSpan.innerHTML = wasteTypes.join(' ');
+      }
+    }
+
+
+    // Add this function to handle manual weight updates separately
+    function onManualWeightChange(entryId) {
+      const manualWeight = parseFloat(document.getElementById(`manual-weight-${entryId}`)?.value || 0);
+
+      // ✅ FIX: Update existing or create if doesn't exist
+      if (currentWasteType === 'Dry Waste') {
+        const existingEntry = dryWasteEntries.find(e => e.entryId === entryId);
+        if (existingEntry) {
+          existingEntry.manualWeight = manualWeight;
+        } else if (manualWeight > 0) {
+          dryWasteEntries.push({
+            entryId: entryId,
+            manualWeight: manualWeight,
+            autoWeight: 0,
+            photo: document.getElementById(`photo-${entryId}`)?.files[0],
+            timestamp: new Date().toISOString()
+          });
+        }
+      } else {
+        const existingEntry = wetWasteEntries.find(e => e.entryId === entryId);
+        if (existingEntry) {
+          existingEntry.manualWeight = manualWeight;
+        } else if (manualWeight > 0) {
+          wetWasteEntries.push({
+            entryId: entryId,
+            manualWeight: manualWeight,
+            autoWeight: 0,
+            photo: document.getElementById(`photo-${entryId}`)?.files[0],
+            timestamp: new Date().toISOString()
+          });
+        }
+      }
+
+      updateAllTotals();
+    }
+    // Also update the preview-waste-types text for form submission
+    // const previewText = document.getElementById('preview-waste-types-text');
+    // if (previewText) {
+    //   if (completedTypes.dry && completedTypes.wet) {
+    //     previewText.textContent = 'Both (Dry & Wet)';
+    //   } else if (completedTypes.dry) {
+    //     previewText.textContent = 'Dry Waste';
+    //   } else if (completedTypes.wet) {
+    //     previewText.textContent = 'Wet Waste';
+    //   } else {
+    //     previewText.textContent = 'None';
+    //   }
+    // }
+
+
+    // ==================== QR SCANNING FUNCTIONS ====================
+    let video = null, stream = null;
+
+    async function loadCameras() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+          document.getElementById("cameraSelect").innerHTML = '<option value="default">Default Camera</option>';
+          return;
+        }
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const select = document.getElementById("cameraSelect");
+        select.innerHTML = "";
+        devices.forEach(d => {
+          if (d.kind === "videoinput") {
+            const opt = document.createElement("option");
+            opt.value = d.deviceId;
+            opt.text = d.label || `Camera ${select.length + 1}`;
+            select.appendChild(opt);
+          }
+        });
+        if (select.children.length === 0) {
+          select.innerHTML = '<option value="default">Default Camera</option>';
+        }
+      } catch (err) {
+        console.error("Error loading cameras:", err);
+      }
+    }
+
+    async function scanQR() {
+      if (stream) stopScanning();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video = document.getElementById("video");
+        video.srcObject = stream;
+        video.play();
+        document.getElementById("video-container").style.display = "block";
+        scan();
+      } catch (err) {
+        console.error("Camera error:", err);
+        alert("Camera error: " + err.message);
+      }
+    }
+
+    function scan() {
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      if (!video.videoWidth) {
+        requestAnimationFrame(scan);
+        return;
+      }
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(img.data, img.width, img.height);
+      if (code) {
+        try {
+          let vendorId = null;
+          let bluetoothName = null;
+
+          try {
+            const qrData = JSON.parse(code.data);
+            vendorId = qrData.machine_id || qrData.vendor_id;
+            bluetoothName = qrData.bt_name;
+          } catch (e) {
+            if (code.data.includes("vendor_id=")) {
+              const url = new URL(code.data);
+              vendorId = url.searchParams.get("vendor_id");
+            } else if (/^\d+$/.test(code.data)) {
+              vendorId = code.data;
+            }
+          }
+
+          if (vendorId) {
+            document.getElementById("scanned-vendor-id").textContent = vendorId;
+            document.getElementById("vendor_id").value = vendorId;
+            fetchVendorDetails(vendorId);
+
+            if (bluetoothName) {
+              localStorage.setItem('target_bluetooth_name', bluetoothName);
+            }
+
+            stopScanning();
+            alert("QR Code scanned successfully! Vendor ID: " + vendorId);
+          } else {
+            alert("Invalid QR code format");
+          }
+        } catch (e) {
+          console.error("Error parsing QR data:", e);
+          alert("Invalid QR code data");
+        }
+      }
+      requestAnimationFrame(scan);
+    }
+
+    function stopScanning() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      document.getElementById("video-container").style.display = "none";
+    }
+
+    function handleQRUpload(input) {
+      if (!input.files[0]) {
+        alert("No file selected");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = jsQR(imageData.data, imageData.width, imageData.height);
+          if (code) {
+            try {
+              let vendorId = null;
+              let bluetoothName = null;
+
+              try {
+                const qrData = JSON.parse(code.data);
+                vendorId = qrData.machine_id || qrData.vendor_id;
+                bluetoothName = qrData.bt_name;
+              } catch (e) {
+                if (code.data.includes("vendor_id=")) {
+                  const url = new URL(code.data);
+                  vendorId = url.searchParams.get("vendor_id");
+                } else if (/^\d+$/.test(code.data)) {
+                  vendorId = code.data;
+                }
+              }
+
+              if (vendorId) {
+                document.getElementById("scanned-vendor-id").textContent = vendorId;
+                document.getElementById("vendor_id").value = vendorId;
+                fetchVendorDetails(vendorId);
+
+                if (bluetoothName) {
+                  localStorage.setItem('target_bluetooth_name', bluetoothName);
+                }
+
+                alert("QR Code scanned successfully! Vendor ID: " + vendorId);
+              } else {
+                alert("Invalid QR code format");
+              }
+            } catch (e) {
+              alert("Invalid QR code data");
+            }
+          } else {
+            alert("No QR code found");
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+
+    function getCachedVendors() {
+      try {
+        const raw = localStorage.getItem(CACHED_VENDORS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (err) {
+        console.error('Failed to read cached vendors:', err);
+        return {};
+      }
+    }
+
+    function cacheVendorDetails(vendorId, data) {
+      try {
+        const vendors = getCachedVendors();
+        vendors[String(vendorId)] = data;
+        if (data.custom_id) {
+          vendors[String(data.custom_id)] = data;
+        }
+        if (data.id) {
+          vendors[String(data.id)] = data;
+        }
+        localStorage.setItem(CACHED_VENDORS_KEY, JSON.stringify(vendors));
+      } catch (err) {
+        console.error('Failed to cache vendor details:', err);
+      }
+    }
+
+    function applyVendorDetailsToForm(data) {
+      document.getElementById("vendor_id").value = data.id || '';
+      document.getElementById("registered_entity_name").value = data.registered_entity_name || '';
+      document.getElementById("business_name").value = data.business_name || '';
+      document.getElementById("permanent_phone_number").value = data.permanent_phone_number || '';
+      document.getElementById("permanent_whatsapp_number").value = data.permanent_whatsapp_number || '';
+      document.getElementById("email_id").value = data.email_id || '';
+      document.getElementById("gstin").value = data.gstin || '';
+      document.getElementById("trade_license_number").value = data.trade_license_number || '';
+      document.getElementById("trade_licence_validity_date").value = data.trade_licence_validity_date || '';
+      document.getElementById("revenue_tax_document_name").value = data.revenue_tax_document_name || '';
+      document.getElementById("revenue_tax_document_path").value = data.revenue_tax_document_path || '';
+      document.getElementById("ENTITY_address").value = data.ENTITY_address || '';
+      document.getElementById("pin_code").value = data.pin_code || '';
+      document.getElementById("vendor_custom_id").value = data.custom_id || '';
+
+      document.getElementById("preview-vendor-id").textContent = data.custom_id || data.id || 'None';
+      document.getElementById("preview-entity-name").textContent = data.registered_entity_name || 'None';
+      document.getElementById("preview-business-name").textContent = data.business_name || 'None';
+      document.getElementById("preview-permanent_phone_number").textContent = data.permanent_phone_number || 'None';
+      document.getElementById("preview-permanent_whatsapp_number").textContent = data.permanent_whatsapp_number || 'None';
+      document.getElementById("preview-email_id").textContent = data.email_id || 'None';
+      document.getElementById("preview-gstin").textContent = data.gstin && String(data.gstin).trim() !== '' ? data.gstin : 'None';
+      document.getElementById("preview-trade_license_number").textContent = data.trade_license_number && String(data.trade_license_number).trim() !== '' ? data.trade_license_number : 'None';
+      document.getElementById("preview-trade_licence_validity_date").textContent = data.trade_licence_validity_date || 'None';
+
+      const revenueTaxSpan = document.getElementById("preview-revenue_tax");
+      if (data.revenue_tax_document_name && data.id && navigator.onLine) {
+        revenueTaxSpan.innerHTML = `<a href="/vendor/${data.id}/revenue-tax" target="_blank" style="color:#10B981;font-weight:600;">View Document</a>`;
+      } else if (data.revenue_tax_document_name) {
+        revenueTaxSpan.innerHTML = data.revenue_tax_document_name;
+      } else {
+        revenueTaxSpan.innerHTML = 'None';
+      }
+
+      document.getElementById("preview-ENTITY_address").textContent = data.ENTITY_address || 'None';
+      document.getElementById("preview-pin_code").textContent = data.pin_code || 'None';
+    }
+
+
+
+    // ==================== VENDOR FUNCTIONS ====================
+    function fetchVendorDetails(vendorId) {
+      const cachedVendors = getCachedVendors();
+      const cached = cachedVendors[String(vendorId)];
+
+      // If browser reports offline, use cache immediately
+      if (!navigator.onLine) {
+        if (cached) {
+          applyVendorDetailsToForm(cached);
+          alert(`Offline mode: using cached vendor details for ${cached.custom_id || vendorId}`);
+          return;
+        }
+
+        alert('Vendor details are not available offline on this device yet. Please scan this vendor once while online first.');
+        return;
+      }
+
+      fetch(`/manage_vendor/${encodeURIComponent(vendorId)}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
+        .then(async (res) => {
+          const contentType = res.headers.get('content-type') || '';
+          const text = await res.text();
+
+          if (!res.ok) {
+            throw new Error(`Server returned ${res.status}`);
+          }
+
+          if (!contentType.includes('application/json')) {
+            throw new Error('Server returned HTML instead of JSON');
+          }
+
+          return JSON.parse(text);
+        })
+        .then(data => {
+          if (data.error) {
+            alert(data.error);
+            return;
+          }
+
+          applyVendorDetailsToForm(data);
+          cacheVendorDetails(vendorId, data);
+          console.log('✅ Vendor details loaded and cached:', vendorId);
+        })
+        .catch(err => {
+          console.error("Error fetching vendor details:", err);
+
+          if (cached) {
+            applyVendorDetailsToForm(cached);
+            alert('Using cached vendor details because live fetch failed.');
+            return;
+          }
+
+          alert("Vendor details could not be loaded.\n\nReason: " + err.message + "\n\nScan this vendor once while online first.");
+        });
+    }
+
+    function selectWasteType() {
+      const select = document.getElementById('type_of_waste');
+      const selectedType = select.value;
+      if (!selectedType) return;
+
+      if ((selectedType === 'Dry Waste' && completedTypes.dry) || (selectedType === 'Wet Waste' && completedTypes.wet)) {
+        alert(`${selectedType} has already been completed. Please select the other waste type.`);
+        select.value = currentWasteType;
+        return;
+      }
+
+      // FIX: Reset Bluetooth state when switching waste types
+      currentBluetoothEntry = null;
+
+      // Reset any pending fetch operations
+      const allFetchButtons = document.querySelectorAll('.bluetooth-btn');
+      allFetchButtons.forEach(btn => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-bluetooth"></i> Fetch';
+      });
+
+      currentWasteType = selectedType;
+      document.querySelector('.status-box').innerHTML = `Currently adding: <strong>${selectedType}</strong>`;
+      document.getElementById('wasteTypeTitle').innerHTML = `Entries for ${selectedType}`;
+      document.getElementById('currentWasteTypeDisplay').innerHTML = selectedType;
+      document.getElementById('calculateBtn').innerHTML = `Calculate ${selectedType}`;
+      document.getElementById('entriesList').innerHTML = '';
+
+      const entry1 = document.getElementById('entry-1');
+      entry1.style.display = 'block';
+      document.getElementById(`manual-weight-entry-1`).value = '';
+      document.getElementById(`auto-weight-entry-1`).value = '';
+      document.getElementById(`photo-entry-1`).value = '';
+      document.getElementById(`preview-entry-1`).style.display = 'none';
+      document.getElementById(`photoBox-entry-1`).style.display = 'block';
+
+      updateEntryCount();
+    }
+
+    function resetBluetoothState() {
+      // Clear any pending fetch
+      currentBluetoothEntry = null;
+
+      // Reset all fetch buttons
+      const allFetchButtons = document.querySelectorAll('.bluetooth-btn');
+      allFetchButtons.forEach(btn => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-bluetooth"></i> Fetch';
+      });
+
+      // Hide all Bluetooth status messages
+      const allStatusDivs = document.querySelectorAll('[id^="bluetooth-status-"]');
+      allStatusDivs.forEach(div => {
+        div.style.display = 'none';
+      });
+
+      console.log('Bluetooth state reset');
+    }
+
+    function updateEntryCount() {
+      const visibleEntries = document.querySelectorAll('.entry-container[style*="display: block"], .entry-container:not([style*="display: none"])');
+      document.getElementById('entryCount').textContent = visibleEntries.length;
+    }
+
+    function createEntryHTML(entryId, entryNumber) {
+      return `
+        <div class="entry-container" id="${entryId}">
+          <div class="entry-header">
+            <span class="entry-number">Entry ${entryNumber}</span>
+            <button type="button" class="red-btn" onclick="cancelEntry('${entryId}')" style="margin-top:0;padding:8px 12px;">Remove</button>
+          </div>
+
+          <!-- AUTOMATIC WEIGHT FIELD FIRST (matches Entry 1 order) -->
+          <div style="margin-bottom: 15px;">
+            <label>Automatic Weight (kg) <span style="color: #3b82f6;"><i class="fas fa-bluetooth"></i> Bluetooth</span></label>
+            <div class="weight-input-group">
+              <input type="number" id="auto-weight-${entryId}" step="0.1" min="0.1" value=""
+                     placeholder="Click Fetch to get weight" readonly
+                     style="flex: 2; background: #f0f9ff; border-color: #3b82f6;">
+              <button type="button" class="bluetooth-btn" onclick="fetchWeightFromMachine('${entryId}')" style="flex: 1; margin-top: 0;">
+                <i class="fas fa-bluetooth"></i> Fetch
+              </button>
+            </div>
+            <div id="bluetooth-status-${entryId}" class="bluetooth-status bluetooth-disconnected" style="display: none;">
+              Not connected
+            </div>
+            <small class="info-hint">
+              <i class="fas fa-info-circle"></i> Click Fetch to get weight from weighing machine
+            </small>
+          </div>
+
+          <!-- MANUAL WEIGHT FIELD SECOND -->
+          <div style="margin-bottom: 15px;">
+            <label>Manual Weight (kg)</label>
+            <div class="weight-input-group">
+              <input type="number" id="manual-weight-${entryId}" step="0.1" min="0.1" value=""
+                     placeholder="Enter weight manually"
+                     onkeyup="onManualWeightChange('${entryId}'); checkEntryComplete('${entryId}');"
+                     onchange="onManualWeightChange('${entryId}'); checkEntryComplete('${entryId}');"
+                     style="flex: 2;">
+            </div>
+            <small class="info-hint">
+              <i class="fas fa-pen"></i> Enter weight manually if known
+            </small>
+          </div>
+
+          <label>Photo Proof</label>
+          <input type="file" id="photo-${entryId}" accept="image/*" capture="environment"
+                 style="display: none;" onchange="handlePhotoSelect(this, '${entryId}')">
+          <button type="button" class="green-btn" onclick="openCameraForEntry('${entryId}')" style="width:100%;">
+            <i class="fas fa-camera"></i> Capture Photo
+          </button>
+
+          <div id="preview-${entryId}" class="photo-preview" style="display: none;">
+            <img id="previewImg-${entryId}" src="" alt="Preview" onclick="openPhotoModal(this.src)">
+            <button type="button" class="remove-photo-btn" onclick="removePhoto('${entryId}')">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+
+          <div class="photo-box" id="photoBox-${entryId}" style="display: block;">
+            <i class="fas fa-image"></i> Photo Preview Here
+          </div>
+        </div>
+    `;
+    }
+
+    function addEntry() {
+      // Find the smallest missing entry number
+      const existingEntries = document.querySelectorAll('.entry-container');
+      const existingNumbers = [];
+
+      existingEntries.forEach(entry => {
+        const entryNumberSpan = entry.querySelector('.entry-number');
+        if (entryNumberSpan) {
+          const num = parseInt(entryNumberSpan.textContent.replace('Entry ', ''));
+          if (!isNaN(num)) {
+            existingNumbers.push(num);
+          }
+        }
+      });
+
+      // Find the smallest available entry number starting from 1
+      let newEntryNumber = 1;
+      while (existingNumbers.includes(newEntryNumber)) {
+        newEntryNumber++;
+      }
+
+      // Update entryCounter to the max number for future reference
+      if (newEntryNumber > entryCounter) {
+        entryCounter = newEntryNumber;
+      }
+
+      const entryId = `entry-dynamic-${Date.now()}-${newEntryNumber}`;
+      document.getElementById('entriesList').insertAdjacentHTML('beforeend', createEntryHTML(entryId, newEntryNumber));
+      updateEntryCount();
+      document.getElementById(entryId).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function checkEntryComplete(entryId) {
+      const manualWeight = parseFloat(document.getElementById(`manual-weight-${entryId}`)?.value || 0);
+      const autoWeight = parseFloat(document.getElementById(`auto-weight-${entryId}`)?.value || 0);
+      const photoInput = document.getElementById(`photo-${entryId}`);
+      const photoBox = document.getElementById(`photoBox-${entryId}`);
+      const preview = document.getElementById(`preview-${entryId}`);
+
+      const hasWeight = manualWeight > 0 || autoWeight > 0;
+      const hasPhoto = photoInput?.files && photoInput.files.length > 0;
+
+      if (hasWeight && hasPhoto) {
+        if (preview) preview.style.display = 'block';
+        if (photoBox) photoBox.style.display = 'none';
+      } else {
+        if (preview) preview.style.display = 'none';
+        if (photoBox) photoBox.style.display = 'block';
+      }
+
+      updateEntryCount();
+    }
+
+    function cancelEntry(entryId) {
+      if (confirm('Remove this entry?')) {
+        // Get the entry number before removing
+        const entryContainer = document.getElementById(entryId);
+        let entryNumber = null;
+        if (entryContainer) {
+          const entryNumberSpan = entryContainer.querySelector('.entry-number');
+          if (entryNumberSpan) {
+            entryNumber = parseInt(entryNumberSpan.textContent.replace('Entry ', ''));
+          }
+        }
+
+        if (entryId !== 'entry-1') {
+          document.getElementById(entryId).remove();
+        } else {
+          document.getElementById(`manual-weight-${entryId}`).value = '';
+          document.getElementById(`auto-weight-${entryId}`).value = '';
+          document.getElementById(`photo-${entryId}`).value = '';
+          document.getElementById(`preview-${entryId}`).style.display = 'none';
+          document.getElementById(`photoBox-${entryId}`).style.display = 'block';
+        }
+
+        if (currentWasteType === 'Dry Waste') {
+          dryWasteEntries = dryWasteEntries.filter(e => e.entryId !== entryId);
+        } else {
+          wetWasteEntries = wetWasteEntries.filter(e => e.entryId !== entryId);
+        }
+
+        updateEntryCount();
+        updateAllTotals();
+
+        // Reset entryCounter to the max existing number after removal
+        const remainingEntries = document.querySelectorAll('.entry-container');
+        let maxNumber = 0;
+        remainingEntries.forEach(entry => {
+          const entryNumberSpan = entry.querySelector('.entry-number');
+          if (entryNumberSpan) {
+            const num = parseInt(entryNumberSpan.textContent.replace('Entry ', ''));
+            if (!isNaN(num) && num > maxNumber) {
+              maxNumber = num;
+            }
+          }
+        });
+        entryCounter = maxNumber;
+      }
+    }
+
+    function removePhoto(entryId) {
+      document.getElementById(`photo-${entryId}`).value = '';
+      document.getElementById(`preview-${entryId}`).style.display = 'none';
+      document.getElementById(`photoBox-${entryId}`).style.display = 'block';
+      checkEntryComplete(entryId);
+    }
+
+    function handlePhotoSelect(input, entryId) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          document.getElementById(`previewImg-${entryId}`).src = e.target.result;
+          document.getElementById(`preview-${entryId}`).style.display = 'block';
+          document.getElementById(`photoBox-${entryId}`).style.display = 'none';
+          checkEntryComplete(entryId);
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function calculateWasteType() {
+      const entries = document.querySelectorAll('.entry-container[style*="display: block"], .entry-container:not([style*="display: none"])');
+      if (entries.length === 0) {
+        alert('No entries to calculate');
+        return;
+      }
+
+      let totalManualWeight = 0;
+      let totalAutoWeight = 0;
+      let allValid = true;
+      const validEntries = [];
+
+      entries.forEach(entry => {
+        const entryId = entry.id;
+        const manualWeight = parseFloat(document.getElementById(`manual-weight-${entryId}`)?.value || 0);
+        const autoWeight = parseFloat(document.getElementById(`auto-weight-${entryId}`)?.value || 0);
+        const hasPhoto = document.getElementById(`photo-${entryId}`)?.files?.length > 0;
+
+        if ((manualWeight <= 0 && autoWeight <= 0) || !hasPhoto) {
+          allValid = false;
+          alert(`Please complete Entry ${entryId.split('-').pop()} with weight (manual OR automatic) and photo`);
+        } else {
+          totalManualWeight += manualWeight;
+          totalAutoWeight += autoWeight;
+          validEntries.push({
+            entryId: entryId,
+            weight: autoWeight > 0 ? autoWeight : manualWeight,
+            manualWeight: manualWeight,
+            autoWeight: autoWeight,
+            photo: document.getElementById(`photo-${entryId}`).files[0],
+            timestamp: new Date().toISOString()
+          });
+        }
+      });
+
+      if (!allValid || validEntries.length === 0) return;
+
+      const completedType = currentWasteType;
+
+      // ✅ FIX: REPLACE completely, don't merge or add
+      if (currentWasteType === 'Dry Waste') {
+        dryWasteEntries = [...validEntries];  // Replace completely
+        completedTypes.dry = true;
+      } else {
+        wetWasteEntries = [...validEntries];  // Replace completely
+        completedTypes.wet = true;
+      }
+
+      updateAllTotals();
+      updateWasteTypesDisplay();
+
+      // Show completion message (avoid duplicates)
+      const completedDiv = document.getElementById('completedTypes');
+      const existingCompletion = Array.from(completedDiv.children).some(
+        child => child.textContent.includes(completedType)
+      );
+      if (!existingCompletion) {
+        completedDiv.innerHTML +=
+          `<div style="background:#d1fae5;padding:12px;border-radius:8px;margin:10px 0;border-left:4px solid #10b981;">
+                <i class="fas fa-check-circle" style="color:#059669;"></i>
+                <strong>${completedType}</strong> completed!
+            </div>`;
+      }
+
+      // Hide all entry containers for this waste type
+      document.querySelectorAll('.entry-container').forEach(el => el.style.display = 'none');
+
+      if (completedTypes.dry && completedTypes.wet) {
+        document.getElementById('type_of_waste').value = 'Dry Waste';
+        document.getElementById('submitBtn').disabled = false;
+        alert('All waste types completed! You can now submit the form.');
+      } else {
+        const otherType = completedType === 'Dry Waste' ? 'Wet Waste' : 'Dry Waste';
+        document.getElementById('type_of_waste').value = otherType;
+        currentBluetoothEntry = null;
+        selectWasteType();
+        alert(`${completedType} completed! Now adding ${otherType}.`);
+      }
+    }
+
+    function getCurrentLocation() {
+      if (!navigator.geolocation) {
+        alert("Geolocation not supported");
+        return;
+      }
+
+      const btn = event.target;
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Getting...';
+      btn.disabled = true;
+
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+
+          document.getElementById("geo_lat").value = lat;
+          document.getElementById("geo_lon").value = lon;
+          document.getElementById("preview-geo_lat").textContent = lat.toFixed(6);
+          document.getElementById("preview-geo_lon").textContent = lon.toFixed(6);
+
+          fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
+            .then(r => r.json())
+            .then(data => {
+              const address = data.display_name || `${lat}, ${lon}`;
+              document.getElementById("current_address").value = address;
+              document.getElementById("preview-current_address").textContent = address;
+            })
+            .catch(() => {
+              document.getElementById("current_address").value = `${lat}, ${lon}`;
+              document.getElementById("preview-current_address").textContent = `${lat}, ${lon}`;
+            });
+
+          btn.innerHTML = '<i class="fas fa-check"></i> Got Location';
+          setTimeout(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+          }, 2000);
+        },
+        error => {
+          alert("Location error: " + error.message);
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        }
+      );
+    }
+
+    function getMultipleImagePaths() {
+      const paths = [];
+      dryWasteEntries.forEach(e => { if (e.photo) paths.push(e.photo.name); });
+      wetWasteEntries.forEach(e => { if (e.photo) paths.push(e.photo.name); });
+      return paths.join(', ');
+    }
+
+    function openOfflineDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(OFFLINE_DB_NAME, OFFLINE_DB_VERSION);
+
+        request.onupgradeneeded = function (event) {
+          const db = event.target.result;
+
+          if (!db.objectStoreNames.contains(OFFLINE_SUBMISSION_STORE)) {
+            const store = db.createObjectStore(OFFLINE_SUBMISSION_STORE, {
+              keyPath: 'id',
+              autoIncrement: true
+            });
+            store.createIndex('synced', 'synced', { unique: false });
+            store.createIndex('createdAt', 'createdAt', { unique: false });
+          }
+        };
+
+        request.onsuccess = function () {
+          resolve(request.result);
+        };
+
+        request.onerror = function () {
+          reject(request.error);
+        };
+      });
+    }
+
+    async function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function fileToOfflineObject(file) {
+      if (!file) return null;
+
+      return {
+        name: file.name,
+        type: file.type,
+        dataUrl: await blobToBase64(file)
+      };
+    }
+
+    function dataURLToBlob(dataURL) {
+      const parts = dataURL.split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+      const byteString = atob(parts[1]);
+      const ab = new ArrayBuffer(byteString.length);
+      const ia = new Uint8Array(ab);
+
+      for (let i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+
+      return new Blob([ab], { type: mime });
+    }
+
+    async function savePendingSubmission(record) {
+      const db = await openOfflineDB();
+
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(OFFLINE_SUBMISSION_STORE, 'readwrite');
+        const store = tx.objectStore(OFFLINE_SUBMISSION_STORE);
+
+        store.add(record);
+
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getPendingSubmissions() {
+      const db = await openOfflineDB();
+
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(OFFLINE_SUBMISSION_STORE, 'readonly');
+        const store = tx.objectStore(OFFLINE_SUBMISSION_STORE);
+        const request = store.getAll();
+
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function deletePendingSubmission(id) {
+      const db = await openOfflineDB();
+
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(OFFLINE_SUBMISSION_STORE, 'readwrite');
+        const store = tx.objectStore(OFFLINE_SUBMISSION_STORE);
+
+        store.delete(id);
+
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function buildOfflineSubmissionPayload() {
+      const vendorId = document.getElementById('vendor_id').value;
+      const currentAddress = document.getElementById('current_address').value;
+
+      if (!vendorId) {
+        throw new Error('Please scan/select a vendor first.');
+      }
+      const vendorName = document.getElementById('registered_entity_name').value;
+      if (!vendorName) {
+        throw new Error('Vendor details are missing. Please fetch vendor details first.');
+      }
+
+      if (!currentAddress || currentAddress === 'Current location will appear here') {
+        throw new Error('Please get current location before submitting.');
+      }
+
+      if (!completedTypes.dry && !completedTypes.wet) {
+        throw new Error('Please complete at least one waste type by clicking Calculate.');
+      }
+
+      let manualDryTotal = 0;
+      let manualWetTotal = 0;
+      let autoDryTotal = 0;
+      let autoWetTotal = 0;
+
+      dryWasteEntries.forEach(entry => {
+        manualDryTotal += entry.manualWeight || 0;
+        autoDryTotal += entry.autoWeight || 0;
+      });
+
+      wetWasteEntries.forEach(entry => {
+        manualWetTotal += entry.manualWeight || 0;
+        autoWetTotal += entry.autoWeight || 0;
+      });
+
+      const manualTotal = manualDryTotal + manualWetTotal;
+      const autoTotal = autoDryTotal + autoWetTotal;
+      const weightDifference = Math.abs(manualTotal - autoTotal);
+      const validationStatus = weightDifference <= 5 ? 'Accurate' : 'Problem';
+
+      const dryEntriesPayload = [];
+      for (const entry of dryWasteEntries) {
+        dryEntriesPayload.push({
+          entryId: entry.entryId,
+          weight: entry.weight || 0,
+          manualWeight: entry.manualWeight || 0,
+          autoWeight: entry.autoWeight || 0,
+          photo: entry.photo ? await fileToOfflineObject(entry.photo) : null
+        });
+      }
+
+      const wetEntriesPayload = [];
+      for (const entry of wetWasteEntries) {
+        wetEntriesPayload.push({
+          entryId: entry.entryId,
+          weight: entry.weight || 0,
+          manualWeight: entry.manualWeight || 0,
+          autoWeight: entry.autoWeight || 0,
+          photo: entry.photo ? await fileToOfflineObject(entry.photo) : null
+        });
+      }
+
+      let typeOfWaste = 'Unknown';
+      if (dryWasteEntries.length > 0 && wetWasteEntries.length > 0) {
+        typeOfWaste = 'Both';
+      } else if (dryWasteEntries.length > 0) {
+        typeOfWaste = 'Dry Waste';
+      } else if (wetWasteEntries.length > 0) {
+        typeOfWaste = 'Wet Waste';
+      }
+
+      return {
+        synced: false,
+        createdAt: new Date().toISOString(),
+        payload: {
+          vendor_id: document.getElementById('vendor_id').value,
+          registered_entity_name: document.getElementById('registered_entity_name').value,
+          business_name: document.getElementById('business_name').value || '',
+          permanent_phone_number: document.getElementById('permanent_phone_number').value,
+          permanent_whatsapp_number: document.getElementById('permanent_whatsapp_number').value,
+          email_id: document.getElementById('email_id').value,
+          gstin: document.getElementById('gstin').value,
+          trade_license_number: document.getElementById('trade_license_number').value,
+          trade_licence_validity_date: document.getElementById('trade_licence_validity_date').value,
+          revenue_tax_document_name: document.getElementById('revenue_tax_document_name').value,
+          revenue_tax_document_path: document.getElementById('revenue_tax_document_path').value,
+          ENTITY_address: document.getElementById('ENTITY_address').value,
+          pin_code: document.getElementById('pin_code').value,
+          collector_name: document.getElementById('collector_name').value,
+          collector_mobile: document.getElementById('collector_mobile').value,
+          collector_custom_id: document.getElementById('collector_custom_id').value,
+          vendor_custom_id: document.getElementById('vendor_custom_id').value,
+          location: document.getElementById('current_address').value,
+          geo_lat: document.getElementById('geo_lat').value,
+          geo_lon: document.getElementById('geo_lon').value,
+          validation_status: validationStatus,
+          weight_difference: weightDifference.toFixed(2),
+          manual_total: manualTotal.toFixed(2),
+          auto_total: autoTotal.toFixed(2),
+          dry_total: manualDryTotal,
+          wet_total: manualWetTotal,
+          auto_dry_total: autoDryTotal,
+          auto_wet_total: autoWetTotal,
+          dry_count: dryWasteEntries.length,
+          wet_count: wetWasteEntries.length,
+          type_of_waste: typeOfWaste,
+          dry_entries: dryEntriesPayload,
+          wet_entries: wetEntriesPayload
+        }
+      };
+    }
+
+    async function syncPendingSubmissions() {
+      if (!navigator.onLine) return;
+
+      let pending = [];
+      try {
+        pending = await getPendingSubmissions();
+      } catch (err) {
+        console.error('Failed to read pending submissions:', err);
+        return;
+      }
+
+      if (!pending.length) return;
+
+      console.log(`🔄 Syncing ${pending.length} pending submission(s)...`);
+
+      let syncedCount = 0;
+
+      for (const item of pending) {
+        try {
+          const response = await fetch('/api/sync_submission', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(item.payload)
+          });
+
+          const result = await response.json();
+
+          if (response.ok && result.success) {
+            await deletePendingSubmission(item.id);
+            console.log(`✅ Synced pending submission ${item.id}`);
+            syncedCount++;
+          } else {
+            console.warn(`⚠️ Sync failed for submission ${item.id}:`, result.message);
+          }
+        } catch (err) {
+          console.error(`❌ Sync error for submission ${item.id}:`, err);
+        }
+      }
+
+      if (syncedCount > 0) {
+        alert(`✅ ${syncedCount} offline submission(s) synced successfully.`);
+      }
+    }
+
+    async function submitAllCollections() {
+      if (!completedTypes.dry && !completedTypes.wet) {
+        alert('Please complete at least one waste type by clicking the Calculate button');
+        return;
+      }
+
+      const currentAddress = document.getElementById('current_address').value;
+      if (!currentAddress || currentAddress === 'Current location will appear here') {
+        alert('Please get current location using the "Get Location" button');
+        return;
+      }
+
+      if (!confirm('Submit all collections?')) {
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      const originalBtnHtml = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+      submitBtn.disabled = true;
+
+      try {
+        // OFFLINE PATH
+        if (!navigator.onLine) {
+          const offlineRecord = await buildOfflineSubmissionPayload();
+          console.log('💾 Saving offline record:', offlineRecord);
+          await savePendingSubmission(offlineRecord);
+
+          alert('✅ Saved offline successfully.\nIt will sync automatically when internet returns.');
+          window.location.href = '/success';
+          return;
+        }
+
+        // ONLINE PATH — KEEP EXISTING WORKFLOW
+        const form = document.getElementById('wasteForm');
+        const formData = new FormData(form);
+
+        let manualDryTotal = 0;
+        let manualWetTotal = 0;
+        let autoDryTotal = 0;
+        let autoWetTotal = 0;
+
+        dryWasteEntries.forEach(entry => {
+          manualDryTotal += entry.manualWeight || 0;
+          autoDryTotal += entry.autoWeight || 0;
+        });
+
+        wetWasteEntries.forEach(entry => {
+          manualWetTotal += entry.manualWeight || 0;
+          autoWetTotal += entry.autoWeight || 0;
+        });
+
+        let manualTotal = manualDryTotal + manualWetTotal;
+        let autoTotal = autoDryTotal + autoWetTotal;
+        let weightDifference = Math.abs(manualTotal - autoTotal);
+        let validationStatus = weightDifference <= 5 ? 'Accurate' : 'Problem';
+
+        formData.append('vendor_id', document.getElementById('vendor_id').value);
+        formData.append('registered_entity_name', document.getElementById('registered_entity_name').value);
+        formData.append('business_name', document.getElementById('business_name').value || '');
+        formData.append('permanent_phone_number', document.getElementById('permanent_phone_number').value);
+        formData.append('permanent_whatsapp_number', document.getElementById('permanent_whatsapp_number').value);
+        formData.append('email_id', document.getElementById('email_id').value);
+        formData.append('gstin', document.getElementById('gstin').value);
+        formData.append('trade_license_number', document.getElementById('trade_license_number').value);
+        formData.append('trade_licence_validity_date', document.getElementById('trade_licence_validity_date').value);
+        formData.append('revenue_tax_document_name', document.getElementById('revenue_tax_document_name').value);
+        formData.append('revenue_tax_document_path', document.getElementById('revenue_tax_document_path').value);
+        formData.append('ENTITY_address', document.getElementById('ENTITY_address').value);
+        formData.append('pin_code', document.getElementById('pin_code').value);
+        formData.append('collector_name', document.getElementById('collector_name').value);
+        formData.append('collector_mobile', document.getElementById('collector_mobile').value);
+        formData.append('collector_custom_id', document.getElementById('collector_custom_id').value);
+        formData.append('vendor_custom_id', document.getElementById('vendor_custom_id').value);
+        formData.append('multiple_image_paths', getMultipleImagePaths());
+        formData.append('location', document.getElementById('current_address').value);
+        formData.append('geo_lat', document.getElementById('geo_lat').value);
+        formData.append('geo_lon', document.getElementById('geo_lon').value);
+
+        formData.append('validation_status', validationStatus);
+        formData.append('weight_difference', weightDifference.toFixed(2));
+        formData.append('manual_total', manualTotal.toFixed(2));
+        formData.append('auto_total', autoTotal.toFixed(2));
+
+        formData.append('dry_total', manualDryTotal);
+        formData.append('wet_total', manualWetTotal);
+        formData.append('auto_dry_total', autoDryTotal);
+        formData.append('auto_wet_total', autoWetTotal);
+        formData.append('auto_total', autoTotal);
+
+        if (dryWasteEntries.length > 0 && wetWasteEntries.length > 0) {
+          formData.append('type_of_waste', 'Both');
+        } else if (dryWasteEntries.length > 0) {
+          formData.append('type_of_waste', 'Dry Waste');
+        } else if (wetWasteEntries.length > 0) {
+          formData.append('type_of_waste', 'Wet Waste');
+        }
+
+        dryWasteEntries.forEach((entry, i) => {
+          formData.append(`dry_weight_${i}`, entry.weight);
+          formData.append(`dry_manual_weight_${i}`, entry.manualWeight || 0);
+          formData.append(`dry_auto_weight_${i}`, entry.autoWeight || 0);
+          if (entry.photo) formData.append(`dry_photo_${i}`, entry.photo);
+        });
+
+        wetWasteEntries.forEach((entry, i) => {
+          formData.append(`wet_weight_${i}`, entry.weight);
+          formData.append(`wet_manual_weight_${i}`, entry.manualWeight || 0);
+          formData.append(`wet_auto_weight_${i}`, entry.autoWeight || 0);
+          if (entry.photo) formData.append(`wet_photo_${i}`, entry.photo);
+        });
+
+        formData.append('dry_count', dryWasteEntries.length);
+        formData.append('wet_count', wetWasteEntries.length);
+
+        const tempForm = document.createElement('form');
+        tempForm.method = 'POST';
+        tempForm.action = '/collector_form';
+        tempForm.enctype = 'multipart/form-data';
+        tempForm.style.display = 'none';
+
+        for (let pair of formData.entries()) {
+          if (pair[1] instanceof File) {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.name = pair[0];
+            fileInput.style.display = 'none';
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(pair[1]);
+            fileInput.files = dataTransfer.files;
+            tempForm.appendChild(fileInput);
+          } else {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = pair[0];
+            input.value = pair[1];
+            tempForm.appendChild(input);
+          }
+        }
+
+        document.body.appendChild(tempForm);
+        tempForm.submit();
+      } catch (err) {
+        console.error('Submit failed:', err);
+        alert(`Submission failed: ${err.message}`);
+        submitBtn.innerHTML = originalBtnHtml;
+        submitBtn.disabled = false;
+      }
+    }
+
+
+    function openPhotoModal(src) {
+      document.getElementById("fullPhoto").src = src;
+      document.getElementById("photoModal").style.display = "block";
+    }
+
+    function getRememberedCollectorSession() {
+      try {
+        const raw = localStorage.getItem(OFFLINE_SESSION_KEY);
+        if (!raw) return null;
+
+        const session = JSON.parse(raw);
+        if (!session || !session.expires_at) return null;
+
+        const expiresAt = new Date(session.expires_at).getTime();
+        if (isNaN(expiresAt) || Date.now() > expiresAt) {
+          localStorage.removeItem(OFFLINE_SESSION_KEY);
+          return null;
+        }
+
+        return session;
+      } catch (err) {
+        console.error('Failed to read remembered collector session:', err);
+        localStorage.removeItem(OFFLINE_SESSION_KEY);
+        return null;
+      }
+    }
+
+    function getActiveOfflineCollectorProfile() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_OFFLINE_PROFILE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        console.error('Failed to parse active offline collector profile:', err);
+        return null;
+      }
+    }
+
+    function applyCollectorProfileToUI(profile) {
+      if (!profile) return;
+
+      const welcomeText = document.getElementById('collectorWelcomeText');
+      if (welcomeText) {
+        welcomeText.textContent = `Welcome, ${profile.collector_name || 'Collector'}`;
+      }
+
+      const previewCollectorName = document.getElementById('preview-collector_name');
+      if (previewCollectorName) {
+        previewCollectorName.textContent = profile.collector_name || 'Collector';
+      }
+
+      const previewCollectorMobile = document.getElementById('preview-collector_mobile');
+      if (previewCollectorMobile) {
+        previewCollectorMobile.textContent = profile.collector_mobile || '';
+      }
+
+      const collectorNameInput = document.getElementById('collector_name');
+      if (collectorNameInput) {
+        collectorNameInput.value = profile.collector_name || '';
+      }
+
+      const collectorMobileInput = document.getElementById('collector_mobile');
+      if (collectorMobileInput) {
+        collectorMobileInput.value = profile.collector_mobile || '';
+      }
+
+      const collectorCustomIdInput = document.getElementById('collector_custom_id');
+      if (collectorCustomIdInput) {
+        collectorCustomIdInput.value = profile.collector_custom_id || '';
+      }
+    }
+
+    function showCollectorOfflineBanner(show = true) {
+      const banner = document.getElementById('collectorOfflineBanner');
+      if (!banner) return;
+      banner.style.display = show ? 'block' : 'none';
+    }
+
+    function initCollectorOfflineMode() {
+      const offlineModeActive = localStorage.getItem(OFFLINE_MODE_KEY) === 'true';
+      const rememberedProfile = getRememberedCollectorSession();
+      const activeProfile = getActiveOfflineCollectorProfile();
+
+      if (!navigator.onLine && (activeProfile || rememberedProfile || offlineModeActive)) {
+        const profileToUse = activeProfile || rememberedProfile;
+        if (profileToUse) {
+          applyCollectorProfileToUI(profileToUse);
+          showCollectorOfflineBanner(true);
+          console.log('✅ Collector offline remembered profile applied');
+        }
+      } else {
+        showCollectorOfflineBanner(false);
+      }
+    }
+
+    function clearCollectorOfflineState(clearRemembered = true) {
+      localStorage.removeItem(OFFLINE_MODE_KEY);
+      localStorage.removeItem(ACTIVE_OFFLINE_PROFILE_KEY);
+
+      if (clearRemembered) {
+        localStorage.removeItem(OFFLINE_SESSION_KEY);
+      }
+    }
+
+    function setupCollectorLogoutHandler() {
+      const logoutLink = document.getElementById('collectorLogoutLink');
+      if (!logoutLink) return;
+
+      logoutLink.addEventListener('click', function () {
+        clearCollectorOfflineState(true);
+        localStorage.removeItem(CACHED_MACHINES_KEY);
+      });
+    }
+
+    function cacheWeighingMachines(machines) {
+      try {
+        localStorage.setItem(CACHED_MACHINES_KEY, JSON.stringify(machines || []));
+      } catch (err) {
+        console.error('Failed to cache machines:', err);
+      }
+    }
+
+    function getCachedWeighingMachines() {
+      try {
+        const raw = localStorage.getItem(CACHED_MACHINES_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (err) {
+        console.error('Failed to parse cached machines:', err);
+        return [];
+      }
+    }
+
+    function renderWeighingMachines(select, machines) {
+      select.innerHTML = '<option value="">-- Select Weighing Machine --</option>';
+
+      if (!machines || !machines.length) {
+        select.innerHTML = '<option value="">No machines available</option>';
+        return;
+      }
+
+      machines.forEach(machine => {
+        const option = document.createElement('option');
+        option.value = machine.bluetooth_name;
+        option.textContent = `${machine.machine_name} (${machine.bluetooth_name}) - ${machine.location || 'No location'}`;
+        option.dataset.machineId = machine.machine_id;
+        select.appendChild(option);
+      });
+
+      const lastSelected = localStorage.getItem('last_selected_machine');
+      if (lastSelected) {
+        const exists = [...select.options].some(opt => opt.value === lastSelected);
+        if (exists) {
+          select.value = lastSelected;
+          handleMachineSelectionChange();
+        }
+      }
+    }
+
+    // ==================== LOAD WEIGHING MACHINES ====================
+    async function loadWeighingMachines() {
+      const select = document.getElementById('weighing_machine_select');
+      if (!select) return;
+
+      if (!navigator.onLine) {
+        const cachedMachines = getCachedWeighingMachines();
+        renderWeighingMachines(select, cachedMachines);
+
+        if (cachedMachines.length) {
+          console.log('✅ Loaded weighing machines from local cache');
+        } else {
+          console.log('⚠️ No cached machines available offline');
+        }
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/weighing_machines');
+
+        if (!response.ok) {
+          throw new Error('Failed to load machines');
+        }
+
+        const machines = await response.json();
+        cacheWeighingMachines(machines);
+        renderWeighingMachines(select, machines);
+
+        await tryReconnectLastMachine();
+      } catch (error) {
+        console.error('Error loading weighing machines:', error);
+
+        const cachedMachines = getCachedWeighingMachines();
+        renderWeighingMachines(select, cachedMachines);
+      }
+    }
+
+    // ==================== PWA SERVICE WORKER ====================
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
+        .then(registration => {
+          console.log('✅ Service Worker registered:', registration.scope);
+        })
+        .catch(error => {
+          console.log('❌ Service Worker registration failed:', error);
+        });
+
+      navigator.serviceWorker.ready.then(registration => {
+        if (registration.sync) {
+          registration.sync.register('sync-submissions').catch(err => {
+            console.log('Background sync not supported:', err);
+          });
+        }
+      });
+    }
+
+    // ==================== ONLINE / OFFLINE ====================
+    window.addEventListener('online', async () => {
+      console.log('🟢 Back online!');
+      hideOfflineFallbackMessage();
+      showCollectorOfflineBanner(false);
+      localStorage.setItem(OFFLINE_MODE_KEY, 'false');
+      loadWeighingMachines();
+      await syncPendingSubmissions();
+    });
+
+    window.addEventListener('offline', () => {
+      console.log('🔴 Offline mode activated');
+      showOfflineFallbackMessage();
+      initCollectorOfflineMode();
+    });
+
+    // ==================== CAMERA FUNCTIONS ====================
+    function openCameraForEntry(entryId) {
+      currentEntryId = entryId;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("Camera not supported. Please upload a photo.");
+        document.getElementById(`photo-${entryId}`).click();
+        return;
+      }
+
+      const modal = document.getElementById("cameraModal");
+      const video = document.getElementById("cameraVideo");
+
+      if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+
+      modal.style.display = "block";
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+        .then(stream => {
+          cameraStream = stream;
+          video.srcObject = stream;
+          video.play();
+          getCameraLocation();
+        })
+        .catch(error => {
+          alert("Camera error: " + error.message);
+          modal.style.display = "none";
+        });
+    }
+
+    function getCameraLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          position => {
+            currentLocation = { lat: position.coords.latitude, lon: position.coords.longitude };
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentLocation.lat}&lon=${currentLocation.lon}`)
+              .then(r => r.json())
+              .then(data => {
+                document.getElementById('currentLocationText').innerHTML =
+                  `📍 ${data.display_name || `${currentLocation.lat.toFixed(6)}°, ${currentLocation.lon.toFixed(6)}°`}`;
+                document.getElementById('currentCoordinates').innerHTML =
+                  `Lat: ${currentLocation.lat.toFixed(6)}°, Lon: ${currentLocation.lon.toFixed(6)}°`;
+              })
+              .catch(() => {
+                document.getElementById('currentCoordinates').innerHTML =
+                  `Lat: ${currentLocation.lat.toFixed(6)}°, Lon: ${currentLocation.lon.toFixed(6)}°`;
+              });
+          },
+          error => {
+            document.getElementById('currentLocationText').innerHTML = '📍 Location unavailable';
+            currentLocation = { lat: 0, lon: 0 };
+          }
+        );
+      }
+    }
+
+    function closeCamera() {
+      if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+      document.getElementById("cameraModal").style.display = "none";
+    }
+
+    function capturePhoto() {
+      if (!currentEntryId) return;
+
+      const video = document.getElementById("cameraVideo");
+      const canvas = document.getElementById("cameraCanvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      if (currentLocation && currentLocation.lat !== 0) {
+        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+        ctx.fillRect(0, canvas.height - 100, canvas.width, 100);
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 14px Arial';
+        ctx.fillText(`${currentWasteType} Collection`, 20, canvas.height - 60);
+        ctx.font = '12px Arial';
+        ctx.fillText(`Lat: ${currentLocation.lat.toFixed(6)}°`, 20, canvas.height - 35);
+        ctx.fillText(new Date().toLocaleString(), 20, canvas.height - 15);
+
+        document.getElementById("geo_lat").value = currentLocation.lat;
+        document.getElementById("geo_lon").value = currentLocation.lon;
+        document.getElementById("preview-geo_lat").textContent = currentLocation.lat.toFixed(6);
+        document.getElementById("preview-geo_lon").textContent = currentLocation.lon.toFixed(6);
+      }
+
+      canvas.toBlob(blob => {
+        // Get collector details
+        const collectorName = document.getElementById('collector_name')?.value || 'Collector';
+        const collectorId = document.getElementById('collector_custom_id')?.value || 'NoID';
+        const vendorName = document.getElementById('registered_entity_name')?.value || 'Vendor';
+        const vendorId = document.getElementById('vendor_custom_id')?.value || 'NoID';
+
+        // Get weights
+        const manualWeight = parseFloat(document.getElementById(`manual-weight-${currentEntryId}`)?.value || 0);
+        const autoWeight = parseFloat(document.getElementById(`auto-weight-${currentEntryId}`)?.value || 0);
+
+        // Determine waste type
+        const wasteTypeDisplay = currentWasteType === 'Dry Waste' ? 'Dry' : 'Wet';
+
+        // Get current timestamp
+        const now = new Date();
+        const day = String(now.getDate()).padStart(2, '0');
+        const month = now.toLocaleString('default', { month: 'short' });
+        const year = now.getFullYear();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        const dateStr = `${day}-${month}-${year}`;
+        const timeStr = `${hours}-${minutes}-${seconds}`;
+
+        // Get entry number
+        const entryNum = currentEntryId.split('-').pop() || '1';
+
+        // Clean names
+        const cleanCollectorName = collectorName.replace(/ /g, '_');
+        const cleanVendorName = vendorName.replace(/ /g, '_');
+
+        // ✅ FIX: Create filename with proper weight type indicators
+        // ✅ FIX: Create filename with proper weight type indicators
+        let filename;
+        if (manualWeight > 0 && autoWeight > 0) {
+          // Both weights available
+          filename = `${cleanCollectorName}_${collectorId}_${cleanVendorName}_${vendorId}_${wasteTypeDisplay}_manual_${manualWeight}kg_fetch_${autoWeight}kg_${dateStr}_${timeStr}_Entry${entryNum}.jpg`;
+        } else if (manualWeight > 0) {
+          // Only manual weight
+          filename = `${cleanCollectorName}_${collectorId}_${cleanVendorName}_${vendorId}_${wasteTypeDisplay}_manual_${manualWeight}kg_${dateStr}_${timeStr}_Entry${entryNum}.jpg`;
+        } else if (autoWeight > 0) {
+          // Only fetch/auto weight
+          filename = `${cleanCollectorName}_${collectorId}_${cleanVendorName}_${vendorId}_${wasteTypeDisplay}_fetch_${autoWeight}kg_${dateStr}_${timeStr}_Entry${entryNum}.jpg`;
+        } else {
+          // No weight
+          filename = `${cleanCollectorName}_${collectorId}_${cleanVendorName}_${vendorId}_${wasteTypeDisplay}_noweight_${dateStr}_${timeStr}_Entry${entryNum}.jpg`;
+        }
+
+        console.log("📸 Captured photo filename:", filename);
+
+        const file = new File([blob], filename, { type: 'image/jpeg' });
+        const photoInput = document.getElementById(`photo-${currentEntryId}`);
+        if (photoInput) {
+          const dataTransfer = new DataTransfer();
+          dataTransfer.items.add(file);
+          photoInput.files = dataTransfer.files;
+          photoInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        closeCamera();
+      }, 'image/jpeg', 0.9);
+    }
+
+    // ==================== DOM READY ====================
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // ✅ CRITICAL: OFFLINE LOGIN SUPPORT
+      initCollectorOfflineMode();
+      setupCollectorLogoutHandler();
+
+      // Existing logic
+      loadCameras();
+      loadWeighingMachines();
+      updateAllTotals();
+      updateEntryCount();
+
+      document.querySelector('.status-box').innerHTML = 'Currently adding: <strong>Dry Waste</strong>';
+
+      const photoModal = document.getElementById('photoModal');
+      if (photoModal) {
+        photoModal.addEventListener('click', function (e) {
+          if (e.target === this) this.style.display = 'none';
+        });
+      }
+
+      if (!navigator.onLine) {
+        showOfflineFallbackMessage();
+      }
+
+      updateGlobalBluetoothStatus('Not connected', 'bluetooth-disconnected');
+
+      window.addEventListener('beforeunload', () => {
+        disconnectBluetoothManual();
+      });
+      if (navigator.onLine) {
+        syncPendingSubmissions();
+      }
+    });
+
+
+  </script>
+</body>
+
+</html>

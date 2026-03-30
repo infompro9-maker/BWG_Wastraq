@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NMF Admin Dashboard - Namma Mysore Foundation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+            color: #111827;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 80px;
+            background: #1E293B;
+            color: white;
+            padding: 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: width 0.3s ease-in-out;
+            z-index: 1000;
+        }
+
+        .sidebar:hover {
+            width: 250px;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .org-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+        }
+
+        .dashboard-title {
+            font-size: 0.8rem;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+        }
+
+        .sidebar:hover .org-name,
+        .sidebar:hover .dashboard-title {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 10px;
+        }
+
+        .menu-item {
+            margin-bottom: 5px;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 10px;
+            color: #CBD5E1;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease-in-out;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-link:hover {
+            background: rgba(30, 41, 59, 0.2);
+            color: #94A3B8;
+            transform: translateX(5px);
+        }
+
+        .menu-link.active {
+            background: linear-gradient(135deg, #1E293B 0%, #0EA5E9 100%);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .menu-icon {
+            font-size: 1.3rem;
+            min-width: 20px;
+            text-align: center;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .menu-text {
+            margin-left: 15px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+
+        .sidebar:hover .menu-text {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .logout-section {
+            margin-top: auto;
+            padding: 20px 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 10px;
+            color: #FCA5A5;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease-in-out;
+            font-weight: 500;
+        }
+
+        .logout-link:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #F87171;
+            transform: translateX(5px);
+        }
+
+        .logout-text {
+            margin-left: 15px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+
+        .sidebar:hover .logout-text {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 80px;
+            padding: 30px;
+            transition: margin-left 0.3s ease-in-out;
+            min-height: 100vh;
+            background: #F8FAFC;
+        }
+
+        .content-header {
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            border-left: 4px solid #1E293B;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #4B5563;
+            font-size: 0.95rem;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid #1E293B;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .card-icon {
+            font-size: 1.3rem;
+            color: #1E293B;
+            margin-right: 12px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 400px; /* Limit height to enable vertical scrolling */
+            margin-top: 15px;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-container::-webkit-scrollbar {
+            height: 12px;
+            width: 12px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: #F1F5F9;
+            border-radius: 6px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 6px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        .table-container::-webkit-scrollbar:vertical {
+            width: 12px;
+        }
+
+        .table-container::-webkit-scrollbar:horizontal {
+            height: 12px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 800px;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            table-layout: fixed; /* Enforce fixed layout for consistent alignment */
+        }
+
+        th,
+        td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid #E5E7EB;
+            overflow-wrap: anywhere; /* Allow text to break at any point */
+            vertical-align: top; /* Align content to top */
+        }
+
+        th {
+            background: #F8FAFC;
+            font-weight: 600;
+            color: #111827;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.8rem;
+            padding: 15px 12px;
+            text-align: center;
+            white-space: nowrap; /* Keep headers on one line */
+        }
+
+        td {
+            color: #4B5563;
+            max-width: 0; /* Allow cells to shrink and wrap */
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center; /* Center buttons for better layout */
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            white-space: nowrap; /* Keep buttons text on one line */
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1E293B 0%, #0EA5E9 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #17212B 0%, #0D9488 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #B91C1C 0%, #EF4444 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+            color: #111827;
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #D97706 0%, #FACC15 100%);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash {
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-weight: 500;
+            border-left: 4px solid;
+        }
+
+        .flash-success {
+            background: #D1FAE5;
+            color: #065F46;
+            border-left-color: #10B981;
+        }
+
+        .flash-error {
+            background: #FEE2E2;
+            color: #991B1B;
+            border-left-color: #EF4444;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -45%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #4B5563;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #EF4444;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #111827;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.85rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #E5E7EB;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: #F8FAFC;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #1E293B;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        /* Password input + toggle alignment to match other fields */
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .password-wrapper .password-input {
+            width: 100%;
+            padding: 10px 44px 10px 12px; /* space for icon on the right */
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            height: 44px;
+            font-size: 14px;          /* match email/role */
+            line-height: 1.4;
+            background: #fff;
+            box-sizing: border-box;
+        }
+        .password-wrapper .password-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #6B7280; /* muted color to match other field icons/text */
+            font-size: 14px; /* match input text scale */
+            padding: 0;
+        }
+        .password-wrapper .password-toggle i {
+            font-size: 14px; /* ensure icon matches field font-size */
+            color: inherit;
+        }
+
+        /* ensure same vertical alignment when inside form groups */
+        .form-group label { display:block; margin-bottom:8px; font-weight:600; color:#111827; }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+                padding: 0;
+                box-shadow: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            }
+
+            .sidebar:hover {
+                width: 100%;
+            }
+
+            .sidebar-header {
+                padding: 15px 20px;
+                text-align: center;
+            }
+
+            .org-name,
+            .dashboard-title {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            .menu-text,
+            .logout-text {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            .sidebar-menu {
+                padding: 0 20px;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .menu-item {
+                margin-bottom: 0;
+            }
+
+            .menu-link {
+                padding: 10px 15px;
+                border-radius: 20px;
+                background: rgba(255, 255, 255, 0.1);
+                min-width: auto;
+            }
+
+            .logout-section {
+                padding: 15px 20px;
+                border-top: none;
+                text-align: center;
+            }
+
+            .logout-link {
+                justify-content: center;
+                padding: 10px 20px;
+                border-radius: 20px;
+                background: rgba(239, 68, 68, 0.1);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+                min-height: auto;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .content-header {
+                padding: 15px 20px;
+                margin-bottom: 20px;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .btn {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+
+            .table-container {
+                max-height: 300px;
+            }
+
+            table {
+                min-width: 600px;
+            }
+
+            th, td {
+                padding: 8px 6px;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            .content-header {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .page-title {
+                font-size: 1.3rem;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .sidebar-menu {
+                padding: 0 15px;
+                gap: 8px;
+            }
+
+            .menu-link {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+
+            .menu-icon {
+                font-size: 1.1rem;
+            }
+
+            .btn {
+                padding: 4px 8px;
+                font-size: 0.75rem;
+            }
+
+            .table-container {
+                max-height: 200px;
+            }
+
+            table {
+                min-width: 400px;
+            }
+
+            th, td {
+                padding: 6px 4px;
+                font-size: 0.8rem;
+            }
+
+            .action-buttons {
+                gap: 4px;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar:hover {
+                width: 220px;
+            }
+
+            .main-content {
+                padding: 25px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .main-content {
+                padding: 40px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        .role-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #1E293B;
+            color: white;
+        }
+
+        /* Specific column adjustments for fixed layout */
+        th:nth-child(1), td:nth-child(1) { width: 8%; } /* ID */
+        th:nth-child(2), td:nth-child(2) { width: 20%; } /* Name/Entity Name */
+        th:nth-child(3), td:nth-child(3) { width: 15%; } /* Zone/Mobile Number */
+        th:nth-child(4), td:nth-child(4) { width: 15%; } /* Ward/Email */
+        th:nth-child(5), td:nth-child(5) { width: 20%; } /* Actions */
+        th:nth-child(6), td:nth-child(6) { width: 22%; } /* Additional column if needed */
+    </style>
+</head>
+
+<body data-show-admin-section="{% if show_admin_section %}true{% else %}false{% endif %}">
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <!-- <img src="backend/static/images/NMF_logo.png" alt="NMF Logo" class="nmf-logo" style="width: 100%; height: 100%; object-fit: contain;"> -->
+                </div>
+                <div class="org-name">Namma Mysore Foundation</div>
+                <div class="dashboard-title">Administrator Portal</div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="menu-item">
+                    <a href="#dashboard" class="menu-link active" onclick="showSection('dashboard')">
+                        <span class="menu-icon"><i class="fas fa-tachometer-alt"></i></span>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('manage_vendors') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-building"></i></span>
+                        <span class="menu-text">Manage Vendors</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('manage_collectors') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-users"></i></span>
+                        <span class="menu-text">Manage Collectors</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#admins" class="menu-link" onclick="showSection('admins')">
+                        <span class="menu-icon"><i class="fas fa-user-tie"></i></span>
+                        <span class="menu-text">Manage Admins</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('admin_reports') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-chart-line"></i></span>
+                        <span class="menu-text">Reports</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('vehicle_management') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-car"></i></span>
+                        <span class="menu-text">Vehicle Management</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="logout-section">
+                <a href="{{ url_for('admin_logout') }}" class="logout-link">
+                    <span class="menu-icon"><i class="fas fa-sign-out-alt"></i></span>
+                    <span class="logout-text">Logout</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="content-header">
+                <h1 class="page-title">Admin Dashboard</h1>
+                <p class="page-subtitle">Manage vendors, collectors, and system administration</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash {% if category == 'error' %}flash-error{% else %}flash-success{% endif %}">
+                    {{ message|e }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <div id="dashboard-section" class="content-section"
+                style="display: {% if not show_admin_section %}block{% else %}none{% endif %};">
+                <div class="content-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-icon"><i class="fas fa-building"></i></span>
+                            <h2 class="card-title">Vendors Management</h2>
+                        </div>
+                        <p style="color: #4B5563; margin-bottom: 20px;">Manage waste collection vendors and their QR
+                            codes</p>
+                        <div class="table-container">
+                            {% if vendors %}
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Entity Name</th>
+                                        <th>Zone</th>
+                                        <th>Ward</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for vendor in vendors %}
+                                    <tr>
+                                        <td>{{ vendor.custom_id|default('N/A') }}</td>
+                                        <td>{{ vendor.entity_name|default('N/A')|e }}</td>
+                                        <td>{{ vendor.zonenumber|default('N/A')|e }}</td>
+                                        <td>{{ vendor.wardnumber|default('N/A')|e }}</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <a href="{{ url_for('edit_vendor', vendor_id=vendor.id) }}"
+                                                    class="btn btn-primary">Edit</a>
+                                                <a href="{{ url_for('download_qr', vendor_id=vendor.id) }}"
+                                                    class="btn btn-success">Download QR</a>
+                                                <button
+                                                    onclick="deleteVendor({{ vendor.id }}, '{{ vendor.entity_name|default('Vendor')|e|replace("'", "\\'") }}')"
+                                                    class="btn btn-danger">Delete</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            {% else %}
+                            <p style="color: #4B5563;">No vendors available.</p>
+                            {% endif %}
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <a href="{{ url_for('add_vendor') }}" class="btn btn-primary">+ Add New Vendor</a>
+                            <a href="{{ url_for('download_all_qr') }}" class="btn btn-success">📦 Download All QR
+                                Codes</a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-icon"><i class="fas fa-users"></i></span>
+                            <h2 class="card-title">Collectors Management</h2>
+                        </div>
+                        <p style="color: #4B5563; margin-bottom: 20px;">Manage waste collection personnel</p>
+                        <div class="table-container">
+                            {% if collectors %}
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Mobile Number</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for collector in collectors %}
+                                    <tr>
+                                        <td>{{ collector.custom_id|default('N/A') }}</td>
+                                        <td>{{ collector.collector_name|default('N/A')|e }}</td>
+                                        <td>{{ collector.mobile_number|default('N/A')|e }}</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <a href="{{ url_for('edit_collector', collector_id=collector.id) }}"
+                                                    class="btn btn-primary">Edit</a>
+                                                <button
+                                                    onclick="deleteCollector({{ collector.id }}, '{{ collector.collector_name|default('Collector')|e|replace("'", "\\'") }}')"
+                                                    class="btn btn-danger">Delete</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            {% else %}
+                            <p style="color: #4B5563;">No collectors available.</p>
+                            {% endif %}
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <a href="{{ url_for('add_collector') }}" class="btn btn-primary">+ Add New Collector</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admins-section" class="content-section"
+                style="display: {% if show_admin_section %}block{% else %}none{% endif %};">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-icon"><i class="fas fa-user-tie"></i></span>
+                        <h2 class="card-title">Administrators Management</h2>
+                    </div>
+                    <p style="color: #4B5563; margin-bottom: 20px;">Manage system administrators and their access levels
+                    </p>
+                    <div class="table-container">
+                        {% if admins %}
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for admin in admins %}
+                                <tr>
+                                    <td>{{ admin.id }}</td>
+                                    <td>{{ admin.name|default('N/A')|e }}</td>
+                                    <td>{{ admin.username|default('N/A')|e }}</td>
+                                    <td>{{ admin.email|default('N/A')|e }}</td>
+                                    <td>
+                                        <span class="role-badge">
+                                            {{ admin.role|default('admin')|e }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-warning btn-sm"
+                                                onclick="openResetPasswordModal('{{ admin.id }}', '{{ (admin.name|default(admin.username))|e|replace("'", "\\'") }}')"
+                                                title="Reset Password">
+                                                <i class="fas fa-key"></i>
+                                            </button>
+                                            <button class="btn btn-danger btn-sm"
+                                                onclick="deleteAdmin('{{ admin.id }}', '{{ (admin.name|default(admin.username))|e|replace("'", "\\'") }}')"
+                                                title="Delete Admin">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <p style="color: #4B5563;">No administrators available.</p>
+                        {% endif %}
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <button onclick="openAddAdminModal()" class="btn btn-primary">+ Add New Administrator</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="addAdminModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Administrator</h3>
+                <button class="close-btn" onclick="closeAddAdminModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addAdminForm" method="post" action="{{ url_for('add_admin') }}">
+                    <div class="form-group">
+                        <label class="form-label" for="admin_name">Administrator Name</label>
+                        <input type="text" id="admin_name" name="name" class="form-input" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="admin_email">Email Address</label>
+                        <input type="email" id="admin_email" name="email" class="form-input" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="admin_password">PASSWORD</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="admin_password" name="password" class="password-input"
+                                placeholder="Enter password" required />
+                            <button type="button" id="toggleAdminPassword" title="Show / hide password" class="password-toggle" aria-label="Toggle password visibility">
+                                <i id="toggleAdminPasswordIcon" class="fas fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="admin_role">Role</label>
+                        <select id="admin_role" name="role" class="form-input">
+                            <option value="">Select Role</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Administrator</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="resetPasswordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Reset Password</h3>
+                <button class="close-btn" onclick="closeResetPasswordModal()">&times;</button>
+            </div>
+            <form method="POST" action="" onsubmit="return validateResetPasswordForm()" id="resetPasswordForm">
+                <div class="form-group">
+                    <label class="form-label" for="admin_name_display">Administrator</label>
+                    <input type="text" id="admin_name_display" class="form-input" readonly style="background: #F8FAFC;">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="new_password">New Password</label>
+                    <input type="password" id="new_password" name="new_password" class="form-input"
+                        placeholder="Enter new password" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" class="form-input" placeholder="Confirm new password"
+                        autocomplete="new-password">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" onclick="closeResetPasswordModal()">Cancel</button>
+                    <button type="submit" class="btn btn-warning">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionName) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.style.display = 'none');
+
+            const menuLinks = document.querySelectorAll('.menu-link');
+            menuLinks.forEach(link => link.classList.remove('active'));
+
+            document.getElementById(sectionName + '-section').style.display = 'block';
+
+            const activeLink = document.querySelector(`a[href="#${sectionName}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const showAdminSection = document.body.dataset.showAdminSection === 'true';
+            if (showAdminSection) {
+                const sections = document.querySelectorAll('.content-section');
+                sections.forEach(section => section.style.display = 'none');
+
+                const menuLinks = document.querySelectorAll('.menu-link');
+                menuLinks.forEach(link => link.classList.remove('active'));
+
+                document.getElementById('admins-section').style.display = 'block';
+
+                const adminLink = document.querySelector('a[href="#admins"]');
+                if (adminLink) {
+                    adminLink.classList.add('active');
+                }
+            }
+        });
+
+        function openAddAdminModal() {
+            document.getElementById('addAdminModal').style.display = 'block';
+        }
+
+        function closeAddAdminModal() {
+            document.getElementById('addAdminModal').style.display = 'none';
+            document.getElementById('admin_name').value = '';
+            document.getElementById('admin_email').value = '';
+            document.getElementById('admin_password').value = '';
+            document.getElementById('admin_role').value = '';
+        }
+
+        function validateAddAdminForm() {
+            const form = document.querySelector('#addAdminModal form');
+            const formData = new FormData(form);
+            const modal = document.getElementById('addAdminModal');
+            const modalContent = document.querySelector('#addAdminModal .modal-content');
+
+            const submitButton = form.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+
+            fetch(form.action, {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    submitButton.disabled = false;
+
+                    if (data.success) {
+                        const flashDiv = document.createElement('div');
+                        flashDiv.className = 'flash flash-success';
+                        flashDiv.textContent = data.message;
+                        modalContent.innerHTML = '';
+                        modalContent.appendChild(flashDiv);
+                        modalContent.innerHTML += `
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-primary" onclick="closeAddAdminModal()">OK</button>
+                </div>
+            `;
+                        refreshAdmins();
+                    } else {
+                        const flashDiv = document.createElement('div');
+                        flashDiv.className = 'flash flash-error';
+                        flashDiv.textContent = data.message;
+                        modalContent.innerHTML = '';
+                        modalContent.appendChild(flashDiv);
+                        modalContent.innerHTML += `
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-danger" onclick="resetAddAdminModal()">Try Again</button>
+                </div>
+            `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    submitButton.disabled = false;
+                    const flashDiv = document.createElement('div');
+                    flashDiv.className = 'flash flash-error';
+                    flashDiv.textContent = 'An error occurred. Please try again.';
+                    modalContent.innerHTML = '';
+                    modalContent.appendChild(flashDiv);
+                    modalContent.innerHTML += `
+            <div class="form-actions" style="margin-top: 20px;">
+                <button type="button" class="btn btn-danger" onclick="resetAddAdminModal()">Try Again</button>
+            </div>
+        `;
+                });
+
+            return false;
+        }
+
+        function refreshAdmins() {
+            fetch('/admin/dashboard?section=admins')
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const newAdminsSection = doc.getElementById('admins-section');
+                    if (newAdminsSection) {
+                        document.getElementById('admins-section').innerHTML = newAdminsSection.innerHTML;
+                    }
+                })
+                .catch(error => console.error('Error refreshing admins:', error));
+        }
+
+        function resetAddAdminModal() {
+            const modalContent = document.querySelector('#addAdminModal .modal-content');
+            modalContent.innerHTML = `
+        <div class="modal-header">
+            <h3 class="modal-title">Add New Administrator</h3>
+            <button class="close-btn" onclick="closeAddAdminModal()">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('add_admin') }}" onsubmit="return validateAddAdminForm()">
+            <div class="form-group">
+                <label class="form-label" for="admin_name">Administrator Name</label>
+                <input type="text" id="admin_name" name="name" class="form-input" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="admin_email">Email Address</label>
+                <input type="email" id="admin_email" name="email" class="form-input" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="admin_password">Password</label>
+                <input type="password" id="admin_password" name="password" class="form-input" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="admin_role">Role</label>
+                <select id="admin_role" name="role" class="form-input">
+                    <option value="">Select Role</option>
+                    <option value="admin">Administrator</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-danger" onclick="closeAddAdminModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Add Administrator</button>
+            </div>
+        </form>
+    `;
+            document.getElementById('addAdminModal').style.display = 'block';
+        }
+
+        window.onclick = function (event) {
+            const addModal = document.getElementById('addAdminModal');
+            const resetModal = document.getElementById('resetPasswordModal');
+            if (event.target === addModal && !addModal.querySelector('form')) {
+                closeAddAdminModal();
+            }
+            if (event.target === resetModal) {
+                closeResetPasswordModal();
+            }
+        }
+
+        function openResetPasswordModal(adminId, adminName) {
+            document.getElementById('admin_name_display').value = adminName;
+            document.getElementById('resetPasswordForm').action = `/admin/reset_password/${adminId}`;
+            document.getElementById('resetPasswordModal').style.display = 'block';
+        }
+
+        function closeResetPasswordModal() {
+            document.getElementById('resetPasswordModal').style.display = 'none';
+            document.getElementById('new_password').value = '';
+            document.getElementById('confirm_password').value = '';
+        }
+
+        function validateResetPasswordForm() {
+            const newPassword = document.getElementById('new_password').value.trim();
+            const confirmPassword = document.getElementById('confirm_password').value.trim();
+
+            if (!newPassword || newPassword.length < 8) {
+                alert('New password must be at least 8 characters long.');
+                return false;
+            }
+            if (newPassword !== confirmPassword) {
+                alert('Passwords do not match!');
+                return false;
+            }
+            return true;
+        }
+
+        function deleteAdmin(adminId, adminName) {
+            if (confirm(`Are you sure you want to delete administrator "${adminName}"? This action cannot be undone.`)) {
+                window.location.href = `/admin/delete_admin/${adminId}`;
+            }
+        }
+
+        function deleteVendor(vendorId, vendorName) {
+            if (confirm(`Are you sure you want to delete vendor "${vendorName}"? This action cannot be undone.`)) {
+                window.location.href = `/admin/delete_vendor/${vendorId}`;
+            }
+        }
+
+        function deleteCollector(collectorId, collectorName) {
+            if (confirm(`Are you sure you want to delete collector "${collectorName}"? This action cannot be undone.`)) {
+                window.location.href = `/admin/delete_collector/${collectorId}`;
+            }
+        }
+
+        (function(){
+            // Toggle password visibility in Add Admin modal
+            var pwdInput = document.getElementById('admin_password');
+            var toggleBtn = document.getElementById('toggleAdminPassword');
+            var toggleIcon = document.getElementById('toggleAdminPasswordIcon');
+            if (toggleBtn && pwdInput) {
+                toggleBtn.addEventListener('click', function(e){
+                    e.preventDefault();
+                    if (pwdInput.type === 'password') {
+                        pwdInput.type = 'text';
+                        if(toggleIcon) {
+                            toggleIcon.classList.remove('fa-eye');
+                            toggleIcon.classList.add('fa-eye-slash');
+                        }
+                        toggleBtn.title = 'Hide password';
+                    } else {
+                        pwdInput.type = 'password';
+                        if(toggleIcon) {
+                            toggleIcon.classList.remove('fa-eye-slash');
+                            toggleIcon.classList.add('fa-eye');
+                        }
+                        toggleBtn.title = 'Show password';
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>

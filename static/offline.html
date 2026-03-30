@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - NMF Collector</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #2c5aa0 0%, #1e3a8a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .container { max-width: 400px; }
+        .offline-icon { font-size: 80px; margin-bottom: 20px; }
+        h1 { font-size: 2rem; margin-bottom: 20px; }
+        p { font-size: 1.1rem; margin-bottom: 20px; opacity: 0.9; }
+        ul { text-align: left; margin: 20px 0; list-style: none; }
+        li { margin: 10px 0; font-size: 0.95rem; }
+        li i { margin-right: 10px; color: #10b981; }
+        button {
+            background: white;
+            color: #2c5aa0;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 20px;
+        }
+        button:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="offline-icon">📡</div>
+        <h1>You're Offline</h1>
+        <p>No internet connection detected.<br>Don't worry! You can still:</p>
+        <ul>
+            <li><i class="fas fa-check-circle"></i> Scan vendor QR codes</li>
+            <li><i class="fas fa-check-circle"></i> Enter waste weights manually</li>
+            <li><i class="fas fa-check-circle"></i> Connect to weighing machine via Bluetooth</li>
+            <li><i class="fas fa-check-circle"></i> Capture photos</li>
+            <li><i class="fas fa-check-circle"></i> Record GPS location</li>
+        </ul>
+        <p>Your submissions will be saved locally and automatically sync when you're back online.</p>
+        <button onclick="location.reload()">Try Again</button>
+    </div>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vehicle Management - Namma Mysore Foundation</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #F8FAFC; color: #111827; min-height: 100vh; overflow-x: hidden; }
+    .container { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar { width: 80px; background: #1E293B; color: white; padding: 0; box-shadow: 2px 0 10px rgba(0,0,0,.1); position: fixed; height: 100vh; overflow-y: auto; transition: width .3s; z-index: 1000; }
+    .sidebar:hover { width: 250px; }
+    .sidebar-header { text-align: center; margin-bottom: 30px; padding: 20px 15px; border-bottom: 1px solid rgba(255,255,255,.2); transition: all .3s; }
+    .org-name, .dashboard-title { opacity: 0; transform: translateX(-20px); transition: all .3s; white-space: nowrap; }
+    .org-name { font-size: .9rem; font-weight: 600; margin-bottom: 5px; }
+    .dashboard-title { font-size: .8rem; font-weight: 500; }
+    .sidebar:hover .org-name, .sidebar:hover .dashboard-title { opacity: 1; transform: translateX(0); }
+
+    .sidebar-menu { list-style: none; padding: 0 10px; }
+    .menu-item { margin-bottom: 5px; }
+    .menu-link { display: flex; align-items: center; padding: 15px 10px; color: #CBD5E1; text-decoration: none; border-radius: 8px; transition: all .3s; font-weight: 500; }
+    .menu-link:hover { background: rgba(30,41,59,.2); color: #94A3B8; transform: translateX(5px); }
+    .menu-link.active { background: linear-gradient(135deg,#1E293B 0%,#0EA5E9 100%); color: #fff; font-weight: 600; }
+    .menu-icon { font-size: 1.3rem; min-width: 20px; text-align: center; transition: all .3s; }
+    .menu-text { margin-left: 15px; opacity: 0; transform: translateX(-20px); transition: all .3s; white-space: nowrap; font-size: .9rem; }
+    .sidebar:hover .menu-text { opacity: 1; transform: translateX(0); }
+
+    .logout-section { margin-top: auto; padding: 20px 10px; border-top: 1px solid rgba(255,255,255,.2); }
+    .logout-link { display: flex; align-items: center; padding: 15px 10px; color: #FCA5A5; text-decoration: none; border-radius: 8px; transition: all .3s; font-weight: 500; }
+    .logout-link:hover { background: rgba(239,68,68,.1); color: #F87171; transform: translateX(5px); }
+    .logout-text { margin-left: 15px; opacity: 0; transform: translateX(-20px); transition: all .3s; white-space: nowrap; font-size: .9rem; }
+    .sidebar:hover .logout-text { opacity: 1; transform: translateX(0); }
+
+    /* Main */
+    .main-content { flex: 1; margin-left: 80px; padding: 30px; transition: margin-left .3s; min-height: 100vh; background: #F8FAFC; }
+    .content-header { background: #fff; padding: 20px 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.05); margin-bottom: 30px; border-left: 4px solid #1E293B; }
+    .page-title { font-size: 1.8rem; font-weight: 700; color: #111827; margin-bottom: 8px; }
+    .page-subtitle { color: #4B5563; font-size: .95rem; }
+
+    .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 20px; }
+    .card { background: #fff; border-radius: 8px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,.05); border: 1px solid #E5E7EB; border-left: 4px solid #1E293B; transition: transform .2s; }
+    .card:hover { transform: translateY(-5px); }
+    .card-header { display: flex; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #E5E7EB; }
+    .card-icon { font-size: 1.3rem; color: #1E293B; margin-right: 12px; }
+    .card-title { font-size: 1.2rem; font-weight: 600; color: #111827; }
+
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; margin-bottom: 8px; font-weight: 600; color: #111827; text-transform: uppercase; letter-spacing: .5px; font-size: .85rem; }
+    .form-input { width: 100%; padding: 12px 15px; border: 2px solid #E5E7EB; border-radius: 6px; font-size: .95rem; transition: all .3s; background: #F8FAFC; }
+    .form-input:focus { outline: none; border-color: #1E293B; background: #fff; box-shadow: 0 0 0 3px rgba(30,41,59,.1); }
+
+    .table-container { overflow: auto; max-height: 500px; margin-top: 15px; border: 1px solid #E5E7EB; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.1); width: 100%; }
+    table { width: 100%; min-width: 800px; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
+    th, td { padding: 12px 8px; text-align: center; border-bottom: 1px solid #E5E7EB; vertical-align: middle; }
+    th { background: #F8FAFC; font-weight: 600; color: #111827; text-transform: uppercase; letter-spacing: .5px; font-size: .8rem; white-space: nowrap; }
+    td { color: #4B5563; }
+    .action-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+    .btn { padding: 8px 16px; border: none; border-radius: 6px; font-size: .9rem; font-weight: 500; cursor: pointer; transition: all .3s; box-shadow: 0 2px 4px rgba(0,0,0,.1); }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,.15); }
+    .btn-primary { background: linear-gradient(135deg,#1E293B 0%,#0EA5E9 100%); color: #fff; }
+    .btn-primary:hover { background: linear-gradient(135deg,#17212B 0%,#0D9488 100%); }
+    .btn-warning { background: linear-gradient(135deg,#FACC15 0%,#F59E0B 100%); color: #111827; }
+    .btn-danger { background: linear-gradient(135deg,#EF4444 0%,#DC2626 100%); color: #fff; }
+
+    .flash-messages { margin-bottom: 20px; }
+    .flash { padding: 12px 20px; border-radius: 6px; margin-bottom: 10px; font-weight: 500; border-left: 4px solid; }
+    .flash-success { background: #D1FAE5; color: #065F46; border-left-color: #10B981; }
+    .flash-error { background: #FEE2E2; color: #991B1B; border-left-color: #EF4444; }
+
+    #map { height: 400px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.05); border: 1px solid #E5E7EB; border-left: 4px solid #1E293B; }
+
+    .summary-container { background: #fff; border-radius: 8px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,.05); border: 1px solid #E5E7EB; border-left: 4px solid #1E293B; margin-top: 20px; }
+    .summary-container h2 { margin-bottom: 15px; font-size: 1.2rem; font-weight: 600; color: #111827; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container { flex-direction: column; }
+      .sidebar { width: 100%; position: relative; height: auto; padding: 0; box-shadow: none; border-bottom: 1px solid rgba(255,255,255,.2); }
+      .sidebar:hover { width: 100%; }
+      .sidebar-header { padding: 15px 20px; text-align: center; }
+      .org-name, .dashboard-title, .menu-text, .logout-text { opacity: 1; transform: translateX(0); }
+      .sidebar-menu { padding: 0 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+      .menu-item { margin-bottom: 0; }
+      .menu-link { padding: 10px 15px; border-radius: 20px; background: rgba(255,255,255,.1); }
+      .logout-section { padding: 15px 20px; border-top: none; text-align: center; }
+      .logout-link { justify-content: center; padding: 10px 20px; border-radius: 20px; background: rgba(239,68,68,.1); }
+      .main-content { margin-left: 0; padding: 20px; min-height: auto; }
+      .content-grid { grid-template-columns: 1fr; gap: 20px; }
+      .content-header { padding: 15px 20px; margin-bottom: 20px; }
+      .page-title { font-size: 1.5rem; }
+      .card { padding: 20px; }
+      #map { height: 300px; }
+      .table-container { max-height: 300px; }
+      table { min-width: 600px; }
+    }
+    @media (max-width: 480px) {
+      .main-content { padding: 15px; }
+      .content-header { padding: 15px; margin-bottom: 15px; }
+      .page-title { font-size: 1.3rem; }
+      .card { padding: 15px; }
+      .table-container { max-height: 200px; }
+      table { min-width: 400px; }
+      #map { height: 200px; }
+    }
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .sidebar { width: 80px; }
+      .sidebar:hover { width: 220px; }
+      .main-content { padding: 25px; }
+      .content-grid { grid-template-columns: 1fr; gap: 20px; }
+      #map { height: 350px; }
+    }
+    @media (min-width: 1200px) {
+      .main-content { padding: 40px; }
+      .content-grid { grid-template-columns: 1fr 1fr; gap: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="org-name">Namma Mysore Foundation</div>
+        <div class="dashboard-title">Administrator Portal</div>
+      </div>
+      <ul class="sidebar-menu">
+        <li class="menu-item">
+          <a href="{{ url_for('admin_dashboard') }}" class="menu-link">
+            <span class="menu-icon"><i class="fas fa-tachometer-alt"></i></span>
+            <span class="menu-text">Dashboard</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="{{ url_for('manage_vendors') }}" class="menu-link">
+            <span class="menu-icon"><i class="fas fa-building"></i></span>
+            <span class="menu-text">Manage Vendors</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="{{ url_for('manage_collectors') }}" class="menu-link">
+            <span class="menu-icon"><i class="fas fa-users"></i></span>
+            <span class="menu-text">Manage Collectors</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="{{ url_for('admin_dashboard', section='admins') }}" class="menu-link">
+            <span class="menu-icon"><i class="fas fa-user-tie"></i></span>
+            <span class="menu-text">Manage Admins</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="{{ url_for('admin_reports') }}" class="menu-link">
+            <span class="menu-icon"><i class="fas fa-chart-line"></i></span>
+            <span class="menu-text">Reports</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="{{ url_for('vehicle_management') }}" class="menu-link active">
+            <span class="menu-icon"><i class="fas fa-truck"></i></span>
+            <span class="menu-text">Vehicle Management</span>
+          </a>
+        </li>
+      </ul>
+      <div class="logout-section">
+        <a href="{{ url_for('admin_logout') }}" class="logout-link">
+          <span class="menu-icon"><i class="fas fa-sign-out-alt"></i></span>
+          <span class="logout-text">Logout</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main-content">
+      <div class="content-header">
+        <h1 class="page-title">Vehicle Management</h1>
+        <p class="page-subtitle">Manage vehicle details and track locations</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-messages">
+        {% for category, message in messages %}
+        <div class="flash {% if category == 'error' %}flash-error{% else %}flash-success{% endif %}">
+          {{ message|e }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      <div class="search-container">
+        <div class="form-group">
+          <label for="vehicleSearch" class="form-label">Search Vehicle</label>
+          <input type="text" id="vehicleSearch" class="form-input" placeholder="Enter Vehicle Number or ID">
+        </div>
+        <button type="button" class="btn btn-primary" onclick="searchVehicles()">Search</button>
+      </div>
+
+      <div class="content-grid">
+        <!-- Add / Update Vehicle -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon"><i class="fas fa-truck"></i></span>
+            <h2 class="card-title">Add / Update Vehicle</h2>
+          </div>
+          <form id="vehicleForm" method="POST" action="{{ url_for('add_vehicle') }}">
+            <input type="hidden" id="vehicle_id" name="id">
+            <div class="form-group">
+              <label class="form-label" for="vehicle_number">Vehicle Number</label>
+              <input
+                type="text"
+                id="vehicle_number"
+                name="vehicle_number"
+                class="form-input"
+                placeholder="KA09AB1234"
+                required
+                pattern="[A-Z]{2}[0-9]{2}[A-Z]{2}[0-9]{4}"
+                title="Enter a valid vehicle number (e.g., KA09AB1234)"
+              >
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="addBtn">Add Vehicle</button>
+              <button type="button" class="btn btn-warning" id="updateBtn" onclick="updateVehicle()">Update Vehicle</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Vehicle List -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon"><i class="fas fa-list"></i></span>
+            <h2 class="card-title">Vehicle List</h2>
+          </div>
+          <div class="table-container">
+            <table id="vehicleTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Vehicle Number</th>
+                  <th>Custom ID</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="vehicleTableBody">
+                {% if vehicles is defined and vehicles %}
+                {% for vehicle in vehicles %}
+                <tr>
+                  <td>{{ vehicle.id|default('N/A') }}</td>
+                  <td>{{ vehicle.vehicle_number|default('N/A') }}</td>
+                  <td>{{ vehicle.custom_vehicle_id|default('N/A') }}</td>
+                  <td class="action-buttons">
+                    <button class="btn btn-primary btn-sm"
+                            onclick="editVehicle('{{ vehicle.id }}', '{{ vehicle.vehicle_number|escape }}')">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteVehicle('{{ vehicle.id }}')">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr><td colspan="4">No vehicles found.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon"><i class="fas fa-map-marker-alt"></i></span>
+          <h2 class="card-title">Vehicle Locations</h2>
+        </div>
+        <div id="map"></div>
+      </div>
+
+      <!-- Distance Summary -->
+      <div class="summary-container">
+        <h2>Vehicle Distance Summary</h2>
+        <div class="table-container">
+          <table id="summaryTable">
+            <thead>
+              <tr>
+                <th>Vehicle Number</th>
+                <th>Daily (km)</th>
+                <th>Weekly (km)</th>
+                <th>Monthly (km)</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (deferred so DOM exists before they run) -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js" defer></script>
+  <script src="{{ url_for('static', filename='js/vehicle_tracking.js') }}?v=2" defer></script>
+</body>
+</html>

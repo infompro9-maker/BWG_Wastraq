@@ -34,7 +34,7 @@ def test_collector_login():
             print("-" * 50)
             
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"Error: {e}")
     finally:
         session.close()
 

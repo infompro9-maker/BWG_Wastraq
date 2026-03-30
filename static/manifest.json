@@ -1,0 +1,24 @@
+{
+  "name": "NMF Collector",
+  "short_name": "NMF",
+  "description": "Smart waste collection system with Bluetooth weighing machine",
+  "start_url": "/collector/login",
+  "id": "/collector/login",
+  "display": "standalone",
+  "theme_color": "#2c5aa0",
+  "background_color": "#ffffff",
+  "orientation": "portrait",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

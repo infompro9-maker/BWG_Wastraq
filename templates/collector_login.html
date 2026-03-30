@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NMF Collector Portal - Waste Collector Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- PWA Configuration -->
+    <link rel="manifest" href="/static/manifest.json">
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-96x96.png">
+    <link rel="shortcut icon" href="/static/icons/favicon.ico" type="image/x-icon">
+    <meta name="theme-color" content="#2c5aa0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NMF Collector">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+            color: #111827;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 420px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* 🔥 THIS FIXES CENTERING */
+        }
+
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo img {
+            width: 120px;
+            height: auto;
+        }
+
+
+        @media (max-width: 480px) {
+
+            .logo img {
+                width: 90px;
+                margin: 0 auto;
+            }
+
+            .header {
+                text-align: center;
+            }
+
+        }
+
+        .org-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1E293B;
+            margin-bottom: 4px;
+        }
+
+        .portal-title {
+            font-size: 0.9rem;
+            color: #6B7280;
+            font-weight: 500;
+        }
+
+        .login-container {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid #1E293B;
+            width: 100%;
+            max-width: 420px;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .login-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .login-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            font-size: 0.9rem;
+            color: #6B7280;
+        }
+
+        .security-notice {
+            background: #FEE2E2;
+            border-left: 4px solid #EF4444;
+            color: #991B1B;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .offline-notice {
+            display: none;
+            background: #FEF3C7;
+            border-left: 4px solid #F59E0B;
+            color: #92400E;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .remembered-notice {
+            display: none;
+            background: #DBEAFE;
+            border-left: 4px solid #3B82F6;
+            color: #1E40AF;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .error {
+            background: #FEE2E2;
+            border-left: 4px solid #EF4444;
+            color: #991B1B;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            list-style: none;
+            font-size: 0.9rem;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            color: #374151;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .required {
+            color: #DC2626;
+        }
+
+        input {
+            padding: 14px 16px;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            background: #F8FAFC;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            color: #374151;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #1E293B;
+            box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        }
+
+        input::placeholder {
+            color: #9CA3AF;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6B7280;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 4px;
+        }
+
+        .password-toggle:hover {
+            color: #374151;
+        }
+
+        .login-btn,
+        .offline-login-btn {
+            background: linear-gradient(135deg, #1E293B 0%, #0EA5E9 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-btn:hover,
+        .offline-login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(30, 41, 59, 0.15);
+            background: linear-gradient(135deg, #17212B 0%, #0D9488 100%);
+        }
+
+        .login-btn:active,
+        .offline-login-btn:active {
+            transform: translateY(0);
+        }
+
+        .offline-login-btn {
+            display: none;
+            width: 100%;
+            margin-top: 12px;
+            background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+        }
+
+        .back-link {
+            color: #6B7280;
+            text-align: center;
+            display: block;
+            margin-top: 24px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+        }
+
+        .back-link:hover {
+            color: #1E293B;
+        }
+
+        .footer-info {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid #E5E7EB;
+            font-size: 0.8rem;
+            color: #9CA3AF;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px;
+                flex-direction: column;
+            }
+
+            .header {
+                margin-bottom: 25px;
+                max-width: 100%;
+            }
+
+            .login-container {
+                max-width: 100%;
+                padding: 32px 24px;
+            }
+
+            .org-name {
+                font-size: 1.2rem;
+            }
+
+            .login-title {
+                font-size: 1.3rem;
+            }
+
+            .logo {
+                width: 55px;
+                height: 55px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+
+            .header {
+                margin-bottom: 15px;
+            }
+
+            .login-container {
+                padding: 24px 16px;
+            }
+
+            .org-name {
+                font-size: 1rem;
+            }
+
+            .login-title {
+                font-size: 1.1rem;
+            }
+
+            .login-subtitle {
+                font-size: 0.8rem;
+            }
+
+            .logo {
+                width: 45px;
+                height: 45px;
+            }
+
+            .security-notice,
+            .offline-notice,
+            .remembered-notice {
+                padding: 10px;
+                font-size: 0.8rem;
+            }
+
+            input {
+                padding: 10px 12px;
+                font-size: 16px;
+            }
+
+            .login-btn,
+            .offline-login-btn {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+
+            .back-link {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo">
+            <img src="/static/images/24.png" alt="Namma Mysore Foundation Logo">
+        </div>
+        <div class="org-name">Namma Mysore Foundation</div>
+        <div class="portal-title">Collector Portal</div>
+    </div>
+
+    <div class="login-container">
+        <div class="login-header">
+            <div class="login-title">Waste Collector Login</div>
+            <div class="login-subtitle">Access waste collection operations</div>
+        </div>
+
+        <div class="security-notice">
+            Secure collector portal - Authorized personnel only
+        </div>
+
+        <div id="offline-notice" class="offline-notice">
+            You are offline. If this device has a remembered collector session, you can continue offline.
+        </div>
+
+        <div id="remembered-notice" class="remembered-notice">
+            Remembered collector session found on this device.
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <ul class="error">
+            {% for category, message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+        <form id="collectorLoginForm" method="POST" action="{{ url_for('collector_login')|e }}">
+            <div class="form-group">
+                <label for="login_mobile_number">Mobile Number <span class="required">*</span></label>
+                <input type="text" id="login_mobile_number" name="mobile_number" placeholder="Enter your mobile number"
+                    autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password <span class="required">*</span></label>
+                <div class="password-container">
+                    <input type="password" id="password" name="password" placeholder="Enter your password"
+                        autocomplete="new-password">
+                    <button type="button" class="password-toggle" onclick="togglePassword()">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">Sign In to Collector Portal</button>
+        </form>
+
+        <button type="button" class="offline-login-btn" id="offlineLoginBtn" onclick="continueOfflineLogin()">
+            Continue with Remembered Login
+        </button>
+
+        <a href="{{ url_for('home')|e }}" class="back-link">← Back to Main Portal</a>
+
+        <div class="footer-info">
+            &copy; 2025 Namma Mysore Foundation. All rights reserved.
+        </div>
+    </div>
+
+    <script>
+        const OFFLINE_SESSION_KEY = 'nmf_offline_collector_session';
+        const OFFLINE_SESSION_DAYS = 7;
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = document.querySelector('.password-toggle');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.innerHTML = '<i class="fas fa-eye-slash"></i>';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.innerHTML = '<i class="fas fa-eye"></i>';
+            }
+        }
+
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
+                        .then((registration) => {
+                            console.log('✅ Service Worker registered:', registration.scope);
+                        })
+                        .catch((error) => {
+                            console.log('❌ Service Worker registration failed:', error);
+                        });
+                });
+            }
+        }
+
+        function getRememberedCollectorSession() {
+            try {
+                const raw = localStorage.getItem(OFFLINE_SESSION_KEY);
+                if (!raw) return null;
+
+                const session = JSON.parse(raw);
+                if (!session || !session.expires_at) return null;
+
+                const now = Date.now();
+                const expiresAt = new Date(session.expires_at).getTime();
+
+                if (isNaN(expiresAt) || now > expiresAt) {
+                    localStorage.removeItem(OFFLINE_SESSION_KEY);
+                    return null;
+                }
+
+                return session;
+            } catch (err) {
+                console.error('Failed to parse remembered collector session:', err);
+                localStorage.removeItem(OFFLINE_SESSION_KEY);
+                return null;
+            }
+        }
+
+        function saveRememberedCollectorSession(profile) {
+            const now = new Date();
+            const expiresAt = new Date(now.getTime() + OFFLINE_SESSION_DAYS * 24 * 60 * 60 * 1000);
+
+            const payload = {
+                collector_id: profile.collector_id || '',
+                collector_name: profile.collector_name || '',
+                collector_mobile: profile.collector_mobile || '',
+                collector_custom_id: profile.collector_custom_id || '',
+                saved_at: now.toISOString(),
+                expires_at: expiresAt.toISOString(),
+                offline_access_allowed: true
+            };
+
+            localStorage.setItem(OFFLINE_SESSION_KEY, JSON.stringify(payload));
+            console.log('✅ Remembered collector session saved locally');
+        }
+
+        function showOfflineUIIfAvailable() {
+            const offlineNotice = document.getElementById('offline-notice');
+            const rememberedNotice = document.getElementById('remembered-notice');
+            const offlineBtn = document.getElementById('offlineLoginBtn');
+
+            const session = getRememberedCollectorSession();
+
+            if (!navigator.onLine) {
+                offlineNotice.style.display = 'block';
+
+                if (session && session.offline_access_allowed) {
+                    rememberedNotice.style.display = 'block';
+                    rememberedNotice.innerHTML = `
+                        Remembered collector session found for
+                        <strong>${session.collector_name || session.collector_mobile || 'Collector'}</strong>.
+                    `;
+                    offlineBtn.style.display = 'block';
+                } else {
+                    rememberedNotice.style.display = 'block';
+                    rememberedNotice.innerHTML = `
+                        No remembered collector session is available on this device yet.
+                        Please log in once while online first.
+                    `;
+                    offlineBtn.style.display = 'none';
+                }
+            } else {
+                offlineNotice.style.display = 'none';
+
+                if (session && session.offline_access_allowed) {
+                    rememberedNotice.style.display = 'block';
+                    rememberedNotice.innerHTML = `
+                        Remembered collector session available for
+                        <strong>${session.collector_name || session.collector_mobile || 'Collector'}</strong>.
+                    `;
+                } else {
+                    rememberedNotice.style.display = 'none';
+                }
+
+                offlineBtn.style.display = 'none';
+            }
+        }
+
+        function continueOfflineLogin() {
+            const session = getRememberedCollectorSession();
+
+            if (!session || !session.offline_access_allowed) {
+                alert('No remembered offline login is available on this device.');
+                return;
+            }
+
+            localStorage.setItem('nmf_offline_mode_active', 'true');
+            localStorage.setItem('nmf_active_collector_profile', JSON.stringify(session));
+
+            alert(`Offline access granted for ${session.collector_name || 'collector'}.\nOpening collector dashboard...`);
+
+            window.location.href = '/collector_form?offline=1';
+        }
+
+        async function tryCaptureSuccessfulLoginSession() {
+            try {
+                const response = await fetch('/collector_form', {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) {
+                    console.log('Could not verify collector dashboard after login');
+                    return;
+                }
+
+                const html = await response.text();
+
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+
+                const collectorName = doc.getElementById('collector_name')?.value || '';
+                const collectorMobile = doc.getElementById('collector_mobile')?.value || '';
+                const collectorCustomId = doc.getElementById('collector_custom_id')?.value || '';
+
+                if (collectorName || collectorMobile || collectorCustomId) {
+                    saveRememberedCollectorSession({
+                        collector_id: collectorCustomId || collectorMobile || collectorName,
+                        collector_name: collectorName,
+                        collector_mobile: collectorMobile,
+                        collector_custom_id: collectorCustomId
+                    });
+                }
+            } catch (err) {
+                console.error('Failed to capture collector session after login:', err);
+            }
+        }
+
+        function interceptLoginForm() {
+            const form = document.getElementById('collectorLoginForm');
+            const loginBtn = document.getElementById('loginBtn');
+
+            form.addEventListener('submit', async function (e) {
+                if (!navigator.onLine) {
+                    e.preventDefault();
+
+                    const session = getRememberedCollectorSession();
+                    if (session && session.offline_access_allowed) {
+                        continueOfflineLogin();
+                    } else {
+                        alert('Internet is offline and no remembered login is available on this device. Please log in once while online first.');
+                    }
+                    return;
+                }
+
+                e.preventDefault();
+
+                const originalBtnText = loginBtn.innerHTML;
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = 'Signing in...';
+
+                try {
+                    const formData = new FormData(form);
+
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        credentials: 'same-origin',
+                        redirect: 'follow'
+                    });
+
+                    const finalUrl = response.url || '';
+                    const responseText = await response.text();
+
+                    if (response.ok && finalUrl.includes('/collector_form')) {
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(responseText, 'text/html');
+
+                        const collectorName = doc.getElementById('collector_name')?.value || '';
+                        const collectorMobile = doc.getElementById('collector_mobile')?.value || '';
+                        const collectorCustomId = doc.getElementById('collector_custom_id')?.value || '';
+
+                        if (collectorName || collectorMobile || collectorCustomId) {
+                            saveRememberedCollectorSession({
+                                collector_id: collectorCustomId || collectorMobile || collectorName,
+                                collector_name: collectorName,
+                                collector_mobile: collectorMobile,
+                                collector_custom_id: collectorCustomId
+                            });
+                        } else {
+                            await tryCaptureSuccessfulLoginSession();
+                        }
+
+                        localStorage.setItem('nmf_offline_mode_active', 'false');
+                        window.location.href = '/collector_form';
+                        return;
+                    }
+
+                    document.open();
+                    document.write(responseText);
+                    document.close();
+                } catch (err) {
+                    console.error('Login request failed:', err);
+
+                    const session = getRememberedCollectorSession();
+                    if (session && session.offline_access_allowed) {
+                        const useOffline = confirm('Online login failed. A remembered collector session exists on this device.\n\nDo you want to continue in offline mode?');
+                        if (useOffline) {
+                            continueOfflineLogin();
+                            return;
+                        }
+                    }
+
+                    alert('Login failed. Please check internet connection and credentials.');
+                } finally {
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = originalBtnText;
+                }
+            });
+        }
+
+        function autoRedirectOfflineRememberedSession() {
+            if (!navigator.onLine) {
+                const session = getRememberedCollectorSession();
+                if (session && session.offline_access_allowed) {
+                    console.log('Offline remembered collector session available');
+                }
+            }
+        }
+
+        window.addEventListener('online', showOfflineUIIfAvailable);
+        window.addEventListener('offline', showOfflineUIIfAvailable);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            registerServiceWorker();
+            showOfflineUIIfAvailable();
+            interceptLoginForm();
+            autoRedirectOfflineRememberedSession();
+        });
+    </script>
+</body>
+
+</html>

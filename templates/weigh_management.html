@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weighing Machines - NMF Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+            color: #111827;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 80px;
+            background: #1E293B;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            transition: width 0.3s;
+            z-index: 1000;
+        }
+
+        .sidebar:hover {
+            width: 250px;
+        }
+
+        .sidebar-header {
+            padding: 20px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .org-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+        }
+
+        .dashboard-title {
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .sidebar:hover .org-name,
+        .sidebar:hover .dashboard-title {
+            opacity: 1;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 10px;
+        }
+
+        .menu-item {
+            margin-bottom: 5px;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 10px;
+            color: #CBD5E1;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .menu-link:hover {
+            background: rgba(30, 41, 59, 0.2);
+            color: #94A3B8;
+        }
+
+        .menu-icon {
+            font-size: 1.3rem;
+            min-width: 20px;
+        }
+
+        .menu-text {
+            margin-left: 15px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+        }
+
+        .sidebar:hover .menu-text {
+            opacity: 1;
+        }
+
+        .logout-section {
+            margin-top: auto;
+            padding: 20px 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 10px;
+            color: #FCA5A5;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 80px;
+            padding: 30px;
+            transition: margin-left 0.3s;
+        }
+
+        .content-header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #1E293B;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #4B5563;
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid #1E293B;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .card-icon {
+            font-size: 1.3rem;
+            color: #1E293B;
+            margin-right: 12px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 500px;
+            margin-top: 15px;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+        }
+
+        .table-container::-webkit-scrollbar {
+            height: 12px;
+            width: 12px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: #F1F5F9;
+            border-radius: 6px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 6px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        table {
+            width: 100%;
+            min-width: 800px;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        th {
+            background: #F8FAFC;
+            font-weight: 600;
+            color: #111827;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.8rem;
+            padding: 15px 12px;
+        }
+
+        td {
+            color: #4B5563;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1E293B 0%, #0EA5E9 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #17212B 0%, #0D9488 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #B91C1C 0%, #EF4444 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+            color: #111827;
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #D97706 0%, #FACC15 100%);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash {
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-weight: 500;
+            border-left: 4px solid;
+        }
+
+        .flash-success {
+            background: #D1FAE5;
+            color: #065F46;
+            border-left-color: #10B981;
+        }
+
+        .flash-error {
+            background: #FEE2E2;
+            color: #991B1B;
+            border-left-color: #EF4444;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+
+        .status-active {
+            background: #10B981;
+            color: white;
+        }
+
+        .status-inactive {
+            background: #EF4444;
+            color: white;
+        }
+
+        code {
+            background: #F1F5F9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #1E293B;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .menu-text {
+                opacity: 1;
+            }
+            .sidebar:hover {
+                width: 100%;
+            }
+            .table-container {
+                max-height: 300px;
+            }
+            table {
+                min-width: 600px;
+            }
+            .btn-sm {
+                padding: 4px 8px;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 15px;
+            }
+            .content-header {
+                padding: 15px;
+            }
+            .page-title {
+                font-size: 1.3rem;
+            }
+            .card {
+                padding: 15px;
+            }
+            .action-buttons {
+                flex-direction: column;
+                gap: 5px;
+            }
+            .btn-sm {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="org-name">Namma Mysore Foundation</div>
+                <div class="dashboard-title">Administrator Portal</div>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item">
+                    <a href="{{ url_for('admin_dashboard') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-tachometer-alt"></i></span>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('manage_vendors') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-building"></i></span>
+                        <span class="menu-text">Manage Vendors</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('manage_collectors') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-users"></i></span>
+                        <span class="menu-text">Manage Collectors</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('vehicle_management') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-car"></i></span>
+                        <span class="menu-text">Vehicle Management</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('weigh_management') }}" class="menu-link active">
+                        <span class="menu-icon"><i class="fas fa-weight-hanging"></i></span>
+                        <span class="menu-text">Weighing Machines</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="logout-section">
+                <a href="{{ url_for('admin_logout') }}" class="logout-link">
+                    <span class="menu-icon"><i class="fas fa-sign-out-alt"></i></span>
+                    <span class="menu-text">Logout</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="content-header">
+                <h1 class="page-title">Weighing Machine Management</h1>
+                <p class="page-subtitle">Manage Bluetooth weighing machines for automatic weight capture</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">
+                    {{ message|e }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon"><i class="fas fa-weight-hanging"></i></span>
+                    <h2 class="card-title">Configured Weighing Machines</h2>
+                </div>
+                <div class="table-container">
+                    {% if machines %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Machine ID</th>
+                                <th>Machine Name</th>
+                                <th>Bluetooth Name</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for machine in machines %}
+                            <tr>
+                                <td><code>{{ machine.machine_id }}</code></td>
+                                <td>{{ machine.machine_name }}</td>
+                                <td><code>{{ machine.bluetooth_name }}</code></td>
+                                <td>{{ machine.location or 'Not set' }}</td>
+                                <td>
+                                    {% if machine.is_active == 1 %}
+                                    <span class="status-badge status-active">Active</span>
+                                    {% else %}
+                                    <span class="status-badge status-inactive">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a href="{{ url_for('edit_weigh_machine', machine_id=machine.id) }}" class="btn btn-warning btn-sm">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                        <a href="{{ url_for('download_machine_qr', machine_id=machine.id) }}" class="btn btn-success btn-sm">
+                                            <i class="fas fa-qrcode"></i> Download QR
+                                        </a>
+                                        <a href="{{ url_for('delete_weigh_machine', machine_id=machine.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete {{ machine.machine_name }}? This will also delete its QR code.')">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p style="color: #4B5563; text-align: center; padding: 40px;">
+                        <i class="fas fa-info-circle"></i> No weighing machines configured. Click "Add New Machine" to get started.
+                    </p>
+                    {% endif %}
+                </div>
+                <div style="margin-top: 20px;">
+                    <a href="{{ url_for('add_weigh_machine') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add New Machine
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

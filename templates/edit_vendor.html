@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Vendor - Namma Mysore Foundation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+            color: #111827;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid #E5E7EB;
+            border-left: 5px solid #1E293B;
+            width: 100%;
+            max-width: 700px;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .form-container:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #111827;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .error {
+            background: #FEE2E2;
+            border-left: 4px solid #EF4444;
+            color: #991B1B;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            list-style: none;
+            font-weight: 500;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-row .form-control {
+            flex: 1;
+        }
+
+        label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        input, select, textarea {
+            padding: 12px 15px;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: #F9FAFB;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #1E293B;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        }
+
+        input:disabled {
+            background: #F3F4F6;
+            color: #9CA3AF;
+            border-color: #E5E7EB;
+            cursor: not-allowed;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .null-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #FEE2E2;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid #FCA5A5;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .null-checkbox:hover {
+            background: #FECACA;
+            border-color: #EF4444;
+        }
+
+        .null-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            margin: 0;
+            padding: 0;
+            accent-color: #DC2626;
+        }
+
+        .null-checkbox span {
+            color: #B91C1C;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .current-file {
+            background: #E8F5E9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #2E7D32;
+            margin-bottom: 15px;
+        }
+
+        .current-file p {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .current-file i {
+            color: #2E7D32;
+            margin-right: 8px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1E293B 0%, #0EA5E9 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #17212B 0%, #0D9488 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .file-upload-area {
+            background: #F8FAFC;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px dashed #CBD5E1;
+            margin-top: 10px;
+        }
+
+        .file-upload-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .file-name {
+            color: #4B5563;
+            font-size: 0.9rem;
+            background: #ffffff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #E5E7EB;
+            flex: 1;
+        }
+
+        hr {
+            border: none;
+            border-top: 2px dashed #E5E7EB;
+            margin: 25px 0 15px 0;
+        }
+
+        small {
+            color: #6B7280;
+            font-size: 0.8rem;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #1E293B 0%, #0EA5E9 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(30, 41, 59, 0.2);
+            background: linear-gradient(135deg, #0EA5E9 0%, #1E293B 100%);
+        }
+
+        .back-link {
+            text-align: center;
+            display: block;
+            margin-top: 25px;
+            color: #6B7280;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #1E293B;
+            text-decoration: underline;
+        }
+
+        .section-divider {
+            font-weight: 600;
+            color: #1E293B;
+            margin: 10px 0 5px 0;
+            font-size: 1.1rem;
+        }
+
+        .required-star {
+            color: #EF4444;
+            margin-left: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2><i class="fas fa-edit" style="margin-right: 10px; color: #1E293B;"></i>Edit Vendor</h2>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="error">
+                    {% for category, message in messages %}
+                        <li><i class="fas fa-exclamation-circle" style="margin-right: 8px;"></i>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST" enctype="multipart/form-data">
+            <!-- Basic Information Section -->
+            <div class="section-divider"><i class="fas fa-info-circle" style="margin-right: 8px;"></i>Basic Information</div>
+            
+            <!-- Registered Entity Name (NEW) -->
+            <div class="form-group">
+                <label for="registered_entity_name">Registered Entity Name <span class="required-star">*</span> <span style="color: #6B7280; font-weight: normal; font-size: 0.8rem;">(Legal name as per GST/Registration)</span></label>
+                <input type="text" name="registered_entity_name" id="registered_entity_name" value="{{ vendor.registered_entity_name }}" placeholder="Enter registered legal entity name" required>
+            </div>
+
+            <!-- Business Name (NEW) -->
+            <div class="form-group">
+                <label for="business_name">Business Name <span style="color: #6B7280; font-weight: normal; font-size: 0.8rem;">(Trade name / DBA - Optional)</span></label>
+                <input type="text" name="business_name" id="business_name" value="{{ vendor.business_name or '' }}" placeholder="Enter business/trade name (optional)">
+            </div>
+
+            <!-- Phone Numbers Row -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group">
+                    <label for="permanent_phone_number">Phone Number <span class="required-star">*</span></label>
+                    <input type="tel" name="permanent_phone_number" id="permanent_phone_number" value="{{ vendor.permanent_phone_number }}" placeholder="Enter phone number" required>
+                </div>
+                <div class="form-group">
+                    <label for="permanent_whatsapp_number">WhatsApp Number</label>
+                    <input type="tel" name="permanent_whatsapp_number" id="permanent_whatsapp_number" value="{{ vendor.permanent_whatsapp_number }}" placeholder="Enter WhatsApp number">
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label for="email_id">Email ID <span class="required-star">*</span></label>
+                <input type="email" name="email_id" id="email_id" value="{{ vendor.email_id }}" placeholder="Enter email address" required>
+            </div>
+
+            <!-- GSTIN with NULL Option -->
+            <div class="form-group">
+                <label for="gstin">GSTIN</label>
+                <div class="form-row">
+                    <input type="text" name="gstin" id="gstin" value="{{ vendor.gstin }}" 
+                           placeholder="Enter GSTIN" class="form-control" {% if not vendor.gstin %}disabled{% endif %}>
+                    <label class="null-checkbox">
+                        <input type="checkbox" name="gstin_null" id="gstin_null" value="1" 
+                               {% if not vendor.gstin %}checked{% endif %} onchange="toggleGstinField()">
+                        <span>NULL</span>
+                    </label>
+                </div>
+                <small><i class="fas fa-info-circle"></i> Check NULL if vendor has no GSTIN</small>
+            </div>
+
+            <!-- Trade License with NULL Option -->
+            <div class="form-group">
+                <label for="trade_license_number">Trade License Number</label>
+                <div class="form-row">
+                    <input type="text" name="trade_license_number" id="trade_license_number" 
+                           value="{{ vendor.trade_license_number }}" placeholder="Enter Trade License Number"
+                           class="form-control" {% if not vendor.trade_license_number %}disabled{% endif %}>
+                    <label class="null-checkbox">
+                        <input type="checkbox" name="license_null" id="license_null" value="1" 
+                               {% if not vendor.trade_license_number %}checked{% endif %} onchange="toggleLicenseField()">
+                        <span>NULL</span>
+                    </label>
+                </div>
+                <small><i class="fas fa-info-circle"></i> Check NULL if vendor has no trade license</small>
+            </div>
+
+            <!-- License Validity with NULL Option -->
+            <div class="form-group">
+                <label for="trade_licence_validity_date">Trade License Validity Date</label>
+                <div class="form-row">
+                    <input type="date" name="trade_licence_validity_date" id="trade_licence_validity_date" 
+                           value="{{ vendor.trade_licence_validity_date.strftime('%Y-%m-%d') if vendor.trade_licence_validity_date else '' }}"
+                           class="form-control" {% if not vendor.trade_licence_validity_date %}disabled{% endif %}>
+                    <label class="null-checkbox">
+                        <input type="checkbox" name="date_null" id="date_null" value="1" 
+                               {% if not vendor.trade_licence_validity_date %}checked{% endif %} onchange="toggleDateField()">
+                        <span>NULL</span>
+                    </label>
+                </div>
+                <small><i class="fas fa-info-circle"></i> Check NULL to clear date</small>
+            </div>
+
+            <!-- Location Section -->
+            <hr>
+            <div class="section-divider"><i class="fas fa-map-marker-alt" style="margin-right: 8px;"></i>Location Information</div>
+
+            <!-- Zone and Ward Row -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group">
+                    <label for="zonenumber">Zone Number <span class="required-star">*</span></label>
+                    <select id="zonenumber" name="zonenumber" required>
+                        <option value="">-- Choose Zone --</option>
+                        <option value="Z1" {% if vendor.zonenumber == 'Z1' %}selected{% endif %}>Z1</option>
+                        <option value="Z2" {% if vendor.zonenumber == 'Z2' %}selected{% endif %}>Z2</option>
+                        <option value="Z3" {% if vendor.zonenumber == 'Z3' %}selected{% endif %}>Z3</option>
+                        <option value="Z4" {% if vendor.zonenumber == 'Z4' %}selected{% endif %}>Z4</option>
+                        <option value="Z5" {% if vendor.zonenumber == 'Z5' %}selected{% endif %}>Z5</option>
+                        <option value="Z6" {% if vendor.zonenumber == 'Z6' %}selected{% endif %}>Z6</option>
+                        <option value="Z7" {% if vendor.zonenumber == 'Z7' %}selected{% endif %}>Z7</option>
+                        <option value="Z8" {% if vendor.zonenumber == 'Z8' %}selected{% endif %}>Z8</option>
+                        <option value="Z9" {% if vendor.zonenumber == 'Z9' %}selected{% endif %}>Z9</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="wardnumber">Ward Number <span class="required-star">*</span></label>
+                    <select id="wardnumber" name="wardnumber" required>
+                        <option value="">-- Choose Ward --</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Address -->
+            <div class="form-group">
+                <label for="ENTITY_address">Entity Address <span class="required-star">*</span></label>
+                <textarea name="ENTITY_address" id="ENTITY_address" placeholder="Enter complete address" required>{{ vendor.ENTITY_address }}</textarea>
+            </div>
+
+            <!-- Pin Code -->
+            <div class="form-group">
+                <label for="pin_code_number">Pin Code</label>
+                <input type="text" name="pin_code_number" id="pin_code_number" value="{{ vendor.pin_code_number }}" placeholder="Enter pin code" maxlength="6">
+                <small><i class="fas fa-info-circle"></i> 6-digit pin code (optional)</small>
+            </div>
+
+            <!-- Revenue Tax Section -->
+            <hr>
+            <div class="section-divider"><i class="fas fa-file-invoice" style="margin-right: 8px;"></i>Revenue Tax Document</div>
+            
+            <div class="form-group">
+                <!-- Current Document Status -->
+                {% if vendor.revenue_tax_document_name %}
+                <div class="current-file">
+                    <p>
+                        <span>
+                            <i class="fas fa-file-pdf"></i> 
+                            <strong>{{ vendor.revenue_tax_document_name }}</strong>
+                        </span>
+                        <a href="{{ url_for('view_revenue_tax', vendor_id=vendor.id) }}" target="_blank" class="btn btn-primary btn-sm">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </p>
+                </div>
+                {% endif %}
+
+                <!-- NULL Option for Revenue Tax -->
+                <div class="form-row" style="margin-bottom: 15px;">
+                    <label class="null-checkbox" style="background: #FEE2E2; flex: 0 1 auto;">
+                        <input type="checkbox" name="revenue_tax_null" id="revenue_tax_null" value="1" 
+                               {% if not vendor.revenue_tax_document_path %}checked{% endif %} onchange="toggleRevenueTaxUpload()">
+                        <span>NULL (No Document)</span>
+                    </label>
+                    <small style="margin-left: 15px;"><i class="fas fa-info-circle"></i> Check NULL to remove document</small>
+                </div>
+
+                <!-- Upload New Document Section -->
+                <div id="revenue_tax_upload_section" class="file-upload-area" 
+                     style="{% if not vendor.revenue_tax_document_path %}display: none;{% endif %}">
+                    <label for="revenue_tax_document" style="margin-bottom: 10px; display: block;">Upload New Document:</label>
+                    <div class="file-upload-row">
+                        <input type="file" id="revenue_tax_document" name="revenue_tax_document" 
+                               accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+                        <button type="button" onclick="document.getElementById('revenue_tax_document').click()" 
+                                class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Choose File
+                        </button>
+                        <span id="file-name" class="file-name">No file chosen</span>
+                    </div>
+                    <small style="display: block; margin-top: 10px;">
+                        <i class="fas fa-info-circle"></i> Allowed: PDF, JPG, PNG (Max 5MB)
+                    </small>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-save" style="margin-right: 8px;"></i> Update Vendor
+            </button>
+        </form>
+        
+        <a href="{{ url_for('admin_dashboard') }}" class="back-link">
+            <i class="fas fa-arrow-left" style="margin-right: 5px;"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <script>
+        // Ward data mapping
+        const wardsByZone = {
+            "Z1": ["W49 - Lakshmipuram", "W50 - Sunnadakeri", "W51 - Agrahara", "W52 - Ittigegudu", "W54 - Gundurao Nagara", "W55 - Chamundipuram", "W61 - Vidyaranyapuram"],
+            "Z2": ["W48 - Jayanagara", "W56 - Krishnamurthy Puram", "W59 - Kuvempunagara M Block", "W60 - Ashokapuram", "W62 - Vishwesharaiah Nagara", "W63 - J P Nagara", "W64 - Arvindanagara", "W65 - Srirampura"],
+            "Z3": ["W42 - K G Koppalu", "W43 - T K Layout", "W44 - Janatha Nagara", "W45 - Sharadadevi Nagara", "W46 - Dattagalli", "W47 - Kuvempunagara", "W57 - Kuvempunagara CITB", "W58 - Ramakrishna Nagara"],
+            "Z4": ["W6 - Gokulam 3rd stage", "W18 - Yadavagiri", "W19 - Jayalakshmipurum VV Mohalla", "W21 - Gangothri", "W22 - Paduvaralli"],
+            "Z5": ["W1 - Hebbal & Lakshmikantha Nagar", "W2 - Manchegowdana Koppalu", "W3 - Mahadeshwara Badavane", "W4 - Hebbalu Lokanayaka Nagara", "W5 - Kumbara Koppalu", "W7 - Metagalli", "W20 - Vijayanagara"],
+            "Z6": ["W23 - Subbarayanakere", "W24 - Mandimohalla", "W25 - Tilak Nagara", "W40 - Lashkar Mohalla", "W41 - Devaraja Mohalla"],
+            "Z7": ["W8 - Bannimantapa", "W9 - Kesare", "W17 - Bannimantapa", "W26 - Meena Bazar", "W27 - Veeranagere", "W28 - Gandhi Nagara"],
+            "Z8": ["W10 - Rajeeva Nagara", "W11 - Shanthi Nagar 1", "W12 - Shanthi Nagar 2", "W13 - Udayagiri", "W14 - Sathya Nagar", "W15 - Rajendra Nagar", "W16 - Subhash Nagara", "W29 - N R Mohalla", "W33 - Ajeej Set Nagara"],
+            "Z9": ["W30 - Kyathamaranahalli", "W31 - K N Pura", "W32 - Gousiya Nagara", "W34 - Kalyangiri Nagara", "W35 - Sathagalli", "W36 - Yaraganahalli", "W37 - Raghavendra Nagara", "W38 - Giriyabhovi Paalya", "W39 - Gayathri Puram Stage 1", "W53 - Kurubarahalli"]
+        };
+
+        // DOM Elements
+        const zoneSelect = document.getElementById('zonenumber');
+        const wardSelect = document.getElementById('wardnumber');
+        const currentWard = '{{ vendor.wardnumber }}';
+
+        // Initialize wards on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set zone value
+            zoneSelect.value = '{{ vendor.zonenumber }}';
+            
+            // Update wards based on selected zone
+            updateWards();
+            
+            // Set ward value after wards are populated
+            setTimeout(function() {
+                if (currentWard) {
+                    wardSelect.value = currentWard;
+                }
+            }, 100);
+            
+            // Initialize all toggle functions
+            toggleGstinField();
+            toggleLicenseField();
+            toggleDateField();
+            toggleRevenueTaxUpload();
+        });
+
+        // Update wards when zone changes
+        zoneSelect.addEventListener('change', updateWards);
+
+        function updateWards() {
+            const selectedZone = zoneSelect.value;
+            wardSelect.innerHTML = '<option value="">-- Choose Ward --</option>';
+            
+            if (selectedZone && wardsByZone[selectedZone]) {
+                wardsByZone[selectedZone].forEach(function(ward) {
+                    const option = document.createElement('option');
+                    option.value = ward;
+                    option.textContent = ward;
+                    wardSelect.appendChild(option);
+                });
+            }
+        }
+
+        // Toggle GSTIN field
+        function toggleGstinField() {
+            const isNull = document.getElementById('gstin_null').checked;
+            const gstinField = document.getElementById('gstin');
+            gstinField.disabled = isNull;
+            if (isNull) {
+                gstinField.value = '';
+                gstinField.placeholder = 'NULL selected';
+            } else {
+                gstinField.placeholder = 'Enter GSTIN';
+                if (!gstinField.value) {
+                    gstinField.value = '{{ vendor.gstin }}';
+                }
+            }
+        }
+
+        // Toggle License field
+        function toggleLicenseField() {
+            const isNull = document.getElementById('license_null').checked;
+            const licenseField = document.getElementById('trade_license_number');
+            licenseField.disabled = isNull;
+            if (isNull) {
+                licenseField.value = '';
+                licenseField.placeholder = 'NULL selected';
+            } else {
+                licenseField.placeholder = 'Enter Trade License Number';
+                if (!licenseField.value) {
+                    licenseField.value = '{{ vendor.trade_license_number }}';
+                }
+            }
+        }
+
+        // Toggle Date field
+        function toggleDateField() {
+            const isNull = document.getElementById('date_null').checked;
+            const dateField = document.getElementById('trade_licence_validity_date');
+            dateField.disabled = isNull;
+            if (isNull) {
+                dateField.value = '';
+            } else {
+                if (!dateField.value) {
+                    dateField.value = '{{ vendor.trade_licence_validity_date.strftime('%Y-%m-%d') if vendor.trade_licence_validity_date else '' }}';
+                }
+            }
+        }
+
+        // Toggle Revenue Tax Upload section
+        function toggleRevenueTaxUpload() {
+            const isNull = document.getElementById('revenue_tax_null').checked;
+            const uploadSection = document.getElementById('revenue_tax_upload_section');
+            uploadSection.style.display = isNull ? 'none' : 'block';
+        }
+
+        // File name display
+        document.getElementById('revenue_tax_document')?.addEventListener('change', function(e) {
+            const fileName = e.target.files[0] ? e.target.files[0].name : 'No file chosen';
+            document.getElementById('file-name').textContent = fileName;
+        });
+
+        // Form validation - UPDATED with new field names
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const registeredEntityName = document.getElementById('registered_entity_name').value.trim();
+            const phoneNumber = document.getElementById('permanent_phone_number').value.trim();
+            const email = document.getElementById('email_id').value.trim();
+            const zone = document.getElementById('zonenumber').value;
+            const ward = document.getElementById('wardnumber').value;
+
+            if (!registeredEntityName) {
+                alert('Registered Entity Name is required');
+                e.preventDefault();
+                return false;
+            }
+            if (!phoneNumber) {
+                alert('Phone Number is required');
+                e.preventDefault();
+                return false;
+            }
+            if (!email) {
+                alert('Email ID is required');
+                e.preventDefault();
+                return false;
+            }
+            if (!zone) {
+                alert('Zone Number is required');
+                e.preventDefault();
+                return false;
+            }
+            if (!ward) {
+                alert('Ward Number is required');
+                e.preventDefault();
+                return false;
+            }
+            return true;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Namma Mysore Foundation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+            color: #111827;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 80px;
+            background: #1E293B;
+            color: white;
+            padding: 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: width 0.3s ease-in-out;
+            z-index: 1000;
+        }
+
+        .sidebar:hover {
+            width: 250px;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .org-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+        }
+
+        .dashboard-title {
+            font-size: 0.8rem;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+        }
+
+        .sidebar:hover .org-name,
+        .sidebar:hover .dashboard-title {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 10px;
+        }
+
+        .menu-item {
+            margin-bottom: 5px;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 10px;
+            color: #CBD5E1;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease-in-out;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-link:hover {
+            background: rgba(30, 41, 59, 0.2);
+            color: #94A3B8;
+            transform: translateX(5px);
+        }
+
+        .menu-link.active {
+            background: linear-gradient(135deg, #1E293B 0%, #0EA5E9 100%);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .menu-icon {
+            font-size: 1.3rem;
+            min-width: 20px;
+            text-align: center;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .menu-text {
+            margin-left: 15px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+
+        .sidebar:hover .menu-text {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .logout-section {
+            margin-top: auto;
+            padding: 20px 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 10px;
+            color: #FCA5A5;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease-in-out;
+            font-weight: 500;
+        }
+
+        .logout-link:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #F87171;
+            transform: translateX(5px);
+        }
+
+        .logout-text {
+            margin-left: 15px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+
+        .sidebar:hover .logout-text {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 80px;
+            padding: 30px;
+            transition: margin-left 0.3s ease-in-out;
+            min-height: 100vh;
+            background: #F8FAFC;
+        }
+
+        .content-header {
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            border-left: 4px solid #1E293B;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #4B5563;
+            font-size: 0.95rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid #1E293B;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #1E293B;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #4B5563;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .zone-stats {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid #10B981;
+        }
+
+        .zone-stats h3 {
+            color: #111827;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .zone-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .zone-item {
+            background: #F8FAFC;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 3px solid #10B981;
+        }
+
+        .zone-name {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 5px;
+        }
+
+        .zone-details {
+            font-size: 0.9rem;
+            color: #4B5563;
+        }
+
+        .submissions-container {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid #F59E0B;
+            margin-bottom: 30px;
+        }
+
+        .submissions-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .submissions-title {
+            display: flex;
+            align-items: center;
+        }
+
+        .submissions-icon {
+            font-size: 1.5rem;
+            margin-right: 12px;
+            color: #F59E0B;
+        }
+
+        .submissions-title-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #F59E0B;
+        }
+
+        .submissions-count {
+            background: #E5E7EB;
+            color: #374151;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .submission-cards {
+            display: grid;
+            gap: 20px;
+        }
+
+        .submission-card {
+            background: #F8FAFC;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid #3B82F6;
+            transition: all 0.3s ease;
+        }
+
+        .submission-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .submission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .submission-id {
+            font-weight: 600;
+            color: #111827;
+            font-size: 1.1rem;
+        }
+
+        .submission-time {
+            color: #4B5563;
+            font-size: 0.9rem;
+        }
+
+        .submission-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .detail-group {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #E5E7EB;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: #4B5563;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            font-size: 0.95rem;
+            color: #111827;
+            font-weight: 500;
+        }
+
+        /* NEW - Validation Status Badge */
+        .validation-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-accurate {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-problem {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* NEW - Collection Details with Manual and Auto Sections */
+        .collection-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .manual-details,
+        .auto-details {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #E5E7EB;
+        }
+
+        .manual-details {
+            border-left: 4px solid #2c5aa0;
+        }
+
+        .auto-details {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .manual-title {
+            color: #2c5aa0;
+        }
+
+        .auto-title {
+            color: #3b82f6;
+        }
+
+        .weight-values {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .weight-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            background: #F8FAFC;
+            border-radius: 6px;
+        }
+
+        .weight-label {
+            font-size: 0.7rem;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .weight-number {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .weight-diff {
+            background: #f3f4f6;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        /* Photo Thumbnails */
+        .photo-thumbnails {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .photo-thumb {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 2px solid #E5E7EB;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .photo-thumb:hover {
+            transform: scale(1.05);
+            border-color: #3B82F6;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .photo-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-count-badge {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 2px 6px;
+            font-size: 10px;
+            border-radius: 4px 0 0 0;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+        }
+
+        .submission-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1E293B 0%, #0EA5E9 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #06B6D4 0%, #0891B2 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);
+            color: white;
+        }
+
+        .btn-large {
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* Pagination Styles */
+        .pagination-container {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #E5E7EB;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pagination .btn {
+            min-width: 100px;
+        }
+
+        .pagination .btn:disabled,
+        .pagination .btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .page-numbers {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .page-link {
+            background: #F3F4F6;
+            color: #374151;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .page-link:hover {
+            background: #E5E7EB;
+            transform: translateY(-1px);
+        }
+
+        .page-current {
+            background: #1E293B;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .page-ellipsis {
+            color: #9CA3AF;
+            padding: 8px;
+        }
+
+        .pagination-info {
+            text-align: center;
+            margin-top: 15px;
+            color: #6B7280;
+            font-size: 0.9rem;
+        }
+
+        .per-page-selector {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .per-page-selector label {
+            color: #4B5563;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .per-page-selector select {
+            width: auto;
+            padding: 6px 30px 6px 12px;
+            border: 2px solid #E5E7EB;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: #ffffff;
+            color: #111827;
+            cursor: pointer;
+        }
+
+        /* Filter Container */
+        .filter-container {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid #3B82F6;
+            margin-bottom: 30px;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .filter-header h3 {
+            color: #111827;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .filter-form {
+            width: 100%;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .filter-select {
+            padding: 10px 12px;
+            border: 2px solid #E5E7EB;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: #ffffff;
+            color: #111827;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .filter-select:disabled {
+            background-color: #F9FAFB;
+            color: #9CA3AF;
+            cursor: not-allowed;
+            border-color: #E5E7EB;
+        }
+
+        .filter-actions {
+            display: flex;
+            align-items: end;
+            gap: 10px;
+        }
+
+        .download-section {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid #8B5CF6;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .download-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #8B5CF6;
+        }
+
+        .download-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 10px;
+        }
+
+        .download-description {
+            color: #4B5563;
+            margin-bottom: 20px;
+        }
+
+        /* Gallery Styles */
+        .gallery-container {
+            position: relative;
+            width: 90%;
+            max-width: 1200px;
+            margin: 2% auto;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .gallery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .gallery-header h3 {
+            color: #1E293B;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .gallery-counter {
+            background: #1E293B;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .gallery-main {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F3F4F6;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            min-height: 400px;
+        }
+
+        .gallery-main-image {
+            max-width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .gallery-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .gallery-nav:hover {
+            background: rgba(0, 0, 0, 0.8);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .gallery-prev {
+            left: 20px;
+        }
+
+        .gallery-next {
+            right: 20px;
+        }
+
+        .gallery-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .gallery-thumbnails {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #F8FAFC;
+            border-radius: 8px;
+            border: 1px solid #E5E7EB;
+        }
+
+        .gallery-thumbnail {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .gallery-thumbnail:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .gallery-thumbnail.active {
+            border-color: #3B82F6;
+            transform: scale(1.05);
+        }
+
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .image-modal-content {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+        }
+
+        .image-modal-close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #F1F1F1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 2001;
+        }
+
+        .image-modal-close:hover {
+            color: #BBB;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .collection-details {
+                grid-template-columns: 1fr;
+            }
+
+            .weight-values {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .filter-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .filter-actions .btn {
+                width: 100%;
+            }
+        }
+
+        .image-modal-content {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            cursor: pointer;
+            /* Add this line to show clickable cursor */
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo"></div>
+                <div class="org-name">Namma Mysore Foundation</div>
+                <div class="dashboard-title">Administrator Portal</div>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item">
+                    <a href="{{ url_for('admin_dashboard') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-tachometer-alt"></i></span>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('manage_vendors') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-building"></i></span>
+                        <span class="menu-text">Manage Vendors</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('manage_collectors') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-users"></i></span>
+                        <span class="menu-text">Manage Collectors</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/admin/dashboard?section=admins" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-user-tie"></i></span>
+                        <span class="menu-text">Manage Admins</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('admin_reports') }}" class="menu-link active">
+                        <span class="menu-icon"><i class="fas fa-chart-line"></i></span>
+                        <span class="menu-text">Reports</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="logout-section">
+                <a href="{{ url_for('admin_logout') }}" class="logout-link">
+                    <span class="menu-icon"><i class="fas fa-sign-out-alt"></i></span>
+                    <span class="logout-text">Logout</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="content-header">
+                <h1 class="page-title">Waste Collection Reports</h1>
+                <p class="page-subtitle">Comprehensive analytics with manual vs automatic weight validation</p>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="filter-container">
+                <div class="filter-header">
+                    <h3><i class="fas fa-filter"></i> Filter Reports</h3>
+                    <button class="btn btn-secondary" onclick="resetFilters()">
+                        <i class="fas fa-refresh"></i> Reset Filters
+                    </button>
+                </div>
+
+                <form method="GET" action="{{ url_for('admin_reports') }}" class="filter-form">
+                    <div class="filter-grid">
+                        <div class="filter-group">
+                            <label for="duration">Time Period</label>
+                            <select name="duration" id="duration" class="filter-select" onchange="toggleCalendar()">
+                                <option value="all" {% if duration=='all' %}selected{% endif %}>All Time</option>
+                                <option value="custom" {% if duration=='custom' %}selected{% endif %}>Custom Date
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group" id="calendar-group"
+                            style="display:{% if duration == 'custom' %}block{% else %}none{% endif %};">
+                            <label>Select Date</label>
+                            <input type="text" name="date" id="datepicker" class="filter-select"
+                                value="{{ date_filter or '' }}" placeholder="Click to pick a date" readonly>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="vendor">Vendor</label>
+                            <select name="vendor" id="vendor" class="filter-select">
+                                <option value="all" {% if vendor_filter=='all' %}selected{% endif %}>All Vendors
+                                </option>
+                                {% for vendor in vendor_options %}
+                                <option value="{{ vendor }}" {% if vendor_filter==vendor %}selected{% endif %}>{{ vendor
+                                    }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="vendor_id">Vendor ID</label>
+                            <select name="vendor_id" id="vendor_id" class="filter-select">
+                                <option value="all" {% if vendor_id_filter=='all' %}selected{% endif %}>All Vendor IDs
+                                </option>
+                                {% for vendor_id, vendor_display in vendor_id_options %}
+                                <option value="{{ vendor_id }}" {% if vendor_id_filter==vendor_id|string %}selected{%
+                                    endif %}>{{ vendor_display }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="collector">Collector</label>
+                            <select name="collector" id="collector" class="filter-select">
+                                <option value="all" {% if collector_filter=='all' %}selected{% endif %}>All Collectors
+                                </option>
+                                {% for collector in collector_options %}
+                                <option value="{{ collector }}" {% if collector_filter==collector %}selected{% endif %}>
+                                    {{ collector }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="collector_id">Collector ID</label>
+                            <select name="collector_id" id="collector_id" class="filter-select">
+                                <option value="all" {% if collector_id_filter=='all' %}selected{% endif %}>All Collector
+                                    IDs</option>
+                                {% for collector_id, collector_display in collector_id_options %}
+                                <option value="{{ collector_id }}" {% if collector_id_filter==collector_id|string
+                                    %}selected{% endif %}>{{ collector_display }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="zone">Zone</label>
+                            <select name="zone" id="zone" class="filter-select">
+                                <option value="all" {% if zone_filter=='all' %}selected{% endif %}>All Zones</option>
+                                {% for zone in zone_options %}
+                                <option value="{{ zone }}" {% if zone_filter==zone %}selected{% endif %}>{{ zone }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="ward">Ward</label>
+                            <select name="ward" id="ward" class="filter-select">
+                                <option value="all" {% if ward_filter=='all' %}selected{% endif %}>All Wards</option>
+                                {% for ward in ward_options %}
+                                <option value="{{ ward }}" {% if ward_filter==ward %}selected{% endif %}>{{ ward }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="registered_entity">Registered Entity Name</label>
+                            <select name="registered_entity" id="registered_entity" class="filter-select">
+                                <option value="all" {% if registered_entity_filter=='all' %}selected{% endif %}>All
+                                    Registered Entities</option>
+                                {% for entity in registered_entity_options %}
+                                <option value="{{ entity }}" {% if registered_entity_filter==entity %}selected{% endif
+                                    %}>{{ entity }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="business_name">Business Name</label>
+                            <select name="business_name" id="business_name" class="filter-select">
+                                <option value="all" {% if business_name_filter=='all' %}selected{% endif %}>All Business
+                                    Names</option>
+                                {% for business in business_name_options %}
+                                <option value="{{ business }}" {% if business_name_filter==business %}selected{% endif
+                                    %}>{{ business }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- NEW - Validation Status Filter -->
+                        <div class="filter-group">
+                            <label for="validation_status_filter">Validation Status</label>
+                            <select name="validation_status" id="validation_status_filter" class="filter-select">
+                                <option value="all" {% if validation_status_filter=='all' %}selected{% endif %}>All
+                                </option>
+                                <option value="Accurate" {% if validation_status_filter=='Accurate' %}selected{% endif
+                                    %}>
+                                    Accurate (±5kg)
+                                </option>
+                                <option value="Problem" {% if validation_status_filter=='Problem' %}selected{% endif %}>
+                                    Problem (>5kg)
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="filter-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Apply Filters
+                            </button>
+                            <button type="button" onclick="showVisualization()" class="btn btn-success">
+                                <i class="fas fa-chart-bar"></i> Visualize
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Statistics Cards - NEW added Accurate and Problem counters -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+                    <div class="stat-value">{{ total_submissions|default(0) }}</div>
+                    <div class="stat-label">Total Submissions</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-balance-scale"></i></div>
+                    <div class="stat-value">{{ "%.1f"|format(total_quantity|default(0)) }}</div>
+                    <div class="stat-label">Total Waste (KG)</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-value">{{ unique_collectors|default(0) }}</div>
+                    <div class="stat-label">Active Collectors</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-building"></i></div>
+                    <div class="stat-value">{{ unique_vendors|default(0) }}</div>
+                    <div class="stat-label">Vendors Served</div>
+                </div>
+            </div>
+
+            <!-- NEW - Additional Statistics Cards for Validation -->
+            <!-- <div class="stats-grid" style="margin-top: -10px;">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-check-circle" style="color: #10B981;"></i></div>
+                    <div class="stat-value">{{ accurate_count|default(0) }}</div>
+                    <div class="stat-label">Accurate Submissions (±5kg)</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-exclamation-triangle" style="color: #F59E0B;"></i></div>
+                    <div class="stat-value">{{ problem_count|default(0) }}</div>
+                    <div class="stat-label">Problem Submissions (>5kg)</div>
+                </div>
+            </div> -->
+
+            <!-- Zone Statistics -->
+            <div class="zone-stats">
+                <h3><i class="fas fa-chart-pie"></i> Zone-wise Collection Statistics</h3>
+                {% if zone_stats and zone_stats.items() %}
+                <div class="zone-grid">
+                    {% for zone, stats in zone_stats.items() %}
+                    <div class="zone-item">
+                        <div class="zone-name">{{ zone|default('Unknown Zone')|e }}</div>
+                        <div class="zone-details">
+                            {{ stats.count|default(0) }} collections<br>
+                            {{ "%.1f"|format(stats.quantity|default(0)) }} KG collected
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 20px; color: #6B7280;">
+                    No zone-wise statistics available.
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Submissions Container -->
+            <div class="submissions-container">
+                <div class="submissions-header">
+                    <div class="submissions-title">
+                        <span class="submissions-icon"><i class="fas fa-file-alt"></i></span>
+                        <h2 class="submissions-title-text">All Submissions</h2>
+                    </div>
+                    <div class="submissions-count">{{ total_submissions|default(0) }} Total</div>
+                </div>
+
+                <!-- Per Page Selector -->
+                {% if pagination and pagination.pages > 1 %}
+                <div class="per-page-selector">
+                    <form method="GET" action="{{ url_for('admin_reports') }}"
+                        style="display: flex; align-items: center; gap: 10px;">
+                        <label for="per_page">Show:</label>
+                        <select name="per_page" id="per_page" onchange="this.form.submit()">
+                            <option value="10" {% if per_page==10 %}selected{% endif %}>10</option>
+                            <option value="25" {% if per_page==25 %}selected{% endif %}>25</option>
+                            <option value="50" {% if per_page==50 %}selected{% endif %}>50</option>
+                            <option value="100" {% if per_page==100 %}selected{% endif %}>100</option>
+                        </select>
+                        <span>entries</span>
+
+                        {% for key, value in request.args.items() %}
+                        {% if key != 'per_page' and key != 'page' %}
+                        <input type="hidden" name="{{ key }}" value="{{ value }}">
+                        {% endif %}
+                        {% endfor %}
+                    </form>
+                </div>
+                {% endif %}
+
+                {% if submissions and submissions|length > 0 %}
+                <div class="submission-cards">
+                    {% for submission in submissions %}
+                    <div class="submission-card">
+                        <div class="submission-header">
+                            <div class="submission-id">Submission #{{ submission.id|default('N/A') }}</div>
+                            <div class="submission-time">{{ submission.timestamp.strftime('%Y-%m-%d %H:%M') if
+                                submission.timestamp else 'N/A' }}</div>
+                        </div>
+
+                        <div class="collection-details">
+                            <!-- Manual Entry Section -->
+                            <div class="manual-details">
+                                <div class="section-title manual-title"><i class="fas fa-pen"></i> Manual Entry</div>
+                                <div class="weight-values">
+                                    <div class="weight-item">
+                                        <div class="weight-label">DRY WASTE</div>
+                                        <div class="weight-number">{{
+                                            "%.1f"|format(submission.dry_waste_total|default(0)) }} kg</div>
+                                    </div>
+                                    <div class="weight-item">
+                                        <div class="weight-label">WET WASTE</div>
+                                        <div class="weight-number">{{
+                                            "%.1f"|format(submission.wet_waste_total|default(0)) }} kg</div>
+                                    </div>
+                                    <div class="weight-item">
+                                        <div class="weight-label">TOTAL</div>
+                                        <div class="weight-number" style="color: #2c5aa0;">
+                                            {{ "%.1f"|format((submission.dry_waste_total|default(0)) +
+                                            (submission.wet_waste_total|default(0))) }} kg
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Auto Fetch Section (Bluetooth) -->
+                            <div class="auto-details">
+                                <div class="section-title auto-title"><i class="fas fa-bluetooth"></i> Auto Fetch</div>
+                                <div class="weight-values">
+                                    <div class="weight-item">
+                                        <div class="weight-label">DRY WASTE</div>
+                                        <div class="weight-number">{{
+                                            "%.1f"|format(submission.auto_dry_waste_total|default(0)) }} kg</div>
+                                    </div>
+                                    <div class="weight-item">
+                                        <div class="weight-label">WET WASTE</div>
+                                        <div class="weight-number">{{
+                                            "%.1f"|format(submission.auto_wet_waste_total|default(0)) }} kg</div>
+                                    </div>
+                                    <div class="weight-item">
+                                        <div class="weight-label">TOTAL</div>
+                                        <div class="weight-number" style="color: #3b82f6;">
+                                            {{ "%.1f"|format(submission.auto_total|default(0)) }} kg
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Validation Status -->
+                        <div class="weight-diff">
+                            <strong>Difference:</strong> {{ "%.2f"|format(submission.weight_difference|default(0)) }} kg
+                            <span
+                                class="validation-badge {% if submission.validation_status == 'Accurate' %}badge-accurate{% else %}badge-problem{% endif %}"
+                                style="margin-left: 10px;">
+                                {% if submission.validation_status == 'Accurate' %}
+                                <i class="fas fa-check-circle"></i> Accurate (±5kg)
+                                {% else %}
+                                <i class="fas fa-exclamation-triangle"></i> Problem (>5kg)
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <!-- Rest of the details - EXACTLY as before -->
+                        <div class="submission-details">
+                            <div class="detail-group">
+                                <div class="detail-label">Collector</div>
+                                <div class="detail-value">{{ submission.collector_name|default('N/A')|e }}{% if
+                                    submission.collector_custom_id %} ({{ submission.collector_custom_id }}){% endif %}
+                                </div>
+                            </div>
+
+                            <div class="detail-group">
+                                <div class="detail-label">Mobile</div>
+                                <div class="detail-value">{{ submission.collector_mobile|default('N/A')|e }}</div>
+                            </div>
+
+                            <div class="detail-group">
+                                <div class="detail-label">Vendor</div>
+                                <div class="detail-value">{{ submission.registered_entity_name|default('N/A')|e }}{% if
+                                    submission.vendor_custom_id %} ({{ submission.vendor_custom_id }}){% endif %}</div>
+                            </div>
+
+                            <div class="detail-group">
+                                <div class="detail-label">Vendor Phone</div>
+                                <div class="detail-value">{{ submission.vendor_phone|default('N/A')|e }}</div>
+                            </div>
+
+                            <div class="detail-group">
+                                <div class="detail-label">Vendor Email</div>
+                                <div class="detail-value">{{ submission.vendor_email|default('N/A')|e }}</div>
+                            </div>
+
+                            <div class="detail-group">
+                                <div class="detail-label">Zone</div>
+                                <div class="detail-value">{{ submission.zone|default('N/A')|e }}</div>
+                            </div>
+
+                            <div class="detail-group">
+                                <div class="detail-label">Ward</div>
+                                <div class="detail-value">{{ submission.ward|default('N/A')|e }}</div>
+                            </div>
+
+                            <div class="detail-group">
+                                <div class="detail-label">Address</div>
+                                <div class="detail-value">{{ submission.vendor_address|default('N/A')|e }}</div>
+                            </div>
+
+                            <div class="detail-group">
+                                <div class="detail-label">Waste Type</div>
+                                <div class="detail-value">{{ submission.type_of_waste|default('N/A') }}</div>
+                            </div>
+
+                            <!-- Photos Section -->
+                            <div class="detail-group" style="grid-column: span 2;">
+                                <div class="detail-label">Collection Photos</div>
+                                <div class="detail-value">
+                                    {% if submission.multiple_image_paths and submission.multiple_image_paths|trim != ''
+                                    %}
+                                    {% set image_list = submission.multiple_image_paths.split(',') %}
+                                    <div class="photo-thumbnails">
+                                        {% for img in image_list[:4] %}
+                                        {% set img_clean = img|trim %}
+
+                                        {# Determine waste type from filename #}
+                                        {% if 'DryWaste' in img_clean %}
+                                        {% set img_type = 'Dry' %}
+                                        {% set bg_color = '#2c5aa0' %}
+                                        {% elif 'WetWaste' in img_clean %}
+                                        {% set img_type = 'Wet' %}
+                                        {% set bg_color = '#166534' %}
+                                        {% else %}
+                                        {% if loop.index0 < (submission.dry_entries_count|default(0)) %} {% set
+                                            img_type='Dry' %} {% set bg_color='#2c5aa0' %} {% else %} {% set
+                                            img_type='Wet' %} {% set bg_color='#166534' %} {% endif %} {% endif %} <div
+                                            class="photo-thumb"
+                                            onclick="openImageModal('{{ img_clean }}', {{ submission.id }}, this)">
+                                            <img src="/uploads/{{ img_clean }}" alt="Photo {{ loop.index }}"
+                                                onerror="this.onerror=null; this.src='/static/placeholder.jpg';">
+                                            <span class="photo-count-badge" style="background-color: {{ bg_color }};">{{
+                                                img_type }}</span>
+                                    </div>
+                                    {% endfor %}
+                                    {% if image_list|length > 4 %}
+                                    <div class="photo-thumb"
+                                        style="background: #E5E7EB; display: flex; align-items: center; justify-content: center;">
+                                        <span style="font-size: 1.2rem; font-weight: 600;">+{{ image_list|length - 4
+                                            }}</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <button class="btn btn-info btn-sm" style="margin-top: 10px;"
+                                    onclick='openGallery({{ submission.id }}, {{ image_list|tojson|safe }})'>
+                                    <i class="fas fa-images"></i> View All Photos ({{ image_list|length }})
+                                </button>
+
+                                {% elif submission.image_path and submission.image_path|trim != '' %}
+                                {% set img_clean = submission.image_path|trim %}
+
+                                {% if 'DryWaste' in img_clean %}
+                                {% set img_type = 'Dry' %}
+                                {% set bg_color = '#2c5aa0' %}
+                                {% elif 'WetWaste' in img_clean %}
+                                {% set img_type = 'Wet' %}
+                                {% set bg_color = '#166534' %}
+                                {% else %}
+                                {% if submission.dry_entries_count and submission.dry_entries_count > 0 and (not
+                                submission.wet_entries_count or submission.wet_entries_count == 0) %}
+                                {% set img_type = 'Dry' %}
+                                {% set bg_color = '#2c5aa0' %}
+                                {% elif submission.wet_entries_count and submission.wet_entries_count > 0 and (not
+                                submission.dry_entries_count or submission.dry_entries_count == 0) %}
+                                {% set img_type = 'Wet' %}
+                                {% set bg_color = '#166534' %}
+                                {% else %}
+                                {% set img_type = 'Photo' %}
+                                {% set bg_color = '#6b7280' %}
+                                {% endif %}
+                                {% endif %}
+
+                                <div class="photo-thumbnails">
+                                    <div class="photo-thumb"
+                                        onclick="openImageModal('{{ img_clean }}', {{ submission.id }}, this)">
+                                        <img src="/uploads/{{ img_clean }}" alt="Collection photo"
+                                            onerror="this.onerror=null; this.src='/static/placeholder.jpg';">
+                                        <span class="photo-count-badge" style="background-color: {{ bg_color }};">{{
+                                            img_type }}</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-info btn-sm" style="margin-top: 10px;"
+                                    onclick="openImageModal('{{ submission.image_path }}', {{ submission.id }}, this)">
+                                    <i class="fas fa-camera"></i> View Photo
+                                </button>
+
+                                {% else %}
+                                <span style="color: #9CA3AF;">No photos available</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="detail-group">
+                            <div class="detail-label">Collection Location</div>
+                            <div class="detail-value">{{ submission.location|default('N/A')|e }}</div>
+                        </div>
+
+                        <div class="detail-group">
+                            <div class="detail-label">Coordinates</div>
+                            <div class="detail-value">{{ submission.geo_lat|default('N/A') }}, {{
+                                submission.geo_lon|default('N/A') }}</div>
+                        </div>
+                    </div>
+
+                    <div class="submission-actions">
+                        {% if submission.image_path %}
+                        <button class="btn btn-info"
+                            onclick='openGallery({{ submission.id }}, {{ image_list|tojson|safe }})'>
+                            <i class="fas fa-images"></i> View All Photos ({{ image_list|length }})
+                        </button>
+                        {% elif submission.images and submission.images|length > 0 %}
+                        <button class="btn btn-info"
+                            onclick='openGallery({{ submission.id }}, {{ submission.images|tojson|safe }})'>
+                            <i class="fas fa-images"></i> View Photos ({{ submission.images|length }})
+                        </button>
+                        {% endif %}
+                        <button class="btn btn-danger" onclick="deleteSubmission({{ submission.id }})">
+                            <i class="fas fa-trash"></i> Delete Submission
+                        </button>
+                        <span class="btn btn-success"><i class="fas fa-check"></i> Completed</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination Controls -->
+            {% if pagination and pagination.pages > 1 %}
+            <div class="pagination-container">
+                <div class="pagination">
+                    {% if pagination.has_prev %}
+                    {% set args = request.args.to_dict() %}
+                    {% set _ = args.pop('page', None) %}
+                    <a href="{{ url_for('admin_reports', page=pagination.prev_num, **args) }}" class="btn btn-info">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </a>
+                    {% else %}
+                    <button class="btn btn-info" disabled>
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    {% endif %}
+
+                    <div class="page-numbers">
+                        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2,
+                        right_current=2) %}
+                        {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <span class="page-current">{{ page_num }}</span>
+                        {% else %}
+                        {% set args = request.args.to_dict() %}
+                        {% set _ = args.pop('page', None) %}
+                        <a href="{{ url_for('admin_reports', page=page_num, **args) }}" class="page-link">{{
+                            page_num }}</a>
+                        {% endif %}
+                        {% else %}
+                        <span class="page-ellipsis">...</span>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    {% if pagination.has_next %}
+                    {% set args = request.args.to_dict() %}
+                    {% set _ = args.pop('page', None) %}
+                    <a href="{{ url_for('admin_reports', page=pagination.next_num, **args) }}" class="btn btn-info">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </a>
+                    {% else %}
+                    <button class="btn btn-info" disabled>
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                    {% endif %}
+                </div>
+
+                <div class="pagination-info">
+                    Showing page {{ pagination.page }} of {{ pagination.pages }} |
+                    Total submissions: {{ pagination.total }} |
+                    Showing {{ pagination.page * pagination.per_page - pagination.per_page + 1 }} -
+                    {% if pagination.page == pagination.pages %}
+                    {{ pagination.total }}
+                    {% else %}
+                    {{ pagination.page * pagination.per_page }}
+                    {% endif %}
+                    of {{ pagination.total }} entries
+                </div>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div style="text-align: center; padding: 40px; color: #6B7280;">
+                <div style="font-size: 3rem; margin-bottom: 15px;"><i class="fas fa-file-alt"></i></div>
+                <div style="font-size: 1.1rem; margin-bottom: 20px;">No submissions found</div>
+                <p>Submissions will appear here once collectors start reporting waste collection data.</p>
+            </div>
+            {% endif %}
+        </div>
+
+
+    </div>
+    </div>
+
+    <div class="filter-container"
+        style="margin-top: 20px; border-left-color: #10B981; background: linear-gradient(to right, #f0fdf4, #ffffff);">
+        <div class="filter-header">
+            <h3><i class="fas fa-download"></i> Download Photos as Compressed ZIP</h3>
+            <span style="background: #10B981; color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.9rem;">
+                <i class="fas fa-filter"></i> Filter by any criteria
+            </span>
+        </div>
+
+        <form method="GET" action="{{ url_for('download_photos_zip') }}" class="filter-form" target="_blank">
+            <div class="filter-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+
+                <!-- Time Period Filters -->
+                <div class="filter-group">
+                    <label><i class="far fa-calendar-alt"></i> Year</label>
+                    <select name="year" class="filter-select">
+                        <option value="">All Years</option>
+                        {% for year in years %}
+                        <option value="{{ year }}">{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label><i class="far fa-calendar"></i> Month</label>
+                    <select name="month" class="filter-select">
+                        <option value="">All Months</option>
+                        <option value="01">January</option>
+                        <option value="02">February</option>
+                        <option value="03">March</option>
+                        <option value="04">April</option>
+                        <option value="05">May</option>
+                        <option value="06">June</option>
+                        <option value="07">July</option>
+                        <option value="08">August</option>
+                        <option value="09">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label><i class="fas fa-calendar-day"></i> Specific Date</label>
+                    <input type="text" name="date" id="download_datepicker" class="filter-select"
+                        placeholder="Pick a date">
+                </div>
+
+                <div class="filter-group">
+                    <label><i class="fas fa-clock"></i> Date Range</label>
+                    <div style="display: flex; gap: 5px;">
+                        <input type="text" name="start_date" id="start_datepicker" class="filter-select"
+                            placeholder="From" style="width: 50%;">
+                        <input type="text" name="end_date" id="end_datepicker" class="filter-select" placeholder="To"
+                            style="width: 50%;">
+                    </div>
+                </div>
+
+                <!-- Entity Filters -->
+                <div class="filter-group">
+                    <label><i class="fas fa-building"></i> Vendor</label>
+                    <select name="vendor_id" class="filter-select">
+                        <option value="all">All Vendors</option>
+                        {% for vendor_id, vendor_name in vendor_id_options %}
+                        <option value="{{ vendor_id }}">{{ vendor_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label><i class="fas fa-user"></i> Collector</label>
+                    <select name="collector_id" class="filter-select">
+                        <option value="all">All Collectors</option>
+                        {% for collector_id, collector_name in collector_id_options %}
+                        <option value="{{ collector_id }}">{{ collector_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-building"></i> Registered Entity</label>
+                    <select name="registered_entity" class="filter-select">
+                        <option value="all">All Registered Entities</option>
+                        {% for entity in registered_entity_options %}
+                        <option value="{{ entity }}">{{ entity }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label><i class="fas fa-tag"></i> Business Name</label>
+                    <select name="business_name" class="filter-select">
+                        <option value="all">All Business Names</option>
+                        {% for business in business_name_options %}
+                        <option value="{{ business }}">{{ business }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Location Filters -->
+                <div class="filter-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Zone</label>
+                    <select name="zone" class="filter-select">
+                        <option value="all">All Zones</option>
+                        {% for zone in zone_options %}
+                        <option value="{{ zone }}">{{ zone }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label><i class="fas fa-map-pin"></i> Ward</label>
+                    <select name="ward" class="filter-select">
+                        <option value="all">All Wards</option>
+                        {% for ward in ward_options %}
+                        <option value="{{ ward }}">{{ ward }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Waste Type Filter -->
+                <div class="filter-group">
+                    <label><i class="fas fa-recycle"></i> Waste Type</label>
+                    <select name="waste_type" class="filter-select">
+                        <option value="all">All Types</option>
+                        <option value="Dry Waste">Dry Waste Only</option>
+                        <option value="Wet Waste">Wet Waste Only</option>
+                        <option value="Both">Both Types</option>
+                    </select>
+                </div>
+
+                <!-- Compression Options -->
+                <div class="filter-group">
+                    <label><i class="fas fa-compress-alt"></i> Compression</label>
+                    <select name="quality" class="filter-select">
+                        <option value="90">High Quality (90%)</option>
+                        <option value="75" selected>Medium Quality (75%)</option>
+                        <option value="50">Low Quality (50%)</option>
+                        <option value="30">Smallest Size (30%)</option>
+                    </select>
+                </div>
+
+                <!-- File Naming Option -->
+                <div class="filter-group">
+                    <label><i class="fas fa-tag"></i> File Naming</label>
+                    <select name="naming" class="filter-select">
+                        <option value="original">Original Filename</option>
+                        <option value="with_details">Include Details in Name</option>
+                        <option value="sequential">Sequential (Photo1, Photo2)</option>
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="filter-actions" style="grid-column: span 2;">
+                    <button type="submit" class="btn btn-success" style="padding: 12px 25px;">
+                        <i class="fas fa-download"></i> Download ZIP
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="resetPhotoFilters()">
+                        <i class="fas fa-undo"></i> Reset
+                    </button>
+                    <span id="photoCountDisplay" style="margin-left: 15px; color: #10B981; font-weight: 600;"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="image-modal">
+        <span class="image-modal-close" onclick="closeImageModal()">&times;</span>
+        <div style="position: relative; width: 90%; max-width: 1000px; margin: 2% auto;">
+            <img class="image-modal-content" id="modalImage"
+                style="width: 100%; max-height: 80vh; object-fit: contain; display: block;" alt="Submission photo">
+            <div id="modalDetailsOverlay"
+                style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.85)); padding: 40px 20px 20px 20px; color: white; transition: opacity 0.3s ease-in-out; opacity: 1;">
+            </div>
+            <div id="modalTopBar"
+                style="position: absolute; top: 0; left: 0; right: 0; background: linear-gradient(rgba(0,0,0,0.7), transparent); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; transition: opacity 0.3s ease-in-out; opacity: 1;">
+                <span id="modalSubmissionId" style="color: white; font-weight: 600; font-size: 1.1rem;"></span>
+                <span id="modalTimestamp" style="color: #ccc; font-size: 0.9rem;"></span>
+            </div>
+        </div>
+        <div
+            style="display: flex; gap: 10px; margin-top: 15px; justify-content: flex-end; max-width: 1000px; margin: 15px auto 0;">
+            <button class="btn btn-success" onclick="downloadPhotoWithDetails()">
+                <i class="fas fa-download"></i> Download Photo with Details
+            </button>
+            <button class="btn btn-danger" onclick="deleteCurrentModalPhoto()">
+                <i class="fas fa-trash"></i> Delete Photo
+            </button>
+        </div>
+    </div>
+
+    <!-- Gallery Modal -->
+    <div id="galleryModal" class="image-modal" style="display:none;">
+        <span class="image-modal-close" onclick="closeGallery()">&times;</span>
+        <div class="gallery-container">
+            <div class="gallery-header">
+                <h3 id="galleryTitle">Submission Photos</h3>
+                <div class="gallery-counter" id="galleryCounter"></div>
+            </div>
+            <div class="gallery-main">
+                <button class="gallery-nav gallery-prev" onclick="navigateGallery(-1)">❮</button>
+                <img class="gallery-main-image" id="galleryMainImage" src="" alt="Submission photo">
+                <button class="gallery-nav gallery-next" onclick="navigateGallery(1)">❯</button>
+            </div>
+            <div class="gallery-actions">
+                <button class="btn btn-success" onclick="downloadCurrentPhoto()">
+                    <i class="fas fa-download"></i> Download Photo
+                </button>
+                <button class="btn btn-danger" onclick="deleteCurrentPhoto()">
+                    <i class="fas fa-trash"></i> Delete Photo
+                </button>
+            </div>
+            <div class="gallery-thumbnails" id="galleryThumbnails"></div>
+        </div>
+    </div>
+
+
+
+    <!-- Visualization Modal -->
+    <div id="visualizationModal"
+        style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:9999;align-items:center;justify-content:center;">
+        <div
+            style="background:white;border-radius:12px;max-width:900px;width:95%;max-height:90vh;overflow:auto;position:relative;padding:20px;">
+            <div
+                style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid #eee;">
+                <h2 style="margin:0;color:#1E293B;">Waste Collection Visualization</h2>
+                <button onclick="document.getElementById('visualizationModal').style.display='none'"
+                    style="background:none;border:none;font-size:28px;cursor:pointer;">×</button>
+            </div>
+            <div id="visualizationContent" style="padding:10px;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        // ==================== EXISTING FUNCTIONS ====================
+
+        // Initialize Calendar
+        flatpickr("#datepicker", {
+            dateFormat: "Y-m-d",
+            allowInput: true,
+            onChange: function (selectedDates, dateStr) {
+                if (dateStr) {
+                    document.querySelector('form.filter-form').submit();
+                }
+            }
+        });
+
+        function toggleCalendar() {
+            const duration = document.getElementById('duration').value;
+            document.getElementById('calendar-group').style.display = duration === 'custom' ? 'block' : 'none';
+            if (duration === 'all') {
+                document.getElementById('datepicker')._flatpickr.clear();
+            }
+        }
+
+        let detailsVisible = true;
+
+        function toggleDetails() {
+            const overlay = document.getElementById('modalDetailsOverlay');
+            const topBar = document.getElementById('modalTopBar');
+
+            if (detailsVisible) {
+                overlay.style.opacity = '0';
+                topBar.style.opacity = '0';
+                detailsVisible = false;
+                console.log("Details hidden");
+            } else {
+                overlay.style.opacity = '1';
+                topBar.style.opacity = '1';
+                detailsVisible = true;
+                console.log("Details shown");
+            }
+        }
+
+        let currentImageSubmissionId = null;
+        let currentImageFilename = null;
+
+        function openImageModal(filename, submissionId, element) {
+            console.log("🔵 Opening image modal for:", filename, "Submission:", submissionId);
+
+            detailsVisible = true;
+            const overlay = document.getElementById('modalDetailsOverlay');
+            const topBar = document.getElementById('modalTopBar');
+            if (overlay) overlay.style.opacity = '1';
+            if (topBar) topBar.style.opacity = '1';
+
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            const modalDetailsOverlay = document.getElementById('modalDetailsOverlay');
+            const modalSubmissionId = document.getElementById('modalSubmissionId');
+            const modalTimestamp = document.getElementById('modalTimestamp');
+
+            currentImageFilename = filename;
+            currentImageSubmissionId = submissionId;
+
+            const submissionCard = element.closest('.submission-card');
+
+            if (submissionCard) {
+                const detailGroups = submissionCard.querySelectorAll('.detail-group');
+
+                function getDetailValue(labelText) {
+                    for (let group of detailGroups) {
+                        const label = group.querySelector('.detail-label');
+                        if (label && label.textContent.trim() === labelText) {
+                            return group.querySelector('.detail-value')?.textContent.trim() || 'N/A';
+                        }
+                    }
+                    return 'N/A';
+                }
+
+                const collector = getDetailValue('Collector');
+                const vendor = getDetailValue('Vendor');
+                const timestamp = submissionCard.querySelector('.submission-time')?.textContent.trim() || 'N/A';
+                const location = getDetailValue('Collection Location');
+                const coordinates = getDetailValue('Coordinates');
+                const submissionId_text = submissionCard.querySelector('.submission-id')?.textContent.trim() || 'N/A';
+                const collectorMobile = getDetailValue('Mobile');
+                const vendorPhone = getDetailValue('Vendor Phone');
+
+                // ========== EXTRACT INDIVIDUAL WEIGHTS FROM FILENAME ==========
+                let photoType = "Collection";
+                let photoColor = '#4ade80';
+                let manualWeight = 0;
+                let fetchWeight = 0;
+
+                if (filename) {
+                    const filenameLower = filename.toLowerCase();
+
+                    // Determine waste type
+                    if (filenameLower.includes('dry')) {
+                        photoType = "Dry Waste";
+                        photoColor = '#4ade80';
+                    } else if (filenameLower.includes('wet')) {
+                        photoType = "Wet Waste";
+                        photoColor = '#60a5fa';
+                    }
+
+                    // Extract manual weight if present
+                    const manualMatch = filename.match(/manual[_-]?(\d+(?:\.\d+)?)kg/i);
+                    if (manualMatch) {
+                        manualWeight = parseFloat(manualMatch[1]);
+                        console.log("📸 Manual weight from filename:", manualWeight);
+                    }
+
+                    // Extract fetch weight if present
+                    const fetchMatch = filename.match(/fetch[_-]?(\d+(?:\.\d+)?)kg/i);
+                    if (fetchMatch) {
+                        fetchWeight = parseFloat(fetchMatch[1]);
+                        console.log("📸 Fetch weight from filename:", fetchWeight);
+                    }
+
+                    // Fallback to single weight if no specific manual/fetch found
+                    if (!manualMatch && !fetchMatch) {
+                        const weightMatch = filename.match(/_(\d+(?:\.\d+)?)kg_/i);
+                        if (weightMatch) {
+                            const weight = parseFloat(weightMatch[1]);
+
+                            // Check if filename indicates the source of the weight
+                            if (filename.toLowerCase().includes('manual')) {
+                                manualWeight = weight;
+                                fetchWeight = 0;
+                            } else if (filename.toLowerCase().includes('fetch') || filename.toLowerCase().includes('auto')) {
+                                manualWeight = 0;
+                                fetchWeight = weight;
+                            } else {
+                                // Old format - treat as manual only
+                                manualWeight = weight;
+                                fetchWeight = 0;
+                            }
+                        }
+                    }
+
+                    // The entry ID is often in the filename like "..._Entry1.jpg"
+                    const entryMatch = filename.match(/Entry(\d+)/i);
+                    if (entryMatch && (!manualWeight && !fetchWeight)) {
+                        const entryNum = parseInt(entryMatch[1]);
+                        console.log("📸 Entry number from filename:", entryNum);
+                    }
+
+                    console.log("📸 Final weights - Manual:", manualWeight, "Fetch:", fetchWeight);
+                }
+                // ========== END OF WEIGHT EXTRACTION ==========
+
+                modalSubmissionId.textContent = submissionId_text;
+                modalTimestamp.textContent = timestamp;
+
+                modalDetailsOverlay.innerHTML = `
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px;">
+                <div>
+                    <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">COLLECTOR</div>
+                    <div style="font-weight: 600; font-size: 1rem;">${collector}</div>
+                    <div style="font-size: 0.8rem; opacity: 0.8;">${collectorMobile}</div>
+                </div>
+                <div>
+                    <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">VENDOR</div>
+                    <div style="font-weight: 600; font-size: 1rem;">${vendor}</div>
+                    <div style="font-size: 0.8rem; opacity: 0.8;">${vendorPhone}</div>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px;">
+                <div>
+                    <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">WASTE TYPE</div>
+                    <div style="font-weight: 600; font-size: 1rem; color: ${photoColor};">${photoType}</div>
+                </div>
+                <div>
+                    <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">QUANTITY</div>
+                    <div style="font-weight: 600; font-size: 1rem;">
+                        ${manualWeight > 0 ? `Manual: ${manualWeight.toFixed(1)} kg` : ''} 
+                        ${manualWeight > 0 && fetchWeight > 0 ? '|' : ''} 
+                        ${fetchWeight > 0 ? `Fetch: ${fetchWeight.toFixed(1)} kg` : ''}
+                        ${!manualWeight && !fetchWeight ? 'Weight: N/A' : ''}
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 5px;">
+                <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">COLLECTION LOCATION</div>
+                <div style="font-size: 0.9rem; line-height: 1.4;">${location}</div>
+            </div>
+            
+            <div>
+                <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">COORDINATES</div>
+                <div style="font-size: 0.8rem; font-family: monospace;">${coordinates}</div>
+            </div>
+        `;
+            }
+
+            const fullPath = '/uploads/' + filename;
+            modalImg.src = fullPath;
+
+            // Add click event listener to the image for toggle
+            modalImg.removeEventListener('click', toggleDetails);
+            modalImg.addEventListener('click', toggleDetails);
+
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageModal() {
+            const modal = document.getElementById('imageModal');
+            modal.style.display = 'none';
+            document.getElementById('modalImage').src = '';
+            document.getElementById('modalDetailsOverlay').innerHTML = '';
+            document.getElementById('modalSubmissionId').textContent = '';
+            document.getElementById('modalTimestamp').textContent = '';
+            document.body.style.overflow = 'auto';
+        }
+
+        function downloadPhotoWithDetails() {
+            if (currentImageFilename && currentImageSubmissionId) {
+                const encodedFilename = encodeURIComponent(currentImageFilename);
+                const downloadUrl = `/download_photo_with_details/${currentImageSubmissionId}?filename=${encodedFilename}`;
+                window.location.href = downloadUrl;
+            } else {
+                alert('No photo selected. Please click on a photo first.');
+            }
+        }
+
+        function deleteCurrentModalPhoto() {
+            if (!confirm('Are you sure you want to delete this photo? This action cannot be undone.')) {
+                return;
+            }
+
+            fetch(`/admin/delete_photo/${currentImageSubmissionId}/${currentImageFilename}`, {
+                method: 'DELETE',
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        closeImageModal();
+                        window.location.reload();
+                    } else {
+                        alert('Failed to delete photo: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to delete photo');
+                });
+        }
+
+        document.getElementById('imageModal').addEventListener('click', function (e) {
+            if (e.target === this) closeImageModal();
+        });
+
+        // Gallery Functions
+        let currentGalleryImages = [];
+        let currentGalleryIndex = 0;
+        let currentGallerySubmissionId = null;
+
+        function openGallery(submissionId, images) {
+            currentGallerySubmissionId = submissionId;
+
+            if (typeof images === 'string') {
+                try {
+                    currentGalleryImages = JSON.parse(images);
+                } catch (e) {
+                    currentGalleryImages = [images];
+                }
+            } else if (Array.isArray(images)) {
+                currentGalleryImages = images;
+            } else {
+                currentGalleryImages = [];
+            }
+
+            if (currentGalleryImages.length === 0) {
+                alert('No photos available');
+                return;
+            }
+
+            currentGalleryIndex = 0;
+
+            const modal = document.getElementById('galleryModal');
+            const title = document.getElementById('galleryTitle');
+            const counter = document.getElementById('galleryCounter');
+            const mainImage = document.getElementById('galleryMainImage');
+            const thumbnails = document.getElementById('galleryThumbnails');
+
+            title.textContent = `Submission #${submissionId} Photos`;
+            updateGalleryCounter();
+            updateGalleryMainImage();
+
+            thumbnails.innerHTML = '';
+            currentGalleryImages.forEach((img, index) => {
+                let filename = img;
+                if (img.includes('/') || img.includes('\\')) {
+                    filename = img.replace(/\\/g, '/').split('/').pop();
+                }
+                const thumbUrl = '/uploads/' + filename;
+
+                const thumb = document.createElement('img');
+                thumb.src = thumbUrl;
+                thumb.className = 'gallery-thumbnail' + (index === 0 ? ' active' : '');
+                thumb.onclick = () => navigateToImage(index);
+                thumbnails.appendChild(thumb);
+            });
+
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeGallery() {
+            const modal = document.getElementById('galleryModal');
+            modal.style.display = 'none';
+            document.getElementById('galleryMainImage').src = '';
+            document.getElementById('galleryThumbnails').innerHTML = '';
+            document.body.style.overflow = 'auto';
+        }
+
+        function updateGalleryCounter() {
+            document.getElementById('galleryCounter').textContent =
+                `Photo ${currentGalleryIndex + 1} of ${currentGalleryImages.length}`;
+        }
+
+        function updateGalleryMainImage() {
+            const mainImage = document.getElementById('galleryMainImage');
+            const imagePath = currentGalleryImages[currentGalleryIndex];
+
+            let filename = imagePath;
+            if (imagePath.includes('/') || imagePath.includes('\\')) {
+                filename = imagePath.replace(/\\/g, '/').split('/').pop();
+            }
+            const fullPath = '/uploads/' + filename;
+
+            mainImage.src = fullPath;
+
+            document.querySelectorAll('.gallery-thumbnail').forEach((thumb, idx) => {
+                if (idx === currentGalleryIndex) {
+                    thumb.classList.add('active');
+                } else {
+                    thumb.classList.remove('active');
+                }
+            });
+        }
+
+        function navigateGallery(direction) {
+            const newIndex = currentGalleryIndex + direction;
+            if (newIndex >= 0 && newIndex < currentGalleryImages.length) {
+                currentGalleryIndex = newIndex;
+                updateGalleryMainImage();
+                updateGalleryCounter();
+            }
+        }
+
+        function navigateToImage(index) {
+            if (index >= 0 && index < currentGalleryImages.length) {
+                currentGalleryIndex = index;
+                updateGalleryMainImage();
+                updateGalleryCounter();
+            }
+        }
+
+        function downloadCurrentPhoto() {
+            const imagePath = currentGalleryImages[currentGalleryIndex];
+            let filename = imagePath;
+            if (imagePath.includes('/') || imagePath.includes('\\')) {
+                filename = imagePath.replace(/\\/g, '/').split('/').pop();
+            }
+
+            const downloadUrl = `/download_photo_with_details/${currentGallerySubmissionId}?filename=${encodeURIComponent(filename)}`;
+            window.location.href = downloadUrl;
+        }
+
+        function deleteCurrentPhoto() {
+            if (!confirm('Are you sure you want to delete this photo? This action cannot be undone.')) {
+                return;
+            }
+
+            const imagePath = currentGalleryImages[currentGalleryIndex];
+            let filename = imagePath;
+            if (imagePath.includes('/') || imagePath.includes('\\')) {
+                filename = imagePath.replace(/\\/g, '/').split('/').pop();
+            }
+
+            fetch(`/admin/delete_photo/${currentGallerySubmissionId}/${filename}`, {
+                method: 'DELETE',
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        currentGalleryImages.splice(currentGalleryIndex, 1);
+
+                        if (currentGalleryImages.length === 0) {
+                            closeGallery();
+                            window.location.reload();
+                        } else {
+                            if (currentGalleryIndex >= currentGalleryImages.length) {
+                                currentGalleryIndex = currentGalleryImages.length - 1;
+                            }
+                            updateGalleryMainImage();
+                            updateGalleryCounter();
+
+                            const thumbnails = document.getElementById('galleryThumbnails');
+                            thumbnails.innerHTML = '';
+                            currentGalleryImages.forEach((img, index) => {
+                                let thumbFilename = img;
+                                if (img.includes('/') || img.includes('\\')) {
+                                    thumbFilename = img.replace(/\\/g, '/').split('/').pop();
+                                }
+                                const thumbUrl = '/uploads/' + thumbFilename;
+
+                                const thumb = document.createElement('img');
+                                thumb.src = thumbUrl;
+                                thumb.className = 'gallery-thumbnail' + (index === currentGalleryIndex ? ' active' : '');
+                                thumb.onclick = () => navigateToImage(index);
+                                thumbnails.appendChild(thumb);
+                            });
+
+                            alert('Photo deleted successfully');
+                        }
+                    } else {
+                        alert('Failed to delete photo: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to delete photo');
+                });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeGallery();
+                closeImageModal();
+            }
+        });
+
+        document.getElementById('galleryModal').addEventListener('click', function (e) {
+            if (e.target === this) closeGallery();
+        });
+
+        function resetFilters() {
+            window.location.href = "{{ url_for('admin_reports') }}";
+        }
+
+        function deleteSubmission(submissionId) {
+            if (confirm('Are you sure you want to delete this submission? This action cannot be undone.')) {
+                window.location.href = `/admin/delete_submission/${submissionId}`;
+            }
+        }
+
+        function showVisualization() {
+            const modal = document.getElementById('visualizationModal');
+            const content = modal.querySelector('#visualizationContent');
+            content.innerHTML = '<p style="text-align:center;padding:40px;color:#666;">Loading visualization...</p>';
+            modal.style.display = 'flex';
+
+            const params = new URLSearchParams(window.location.search);
+            fetch(`/admin/visualization_data?${params.toString()}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.collectors && data.collectors.length > 0) {
+                        let html = `<h3 style="margin-bottom:15px;color:#1E293B;">Top Collectors by Waste Collected</h3>`;
+                        html += `<table style="width:100%;border-collapse:collapse;">
+                            <thead style="background:#f0f0f0;">
+                                <tr>
+                                    <th style="padding:12px;text-align:left;border:1px solid #ddd;">Collector</th>
+                                    <th style="padding:12px;text-align:center;border:1px solid #ddd;">Total (KG)</th>
+                                    <th style="padding:12px;text-align:center;border:1px solid #ddd;color:#16a34a;">Dry Waste</th>
+                                    <th style="padding:12px;text-align:center;border:1px solid #ddd;color:#0891b2;">Wet Waste</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+                        data.collectors.forEach(c => {
+                            html += `<tr>
+                                <td style="padding:12px;border:1px solid #ddd;">${c.collector_name}</td>
+                                <td style="padding:12px;text-align:center;border:1px solid #ddd;font-weight:bold;">${c.total_waste.toFixed(1)}</td>
+                                <td style="padding:12px;text-align:center;border:1px solid #ddd;color:#16a34a;">${c.dry_waste.toFixed(1)}</td>
+                                <td style="padding:12px;text-align:center;border:1px solid #ddd;color:#0891b2;">${c.wet_waste.toFixed(1)}</td>
+                            </tr>`;
+                        });
+                        html += `</tbody></table>`;
+                        html += `<p style="margin-top:20px;color:#666;"><strong>Total Submissions:</strong> ${data.total_submissions}</p>`;
+                        content.innerHTML = html;
+                    } else {
+                        content.innerHTML = '<p style="text-align:center;padding:40px;color:#666;">No data available for visualization with current filters.</p>';
+                    }
+                })
+                .catch(err => {
+                    content.innerHTML = '<p style="text-align:center;padding:40px;color:#e74c3c;">Failed to load visualization</p>';
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', toggleCalendar);
+    </script>
+</body>
+
+</html>

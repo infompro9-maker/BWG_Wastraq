@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NMF Admin Dashboard - Namma Mysore Foundation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+            color: #111827;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ========== SIDEBAR STYLES ========== */
+        .sidebar {
+            width: 80px;
+            background: #1E293B;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: width 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar:hover {
+            width: 250px;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 20px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .org-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .dashboard-title {
+            font-size: 0.8rem;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .sidebar:hover .org-name,
+        .sidebar:hover .dashboard-title {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 10px;
+        }
+
+        .menu-item {
+            margin-bottom: 5px;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 10px;
+            color: #CBD5E1;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .menu-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .menu-link.active {
+            background: linear-gradient(135deg, #1E293B 0%, #0EA5E9 100%);
+            color: white;
+        }
+
+        .menu-icon {
+            font-size: 1.3rem;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .menu-text {
+            margin-left: 15px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+
+        .sidebar:hover .menu-text {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .logout-section {
+            margin-top: auto;
+            padding: 20px 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 10px;
+            color: #FCA5A5;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-link:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #F87171;
+            transform: translateX(5px);
+        }
+
+        .logout-text {
+            margin-left: 15px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .sidebar:hover .logout-text {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            flex: 1;
+            margin-left: 80px;
+            padding: 30px;
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .content-header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid #1E293B;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #111827;
+        }
+
+        .page-subtitle {
+            color: #4B5563;
+            font-size: 0.95rem;
+        }
+
+        /* ========== CARDS ========== */
+        .content-grid {
+            display: grid;
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid #1E293B;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .card-icon {
+            font-size: 1.3rem;
+            color: #1E293B;
+            margin-right: 12px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        /* ========== TABLES ========== */
+        .table-container {
+            overflow-x: auto;
+            max-height: 400px;
+            margin-top: 15px;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        th {
+            background: #F8FAFC;
+            font-weight: 600;
+            color: #111827;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            padding: 15px 12px;
+            text-align: center;
+        }
+
+        td {
+            color: #4B5563;
+        }
+
+        /* ========== BUTTONS ========== */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1E293B 0%, #0EA5E9 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0F172A 0%, #0284C7 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+            color: #111827;
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+
+        .btn-secondary {
+            background: #6B7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4B5563;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+        }
+
+        /* ========== FLASH MESSAGES ========== */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash {
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-weight: 500;
+            border-left: 4px solid;
+        }
+
+        .flash-success {
+            background: #D1FAE5;
+            color: #065F46;
+            border-left-color: #10B981;
+        }
+
+        .flash-error {
+            background: #FEE2E2;
+            color: #991B1B;
+            border-left-color: #EF4444;
+        }
+
+        /* ========== MODALS ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #4B5563;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #EF4444;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #111827;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            background: #F8FAFC;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #1E293B;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        }
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 12px 44px 12px 12px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            background: #F8FAFC;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6B7280;
+            font-size: 1rem;
+        }
+
+        .form-actions,
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        /* ========== ROLE BADGE ========== */
+        .role-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: #1E293B;
+            color: white;
+            display: inline-block;
+        }
+
+        /* ========== DOWNLOAD REPORTS SECTION ========== */
+        .download-reports-wrapper {
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .download-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 25px;
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid #10B981;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .download-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .download-icon {
+            font-size: 1.3rem;
+            color: #10B981;
+            margin-right: 10px;
+        }
+
+        .download-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #111827;
+            margin: 0;
+        }
+
+        .download-subtitle {
+            color: #6B7280;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .report-filters {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #4B5563;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .filter-label i {
+            color: #10B981;
+            width: 14px;
+            font-size: 0.7rem;
+        }
+
+        .filter-select,
+        .filter-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #D1D5DB;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            background: white;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .filter-select:focus,
+        .filter-input:focus {
+            outline: none;
+            border-color: #10B981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.1);
+        }
+
+        .date-range-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .date-range-group .filter-input {
+            width: 50%;
+        }
+
+        .report-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #E5E7EB;
+        }
+
+        .btn-reset-report {
+            background: #6B7280;
+            color: white;
+            padding: 8px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-reset-report:hover {
+            background: #4B5563;
+        }
+
+        .btn-download-report {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-download-report:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Hide date range by default */
+        #report_date_range {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .report-filters {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .report-filters {
+                grid-template-columns: 1fr;
+            }
+
+            .date-range-group {
+                flex-direction: column;
+            }
+
+            .date-range-group .filter-input {
+                width: 100%;
+            }
+
+            .report-actions {
+                flex-direction: column;
+            }
+
+            .btn-reset-report,
+            .btn-download-report {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* ========== RESPONSIVE DESIGN ========== */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+
+            .sidebar:hover {
+                width: 100%;
+            }
+
+            .org-name,
+            .dashboard-title,
+            .menu-text,
+            .logout-text {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            .sidebar-menu {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+                padding: 10px 15px;
+            }
+
+            .menu-item {
+                margin-bottom: 0;
+            }
+
+            .menu-link {
+                padding: 8px 15px;
+                border-radius: 20px;
+                background: rgba(255, 255, 255, 0.1);
+            }
+
+            .logout-section {
+                text-align: center;
+                border-top: none;
+                padding: 10px;
+            }
+
+            .logout-link {
+                justify-content: center;
+                background: rgba(239, 68, 68, 0.1);
+                border-radius: 20px;
+                display: inline-flex;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .content-header {
+                padding: 15px 20px;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .date-range {
+                flex-direction: column;
+            }
+
+            .date-range input {
+                width: 100%;
+            }
+
+            .action-buttons-row {
+                flex-direction: column;
+            }
+
+            .btn-reset,
+            .btn-download-excel {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .table-container {
+                max-height: 300px;
+            }
+
+            table {
+                min-width: 600px;
+            }
+
+            th,
+            td {
+                padding: 8px 6px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            .content-header {
+                padding: 12px 15px;
+            }
+
+            .page-title {
+                font-size: 1.3rem;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .btn {
+                padding: 6px 12px;
+                font-size: 0.75rem;
+            }
+
+            .select-input,
+            .date-input {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar:hover {
+                width: 220px;
+            }
+
+            .main-content {
+                padding: 25px;
+            }
+
+            .filter-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .main-content {
+                padding: 40px;
+            }
+
+            .filter-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #4B5563;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            background: white;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #10B981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.1);
+        }
+    </style>
+</head>
+
+<body data-show-admin-section="{% if show_admin_section %}true{% else %}false{% endif %}">
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <!-- <img src="backend/static/images/NMF_logo.png" alt="NMF Logo" class="nmf-logo" style="width: 100%; height: 100%; object-fit: contain;"> -->
+                </div>
+                <div class="org-name">Namma Mysore Foundation</div>
+                <div class="dashboard-title">Administrator Portal</div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="menu-item">
+                    <a href="#dashboard" class="menu-link active" onclick="showSection('dashboard')">
+                        <span class="menu-icon"><i class="fas fa-tachometer-alt"></i></span>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('manage_vendors') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-building"></i></span>
+                        <span class="menu-text">Manage Vendors</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('manage_collectors') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-users"></i></span>
+                        <span class="menu-text">Manage Collectors</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#admins" class="menu-link" onclick="showSection('admins')">
+                        <span class="menu-icon"><i class="fas fa-user-tie"></i></span>
+                        <span class="menu-text">Manage Admins</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('admin_reports') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-chart-line"></i></span>
+                        <span class="menu-text">Reports</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('vehicle_management') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-car"></i></span>
+                        <span class="menu-text">Vehicle Management</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('weigh_management') }}" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-weight-hanging"></i></span>
+                        <span class="menu-text">Weighing Machines</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="logout-section">
+                <a href="{{ url_for('admin_logout') }}" class="logout-link">
+                    <span class="menu-icon"><i class="fas fa-sign-out-alt"></i></span>
+                    <span class="logout-text">Logout</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="content-header">
+                <h1 class="page-title">Admin Dashboard</h1>
+                <p class="page-subtitle">Manage vendors, collectors, and system administration</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash {% if category == 'error' %}flash-error{% else %}flash-success{% endif %}">
+                    {{ message|e }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <div id="dashboard-section" class="content-section"
+                style="display: {% if not show_admin_section %}block{% else %}none{% endif %};">
+                <div class="content-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-icon"><i class="fas fa-building"></i></span>
+                            <h2 class="card-title">Vendors Management</h2>
+                        </div>
+                        <p style="color: #4B5563; margin-bottom: 20px;">Manage waste collection vendors and their QR
+                            codes</p>
+                        <div class="table-container">
+                            {% if vendors %}
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Registered Entity</th>
+                                        <th>Business Name</th>
+                                        <th>Phone</th>
+                                        <th>Zone</th>
+                                        <th>Ward</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for vendor in vendors %}
+                                    <tr>
+                                        <td>{{ vendor.custom_id|default('N/A') }}</td>
+                                        <td>{{ vendor.registered_entity_name|default('N/A')|e }}</td>
+                                        <td>{{ vendor.business_name|default('-')|e }}</td>
+                                        <td>{{ vendor.permanent_phone_number|default('N/A')|e }}</td>
+                                        <td>{{ vendor.zonenumber|default('N/A')|e }}</td>
+                                        <td>{{ vendor.wardnumber|default('N/A')|e }}</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <a href="{{ url_for('edit_vendor', vendor_id=vendor.id) }}"
+                                                    class="btn btn-primary">Edit</a>
+                                                <a href="{{ url_for('download_qr', vendor_id=vendor.id) }}"
+                                                    class="btn btn-success">Download QR</a>
+                                                <button
+                                                    onclick="deleteVendor({{ vendor.id }}, '{{ vendor.registered_entity_name|default('Vendor')|e|replace("'", "\\'") }}')"
+                                                    class="btn btn-danger">Delete</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            {% else %}
+                            <p style="color: #4B5563;">No vendors available.</p>
+                            {% endif %}
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <a href="{{ url_for('add_vendor') }}" class="btn btn-primary">+ Add New Vendor</a>
+                            <a href="{{ url_for('download_all_qr') }}" class="btn btn-success">📦 Download All QR
+                                Codes</a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-icon"><i class="fas fa-users"></i></span>
+                            <h2 class="card-title">Collectors Management</h2>
+                        </div>
+                        <p style="color: #4B5563; margin-bottom: 20px;">Manage waste collection personnel</p>
+                        <div class="table-container">
+                            {% if collectors %}
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Mobile Number</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for collector in collectors %}
+                                    <tr>
+                                        <td>{{ collector.custom_id|default('N/A') }}</td>
+                                        <td>{{ collector.collector_name|default('N/A')|e }}</td>
+                                        <td>{{ collector.mobile_number|default('N/A')|e }}</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <a href="{{ url_for('edit_collector', collector_id=collector.id) }}"
+                                                    class="btn btn-primary">Edit</a>
+                                                <button
+                                                    onclick="deleteCollector({{ collector.id }}, '{{ collector.collector_name|default('Collector')|e|replace("'", "\\'") }}')"
+                                                    class="btn btn-danger">Delete</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            {% else %}
+                            <p style="color: #4B5563;">No collectors available.</p>
+                            {% endif %}
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <a href="{{ url_for('add_collector') }}" class="btn btn-primary">+ Add New Collector</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admins-section" class="content-section"
+                style="display: {% if show_admin_section %}block{% else %}none{% endif %};">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-icon"><i class="fas fa-user-tie"></i></span>
+                        <h2 class="card-title">Administrators Management</h2>
+                    </div>
+                    <p style="color: #4B5563; margin-bottom: 20px;">Manage system administrators and their access levels
+                    </p>
+                    <div class="table-container">
+                        {% if admins %}
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for admin in admins %}
+                                <tr>
+                                    <td>{{ admin.id }}</td>
+                                    <td>{{ admin.name|default('N/A')|e }}</td>
+                                    <td>{{ admin.username|default('N/A')|e }}</td>
+                                    <td>{{ admin.email|default('N/A')|e }}</td>
+                                    <td>
+                                        <span class="role-badge">
+                                            {{ admin.role|default('admin')|e }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-warning btn-sm"
+                                                onclick="openResetPasswordModal('{{ admin.id }}', '{{ (admin.name|default(admin.username))|e|replace("'", "\\'") }}')"
+                                                title="Reset Password">
+                                                <i class="fas fa-key"></i>
+                                            </button>
+                                            <button class="btn btn-danger btn-sm"
+                                                onclick="deleteAdmin('{{ admin.id }}', '{{ (admin.name|default(admin.username))|e|replace("'", "\\'") }}')"
+                                                title="Delete Admin">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <p style="color: #4B5563;">No administrators available.</p>
+                        {% endif %}
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <button onclick="openAddAdminModal()" class="btn btn-primary">+ Add New Administrator</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Download Reports Section -->
+    <div class="card" style="margin-top: 20px;">
+        <div class="card-header">
+            <span class="card-icon"><i class="fas fa-download"></i></span>
+            <h2 class="card-title">Download Reports</h2>
+        </div>
+        <p style="color: #4B5563; margin-bottom: 20px;">Export filtered waste collection data to Excel format</p>
+
+        <form method="GET" action="{{ url_for('download_filtered_report') }}" target="_blank">
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+
+                <!-- Time Period -->
+                <div class="filter-group">
+                    <label class="filter-label">Period</label>
+                    <select name="duration" id="report_duration" class="filter-select"
+                        onchange="toggleReportDateRange()">
+                        <option value="all">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">Last 7 Days</option>
+                        <option value="month">Last 30 Days</option>
+                        <option value="year">Last 365 Days</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                </div>
+
+                <!-- Custom Date Range (hidden by default) -->
+                <div class="filter-group" id="report_date_range" style="display: none;">
+                    <label class="filter-label">Date Range</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" name="start_date" id="report_start_date" class="filter-select"
+                            placeholder="Start Date" style="width: 50%;">
+                        <input type="text" name="end_date" id="report_end_date" class="filter-select"
+                            placeholder="End Date" style="width: 50%;">
+                    </div>
+                </div>
+
+                <!-- Specific Date -->
+                <div class="filter-group" id="report_single_date">
+                    <label class="filter-label">Specific Date</label>
+                    <input type="text" name="date" id="report_date" class="filter-select" placeholder="Pick a date">
+                </div>
+
+                <!-- Vendor -->
+                <div class="filter-group">
+                    <label class="filter-label">Vendor</label>
+                    <select name="vendor_id" class="filter-select">
+                        <option value="all">All Vendors</option>
+                        {% for vendor in vendors %}
+                        <option value="{{ vendor.id }}">{{ vendor.registered_entity_name }} ({{ vendor.custom_id }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Collector -->
+                <div class="filter-group">
+                    <label class="filter-label">Collector</label>
+                    <select name="collector_id" class="filter-select">
+                        <option value="all">All Collectors</option>
+                        {% for collector in collectors %}
+                        <option value="{{ collector.id }}">{{ collector.collector_name }} ({{ collector.custom_id }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Zone -->
+                <div class="filter-group">
+                    <label class="filter-label">Zone</label>
+                    <select name="zone" class="filter-select">
+                        <option value="all">All Zones</option>
+                        <option value="Z1">Z1</option>
+                        <option value="Z2">Z2</option>
+                        <option value="Z3">Z3</option>
+                        <option value="Z4">Z4</option>
+                        <option value="Z5">Z5</option>
+                        <option value="Z6">Z6</option>
+                        <option value="Z7">Z7</option>
+                        <option value="Z8">Z8</option>
+                        <option value="Z9">Z9</option>
+                    </select>
+                </div>
+
+                <!-- Ward -->
+                <div class="filter-group">
+                    <label class="filter-label">Ward</label>
+                    <select name="ward" class="filter-select">
+                        <option value="all">All Wards</option>
+                        {% for ward in ward_options %}
+                        <option value="{{ ward }}">{{ ward }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Waste Type -->
+                <div class="filter-group">
+                    <label class="filter-label">Waste Type</label>
+                    <select name="waste_type" class="filter-select">
+                        <option value="all">All Types</option>
+                        <option value="Dry Waste">Dry Waste Only</option>
+                        <option value="Wet Waste">Wet Waste Only</option>
+                        <option value="Both">Both Types</option>
+                    </select>
+                </div>
+
+                <!-- Registered Entity -->
+                <div class="filter-group">
+                    <label class="filter-label">Registered Entity</label>
+                    <select name="registered_entity" class="filter-select">
+                        <option value="all">All Entities</option>
+                        {% for entity in registered_entity_options %}
+                        <option value="{{ entity }}">{{ entity }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Business Name -->
+                <div class="filter-group">
+                    <label class="filter-label">Business Name</label>
+                    <select name="business_name" class="filter-select">
+                        <option value="all">All Businesses</option>
+                        {% for business in business_name_options %}
+                        <option value="{{ business }}">{{ business }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div
+                style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; padding-top: 15px; border-top: 1px solid #E5E7EB;">
+                <button type="button" class="btn btn-secondary" onclick="resetReportFilters()"
+                    style="background: #6B7280; color: white; padding: 8px 20px; border: none; border-radius: 6px; cursor: pointer;">
+                    <i class="fas fa-undo-alt"></i> Reset
+                </button>
+                <button type="submit" class="btn btn-success"
+                    style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: white; padding: 8px 24px; border: none; border-radius: 6px; cursor: pointer;">
+                    <i class="fas fa-download"></i> Download Excel Report
+                </button>
+            </div>
+        </form>
+    </div>
+    <div id="addAdminModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Administrator</h3>
+                <button class="close-btn" onclick="closeAddAdminModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addAdminForm" method="post" action="{{ url_for('add_admin') }}">
+                    <div class="form-group">
+                        <label class="form-label" for="admin_name">Administrator Name</label>
+                        <input type="text" id="admin_name" name="name" class="form-input" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="admin_email">Email Address</label>
+                        <input type="email" id="admin_email" name="email" class="form-input" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="admin_password">PASSWORD</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="admin_password" name="password" class="password-input"
+                                placeholder="Enter password" required />
+                            <button type="button" id="toggleAdminPassword" title="Show / hide password"
+                                class="password-toggle" aria-label="Toggle password visibility">
+                                <i id="toggleAdminPasswordIcon" class="fas fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="admin_role">Role</label>
+                        <select id="admin_role" name="role" class="form-input">
+                            <option value="">Select Role</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Administrator</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="resetPasswordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Reset Password</h3>
+                <button class="close-btn" onclick="closeResetPasswordModal()">&times;</button>
+            </div>
+            <form method="POST" action="" onsubmit="return validateResetPasswordForm()" id="resetPasswordForm">
+                <div class="form-group">
+                    <label class="form-label" for="admin_name_display">Administrator</label>
+                    <input type="text" id="admin_name_display" class="form-input" readonly style="background: #F8FAFC;">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="new_password">New Password</label>
+                    <input type="password" id="new_password" name="new_password" class="form-input"
+                        placeholder="Enter new password" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" class="form-input" placeholder="Confirm new password"
+                        autocomplete="new-password">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" onclick="closeResetPasswordModal()">Cancel</button>
+                    <button type="submit" class="btn btn-warning">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionName) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.style.display = 'none');
+
+            const menuLinks = document.querySelectorAll('.menu-link');
+            menuLinks.forEach(link => link.classList.remove('active'));
+
+            document.getElementById(sectionName + '-section').style.display = 'block';
+
+            const activeLink = document.querySelector(`a[href="#${sectionName}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const showAdminSection = document.body.dataset.showAdminSection === 'true';
+            if (showAdminSection) {
+                const sections = document.querySelectorAll('.content-section');
+                sections.forEach(section => section.style.display = 'none');
+
+                const menuLinks = document.querySelectorAll('.menu-link');
+                menuLinks.forEach(link => link.classList.remove('active'));
+
+                document.getElementById('admins-section').style.display = 'block';
+
+                const adminLink = document.querySelector('a[href="#admins"]');
+                if (adminLink) {
+                    adminLink.classList.add('active');
+                }
+            }
+        });
+
+        function openAddAdminModal() {
+            document.getElementById('addAdminModal').style.display = 'block';
+        }
+
+        function closeAddAdminModal() {
+            document.getElementById('addAdminModal').style.display = 'none';
+            document.getElementById('admin_name').value = '';
+            document.getElementById('admin_email').value = '';
+            document.getElementById('admin_password').value = '';
+            document.getElementById('admin_role').value = '';
+        }
+
+        function validateAddAdminForm() {
+            const form = document.querySelector('#addAdminModal form');
+            const formData = new FormData(form);
+            const modal = document.getElementById('addAdminModal');
+            const modalContent = document.querySelector('#addAdminModal .modal-content');
+
+            const submitButton = form.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+
+            fetch(form.action, {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    submitButton.disabled = false;
+
+                    if (data.success) {
+                        const flashDiv = document.createElement('div');
+                        flashDiv.className = 'flash flash-success';
+                        flashDiv.textContent = data.message;
+                        modalContent.innerHTML = '';
+                        modalContent.appendChild(flashDiv);
+                        modalContent.innerHTML += `
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-primary" onclick="closeAddAdminModal()">OK</button>
+                </div>
+            `;
+                        refreshAdmins();
+                    } else {
+                        const flashDiv = document.createElement('div');
+                        flashDiv.className = 'flash flash-error';
+                        flashDiv.textContent = data.message;
+                        modalContent.innerHTML = '';
+                        modalContent.appendChild(flashDiv);
+                        modalContent.innerHTML += `
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-danger" onclick="resetAddAdminModal()">Try Again</button>
+                </div>
+            `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    submitButton.disabled = false;
+                    const flashDiv = document.createElement('div');
+                    flashDiv.className = 'flash flash-error';
+                    flashDiv.textContent = 'An error occurred. Please try again.';
+                    modalContent.innerHTML = '';
+                    modalContent.appendChild(flashDiv);
+                    modalContent.innerHTML += `
+            <div class="form-actions" style="margin-top: 20px;">
+                <button type="button" class="btn btn-danger" onclick="resetAddAdminModal()">Try Again</button>
+            </div>
+        `;
+                });
+
+            return false;
+        }
+
+        function refreshAdmins() {
+            fetch('/admin/dashboard?section=admins')
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const newAdminsSection = doc.getElementById('admins-section');
+                    if (newAdminsSection) {
+                        document.getElementById('admins-section').innerHTML = newAdminsSection.innerHTML;
+                    }
+                })
+                .catch(error => console.error('Error refreshing admins:', error));
+        }
+
+        function resetAddAdminModal() {
+            const modalContent = document.querySelector('#addAdminModal .modal-content');
+            modalContent.innerHTML = `
+        <div class="modal-header">
+            <h3 class="modal-title">Add New Administrator</h3>
+            <button class="close-btn" onclick="closeAddAdminModal()">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('add_admin') }}" onsubmit="return validateAddAdminForm()">
+            <div class="form-group">
+                <label class="form-label" for="admin_name">Administrator Name</label>
+                <input type="text" id="admin_name" name="name" class="form-input" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="admin_email">Email Address</label>
+                <input type="email" id="admin_email" name="email" class="form-input" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="admin_password">Password</label>
+                <input type="password" id="admin_password" name="password" class="form-input" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="admin_role">Role</label>
+                <select id="admin_role" name="role" class="form-input">
+                    <option value="">Select Role</option>
+                    <option value="admin">Administrator</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-danger" onclick="closeAddAdminModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Add Administrator</button>
+            </div>
+        </form>
+    `;
+            document.getElementById('addAdminModal').style.display = 'block';
+        }
+
+        window.onclick = function (event) {
+            const addModal = document.getElementById('addAdminModal');
+            const resetModal = document.getElementById('resetPasswordModal');
+            if (event.target === addModal && !addModal.querySelector('form')) {
+                closeAddAdminModal();
+            }
+            if (event.target === resetModal) {
+                closeResetPasswordModal();
+            }
+        }
+
+        function openResetPasswordModal(adminId, adminName) {
+            document.getElementById('admin_name_display').value = adminName;
+            document.getElementById('resetPasswordForm').action = `/admin/reset_password/${adminId}`;
+            document.getElementById('resetPasswordModal').style.display = 'block';
+        }
+
+        function closeResetPasswordModal() {
+            document.getElementById('resetPasswordModal').style.display = 'none';
+            document.getElementById('new_password').value = '';
+            document.getElementById('confirm_password').value = '';
+        }
+
+        function validateResetPasswordForm() {
+            const newPassword = document.getElementById('new_password').value.trim();
+            const confirmPassword = document.getElementById('confirm_password').value.trim();
+
+            if (!newPassword || newPassword.length < 8) {
+                alert('New password must be at least 8 characters long.');
+                return false;
+            }
+            if (newPassword !== confirmPassword) {
+                alert('Passwords do not match!');
+                return false;
+            }
+            return true;
+        }
+
+        function deleteAdmin(adminId, adminName) {
+            if (confirm(`Are you sure you want to delete administrator "${adminName}"? This action cannot be undone.`)) {
+                window.location.href = `/admin/delete_admin/${adminId}`;
+            }
+        }
+
+        function deleteVendor(vendorId, vendorName) {
+            if (confirm(`Are you sure you want to delete vendor "${vendorName}"? This action cannot be undone.`)) {
+                window.location.href = `/admin/delete_vendor/${vendorId}`;
+            }
+        }
+
+        function deleteCollector(collectorId, collectorName) {
+            if (confirm(`Are you sure you want to delete collector "${collectorName}"? This action cannot be undone.`)) {
+                window.location.href = `/admin/delete_collector/${collectorId}`;
+            }
+        }
+        // Initialize datepickers for report download
+        function initReportDatepickers() {
+            if (typeof flatpickr !== 'undefined') {
+                flatpickr("#report_date", {
+                    dateFormat: "Y-m-d",
+                    allowInput: true
+                });
+
+                flatpickr("#report_start_date", {
+                    dateFormat: "Y-m-d",
+                    allowInput: true
+                });
+
+                flatpickr("#report_end_date", {
+                    dateFormat: "Y-m-d",
+                    allowInput: true
+                });
+            } else {
+                // Load flatpickr if not available
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/flatpickr';
+                script.onload = function () {
+                    flatpickr("#report_date", { dateFormat: "Y-m-d", allowInput: true });
+                    flatpickr("#report_start_date", { dateFormat: "Y-m-d", allowInput: true });
+                    flatpickr("#report_end_date", { dateFormat: "Y-m-d", allowInput: true });
+                };
+                document.head.appendChild(script);
+
+                const link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = 'https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css';
+                document.head.appendChild(link);
+            }
+        }
+
+        function toggleReportDateRange() {
+            const duration = document.querySelector('select[name="duration"]').value;
+            const dateRangeDiv = document.getElementById('report_date_range');
+            const singleDate = document.getElementById('report_date');
+
+            if (duration === 'custom') {
+                dateRangeDiv.style.display = 'block';
+                if (singleDate) singleDate.style.display = 'none';
+            } else {
+                dateRangeDiv.style.display = 'none';
+                if (singleDate) singleDate.style.display = 'block';
+                if (singleDate) singleDate.value = '';
+            }
+        }
+
+        function resetReportFilters() {
+            document.querySelectorAll('select[name="duration"]').forEach(s => s.value = 'all');
+            document.querySelectorAll('select[name="vendor_id"]').forEach(s => s.value = 'all');
+            document.querySelectorAll('select[name="collector_id"]').forEach(s => s.value = 'all');
+            document.querySelectorAll('select[name="zone"]').forEach(s => s.value = 'all');
+            document.querySelectorAll('select[name="waste_type"]').forEach(s => s.value = 'all');
+            document.querySelectorAll('input[name="ward"], input[name="registered_entity"], input[name="business_name"]').forEach(i => i.value = '');
+            document.querySelectorAll('input[name="date"], input[name="start_date"], input[name="end_date"]').forEach(i => {
+                if (i._flatpickr) i._flatpickr.clear();
+                i.value = '';
+            });
+            toggleReportDateRange();
+        }
+        // Make sure these functions exist
+        function toggleReportDateRange() {
+            const duration = document.getElementById('report_duration').value;
+            const dateRangeDiv = document.getElementById('report_date_range');
+            const singleDateDiv = document.getElementById('report_single_date');
+
+            if (duration === 'custom') {
+                dateRangeDiv.style.display = 'block';
+                singleDateDiv.style.display = 'none';
+            } else {
+                dateRangeDiv.style.display = 'none';
+                singleDateDiv.style.display = 'block';
+                document.getElementById('report_date').value = '';
+            }
+        }
+
+        function resetReportFilters() {
+            document.querySelectorAll('.filter-select').forEach(select => {
+                select.value = 'all';
+            });
+            document.getElementById('report_date').value = '';
+            document.getElementById('report_start_date').value = '';
+            document.getElementById('report_end_date').value = '';
+            toggleReportDateRange();
+        }
+
+        // Call init on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            initReportDatepickers();
+            toggleReportDateRange();
+        });
+        (function () {
+            // Toggle password visibility in Add Admin modal
+            var pwdInput = document.getElementById('admin_password');
+            var toggleBtn = document.getElementById('toggleAdminPassword');
+            var toggleIcon = document.getElementById('toggleAdminPasswordIcon');
+            if (toggleBtn && pwdInput) {
+                toggleBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    if (pwdInput.type === 'password') {
+                        pwdInput.type = 'text';
+                        if (toggleIcon) {
+                            toggleIcon.classList.remove('fa-eye');
+                            toggleIcon.classList.add('fa-eye-slash');
+                        }
+                        toggleBtn.title = 'Hide password';
+                    } else {
+                        pwdInput.type = 'password';
+                        if (toggleIcon) {
+                            toggleIcon.classList.remove('fa-eye-slash');
+                            toggleIcon.classList.add('fa-eye');
+                        }
+                        toggleBtn.title = 'Show password';
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>
