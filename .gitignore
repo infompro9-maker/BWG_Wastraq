@@ -72,3 +72,9 @@ backend/downloads/*
 Creds.json
 a.json
 *.json
+
+Creds.json
+a.json
+uploads/
+*.env
+.env
