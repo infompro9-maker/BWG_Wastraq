@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Weighing Machine - NMF Admin</title>
+    <title>Add Weighing Machine - BWG Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -263,7 +263,7 @@
     <div class="container">
         <div class="sidebar">
             <div class="sidebar-header">
-                <div class="org-name">Namma Mysore Foundation</div>
+                <div class="org-name">Bulk Waste Generator</div>
                 <div class="dashboard-title">Administrator Portal</div>
             </div>
             <ul class="sidebar-menu">
@@ -331,23 +331,23 @@
                 </div>
 
                 <form method="POST" action="{{ url_for('add_weigh_machine') }}">
+                    
+
+
                     <div class="form-group">
                         <label class="form-label">Machine Name *</label>
                         <input type="text" name="machine_name" class="form-input" required>
-                        <small style="color: #6B7280;">e.g., "Dry Waste Scale 01", "Wet Waste Scale Zone 5"</small>
+                        <small style="color: #6B7280;">Display name for the weighing machine</small>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label">Bluetooth Name *</label>
                         <input type="text" name="bluetooth_name" class="form-input" required>
-                        <small style="color: #6B7280;">Must match the ESP32 Bluetooth name (e.g., SCALE_01, SCALE_02)</small>
+                        <small style="color: #6B7280;">Must match the ESP32 Bluetooth name (e.g., ESP32_SCALE_01)</small>
                     </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Location (Optional)</label>
-                        <input type="text" name="location" class="form-input" placeholder="e.g., Zone 5, Ward 3">
-                        <small style="color: #6B7280;">Where this machine is placed</small>
-                    </div>
+
+                    
 
                     <div class="form-actions">
                         <a href="{{ url_for('weigh_management') }}" class="btn btn-danger">Cancel</a>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weighing Machines - NMF Admin</title>
+    <title>Weighing Machines - BWG Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -407,7 +407,7 @@
     <div class="container">
         <div class="sidebar">
             <div class="sidebar-header">
-                <div class="org-name">Namma Mysore Foundation</div>
+                <div class="org-name">Bulk Waste Generator</div>
                 <div class="dashboard-title">Administrator Portal</div>
             </div>
             <ul class="sidebar-menu">
@@ -481,7 +481,7 @@
                                 <th>Machine ID</th>
                                 <th>Machine Name</th>
                                 <th>Bluetooth Name</th>
-                                <th>Location</th>
+                                
                                 <th>Status</th>
                                 <th>Actions</th>
                             </tr>
@@ -505,9 +505,7 @@
                                         <a href="{{ url_for('edit_weigh_machine', machine_id=machine.id) }}" class="btn btn-warning btn-sm">
                                             <i class="fas fa-edit"></i> Edit
                                         </a>
-                                        <a href="{{ url_for('download_machine_qr', machine_id=machine.id) }}" class="btn btn-success btn-sm">
-                                            <i class="fas fa-qrcode"></i> Download QR
-                                        </a>
+                                        
                                         <a href="{{ url_for('delete_weigh_machine', machine_id=machine.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete {{ machine.machine_name }}? This will also delete its QR code.')">
                                             <i class="fas fa-trash"></i> Delete
                                         </a>

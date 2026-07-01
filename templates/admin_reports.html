@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reports - Namma Mysore Foundation</title>
+    <title>Reports - Bulk Waste Generator</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -399,7 +399,6 @@
             font-weight: 500;
         }
 
-        /* NEW - Validation Status Badge */
         .validation-badge {
             display: inline-block;
             padding: 4px 12px;
@@ -418,7 +417,6 @@
             color: #991b1b;
         }
 
-        /* NEW - Collection Details with Manual and Auto Sections */
         .collection-details {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -496,7 +494,6 @@
             margin-bottom: 15px;
         }
 
-        /* Photo Thumbnails */
         .photo-thumbnails {
             display: flex;
             gap: 10px;
@@ -601,13 +598,6 @@
             color: white;
         }
 
-        .btn-large {
-            padding: 15px 30px;
-            font-size: 1rem;
-            font-weight: 600;
-        }
-
-        /* Pagination Styles */
         .pagination-container {
             margin-top: 30px;
             padding-top: 20px;
@@ -699,7 +689,6 @@
             cursor: pointer;
         }
 
-        /* Filter Container */
         .filter-container {
             background: #ffffff;
             border-radius: 8px;
@@ -778,36 +767,6 @@
             gap: 10px;
         }
 
-        .download-section {
-            background: #ffffff;
-            border-radius: 8px;
-            padding: 25px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-            border: 1px solid #E5E7EB;
-            border-left: 4px solid #8B5CF6;
-            text-align: center;
-            margin-top: 30px;
-        }
-
-        .download-icon {
-            font-size: 3rem;
-            margin-bottom: 15px;
-            color: #8B5CF6;
-        }
-
-        .download-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: #111827;
-            margin-bottom: 10px;
-        }
-
-        .download-description {
-            color: #4B5563;
-            margin-bottom: 20px;
-        }
-
-        /* Gallery Styles */
         .gallery-container {
             position: relative;
             width: 90%;
@@ -949,6 +908,7 @@
             max-width: 100%;
             max-height: 80vh;
             object-fit: contain;
+            cursor: pointer;
         }
 
         .image-modal-close {
@@ -1010,12 +970,552 @@
             }
         }
 
-        .image-modal-content {
-            max-width: 100%;
-            max-height: 80vh;
-            object-fit: contain;
-            cursor: pointer;
-            /* Add this line to show clickable cursor */
+        .mobile-topbar,
+        .mobile-sidebar-overlay,
+        .mobile-sidebar-close {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 64px;
+                overflow-x: hidden;
+            }
+
+            .mobile-topbar {
+                display: flex;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 64px;
+                background: #1E293B;
+                color: white;
+                z-index: 3500;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 16px;
+                box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+            }
+
+            .mobile-topbar-title {
+                font-size: 1rem;
+                font-weight: 700;
+            }
+
+            .mobile-menu-btn {
+                width: 42px;
+                height: 42px;
+                border: none;
+                border-radius: 10px;
+                background: rgba(255, 255, 255, 0.12);
+                color: white;
+                font-size: 1.35rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+            }
+
+            .mobile-sidebar-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, 0.58);
+                z-index: 2999;
+            }
+
+            .mobile-sidebar-overlay.active {
+                display: block;
+            }
+
+            .sidebar {
+                position: fixed !important;
+                top: 0 !important;
+                left: -285px !important;
+                width: 280px !important;
+                height: 100vh !important;
+                background: #1E293B !important;
+                z-index: 3000 !important;
+                overflow-y: auto !important;
+                transition: left 0.3s ease-in-out !important;
+                box-shadow: 6px 0 24px rgba(0, 0, 0, 0.25);
+            }
+
+            .sidebar.mobile-open {
+                left: 0 !important;
+            }
+
+            .sidebar:hover {
+                width: 280px !important;
+            }
+
+            .mobile-sidebar-close {
+                display: flex;
+                position: absolute;
+                top: 14px;
+                right: 14px;
+                width: 36px;
+                height: 36px;
+                border: none;
+                border-radius: 10px;
+                background: rgba(255, 255, 255, 0.12);
+                color: white;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.1rem;
+                cursor: pointer;
+            }
+
+            .sidebar-header {
+                position: relative;
+                padding-top: 58px !important;
+                text-align: center !important;
+            }
+
+            .org-name,
+            .dashboard-title,
+            .menu-text,
+            .logout-text {
+                opacity: 1 !important;
+                transform: translateX(0) !important;
+            }
+
+            .sidebar-menu {
+                display: block !important;
+                padding: 12px !important;
+            }
+
+            .menu-item {
+                margin-bottom: 8px !important;
+            }
+
+            .menu-link {
+                width: 100% !important;
+                padding: 14px !important;
+                border-radius: 10px !important;
+                background: transparent !important;
+                justify-content: flex-start !important;
+                color: #CBD5E1 !important;
+            }
+
+            .menu-link:hover,
+            .menu-link.active {
+                background: linear-gradient(135deg, #0F172A 0%, #0EA5E9 100%) !important;
+                color: white !important;
+                transform: translateX(0) !important;
+            }
+
+            .menu-icon {
+                min-width: 24px !important;
+                font-size: 1.15rem !important;
+            }
+
+            .menu-text {
+                margin-left: 14px !important;
+                font-size: 0.95rem !important;
+            }
+
+            .logout-section {
+                border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+                padding: 12px !important;
+                text-align: left !important;
+            }
+
+            .logout-link {
+                width: 100% !important;
+                justify-content: flex-start !important;
+                padding: 14px !important;
+                border-radius: 10px !important;
+                background: rgba(239, 68, 68, 0.1) !important;
+            }
+
+            .container {
+                display: block !important;
+                min-height: auto !important;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+                padding: 16px !important;
+                width: 100% !important;
+            }
+
+            .content-header {
+                padding: 16px 18px !important;
+                margin-bottom: 20px !important;
+            }
+
+            .page-title {
+                font-size: 1.35rem !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                flex-wrap: wrap;
+            }
+        }
+
+
+        /* =========================================================
+   FINAL SIDEBAR RESPONSIVE FIX
+   Desktop: normal left icon sidebar
+   Mobile: top hamburger + slide menu
+   Paste kept at END so it overrides older mobile CSS
+   ========================================================= */
+        .mobile-topbar,
+        .mobile-sidebar-overlay,
+        .mobile-sidebar-close {
+            display: none !important;
+        }
+
+        @media (min-width: 769px) {
+            body {
+                padding-top: 0 !important;
+                overflow-x: hidden !important;
+            }
+
+            .container {
+                display: flex !important;
+                min-height: 100vh !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            .sidebar {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 80px !important;
+                height: 100vh !important;
+                background: #1E293B !important;
+                overflow-y: auto !important;
+                z-index: 1000 !important;
+                transition: width 0.3s ease-in-out !important;
+            }
+
+            .sidebar:hover {
+                width: 250px !important;
+            }
+
+            .main-content {
+                margin-left: 80px !important;
+                padding: 30px !important;
+                width: calc(100% - 80px) !important;
+                max-width: calc(100% - 80px) !important;
+                min-height: 100vh !important;
+                overflow-x: hidden !important;
+            }
+
+            .content-header,
+            .vendors-container,
+            .collectors-container,
+            .filter-container,
+            .submissions-container,
+            .card {
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            .vendors-table-wrapper,
+            .table-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow-x: auto !important;
+                overflow-y: auto !important;
+                box-sizing: border-box !important;
+            }
+
+            .action-bar {
+                position: static !important;
+                width: 100% !important;
+                display: flex !important;
+                flex-direction: row !important;
+                justify-content: flex-start !important;
+                align-items: center !important;
+                gap: 15px !important;
+                flex-wrap: wrap !important;
+                margin-top: 25px !important;
+            }
+
+            .action-bar .btn,
+            .btn-large {
+                width: auto !important;
+                justify-content: center !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 64px !important;
+                overflow-x: hidden !important;
+            }
+
+            .mobile-topbar {
+                display: flex !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                height: 64px !important;
+                background: #1E293B !important;
+                color: #ffffff !important;
+                z-index: 3500 !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                padding: 0 16px !important;
+                box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18) !important;
+            }
+
+            .mobile-topbar-title {
+                font-size: 1rem !important;
+                font-weight: 700 !important;
+            }
+
+            .mobile-menu-btn {
+                width: 42px !important;
+                height: 42px !important;
+                border: none !important;
+                border-radius: 10px !important;
+                background: rgba(255, 255, 255, 0.12) !important;
+                color: #ffffff !important;
+                font-size: 1.35rem !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                cursor: pointer !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .mobile-sidebar-overlay {
+                display: none !important;
+                position: fixed !important;
+                inset: 0 !important;
+                background: rgba(15, 23, 42, 0.58) !important;
+                z-index: 2999 !important;
+            }
+
+            .mobile-sidebar-overlay.active {
+                display: block !important;
+            }
+
+            .sidebar {
+                position: fixed !important;
+                top: 0 !important;
+                left: -285px !important;
+                width: 280px !important;
+                height: 100vh !important;
+                background: #1E293B !important;
+                z-index: 3000 !important;
+                overflow-y: auto !important;
+                transition: left 0.3s ease-in-out !important;
+                box-shadow: 6px 0 24px rgba(0, 0, 0, 0.25) !important;
+                padding: 0 !important;
+            }
+
+            .sidebar.mobile-open {
+                left: 0 !important;
+            }
+
+            .sidebar:hover {
+                width: 280px !important;
+            }
+
+            .mobile-sidebar-close {
+                display: flex !important;
+                position: absolute !important;
+                top: 14px !important;
+                right: 14px !important;
+                width: 36px !important;
+                height: 36px !important;
+                border: none !important;
+                border-radius: 10px !important;
+                background: rgba(255, 255, 255, 0.12) !important;
+                color: #ffffff !important;
+                align-items: center !important;
+                justify-content: center !important;
+                font-size: 1.1rem !important;
+                cursor: pointer !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .sidebar-header {
+                position: relative !important;
+                padding: 58px 16px 18px 16px !important;
+                text-align: center !important;
+                margin-bottom: 12px !important;
+            }
+
+            .org-name,
+            .dashboard-title,
+            .menu-text,
+            .logout-text {
+                opacity: 1 !important;
+                transform: translateX(0) !important;
+            }
+
+            .org-name {
+                white-space: normal !important;
+                font-size: 1rem !important;
+                line-height: 1.3 !important;
+            }
+
+            .dashboard-title {
+                white-space: normal !important;
+                font-size: 0.85rem !important;
+                color: #CBD5E1 !important;
+                line-height: 1.3 !important;
+            }
+
+            .sidebar-menu {
+                display: block !important;
+                padding: 12px !important;
+                list-style: none !important;
+            }
+
+            .menu-item {
+                margin-bottom: 8px !important;
+            }
+
+            .menu-link {
+                width: 100% !important;
+                padding: 14px !important;
+                border-radius: 10px !important;
+                background: transparent !important;
+                justify-content: flex-start !important;
+                color: #CBD5E1 !important;
+                display: flex !important;
+                align-items: center !important;
+                transform: none !important;
+            }
+
+            .menu-link:hover,
+            .menu-link.active {
+                background: linear-gradient(135deg, #0F172A 0%, #0EA5E9 100%) !important;
+                color: #ffffff !important;
+                transform: none !important;
+            }
+
+            .menu-icon {
+                min-width: 24px !important;
+                font-size: 1.15rem !important;
+                text-align: center !important;
+            }
+
+            .menu-text {
+                margin-left: 14px !important;
+                font-size: 0.95rem !important;
+                white-space: nowrap !important;
+            }
+
+            .logout-section {
+                border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+                padding: 12px !important;
+                text-align: left !important;
+            }
+
+            .logout-link {
+                width: 100% !important;
+                justify-content: flex-start !important;
+                padding: 14px !important;
+                border-radius: 10px !important;
+                background: rgba(239, 68, 68, 0.1) !important;
+                display: flex !important;
+                align-items: center !important;
+                transform: none !important;
+            }
+
+            .container {
+                display: block !important;
+                min-height: auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+                padding: 16px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: auto !important;
+                overflow-x: hidden !important;
+            }
+
+            .content-header {
+                padding: 16px 18px !important;
+                margin-bottom: 20px !important;
+                border-radius: 10px !important;
+            }
+
+            .page-title {
+                font-size: 1.35rem !important;
+                line-height: 1.25 !important;
+            }
+
+            .page-subtitle {
+                font-size: 0.88rem !important;
+                line-height: 1.35 !important;
+            }
+
+            .filter-container,
+            .submissions-container,
+            .vendors-container,
+            .collectors-container,
+            .card {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 16px !important;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr !important;
+                gap: 14px !important;
+            }
+
+            .filter-header,
+            .submissions-header,
+            .vendors-header,
+            .collectors-header {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 12px !important;
+            }
+
+            .filter-actions,
+            .action-bar {
+                width: 100% !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                justify-content: flex-start !important;
+            }
+
+            .filter-actions .btn,
+            .action-bar .btn,
+            .btn-large {
+                width: 100% !important;
+                justify-content: center !important;
+            }
+
+            .table-container,
+            .vendors-table-wrapper {
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow-x: auto !important;
+                overflow-y: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
         }
     </style>
 </head>
@@ -1025,8 +1525,12 @@
         <!-- Sidebar -->
         <div class="sidebar">
             <div class="sidebar-header">
+                <button type="button" class="mobile-sidebar-close" onclick="closeMobileMenu()" aria-label="Close menu">
+                    <i class="fas fa-times"></i>
+                </button>
+
                 <div class="logo"></div>
-                <div class="org-name">Namma Mysore Foundation</div>
+                <div class="org-name">Bulk Waste Generator</div>
                 <div class="dashboard-title">Administrator Portal</div>
             </div>
             <ul class="sidebar-menu">
@@ -1069,6 +1573,19 @@
             </div>
         </div>
 
+        <!-- Mobile Top Bar -->
+        <div class="mobile-topbar">
+            <div class="mobile-topbar-title">
+                <span>BWG Admin</span>
+            </div>
+
+            <button type="button" class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Sidebar Overlay -->
+        <div id="mobileSidebarOverlay" class="mobile-sidebar-overlay" onclick="closeMobileMenu()"></div>
         <div class="main-content">
             <div class="content-header">
                 <h1 class="page-title">Waste Collection Reports</h1>
@@ -1084,7 +1601,7 @@
                     </button>
                 </div>
 
-                <form method="GET" action="{{ url_for('admin_reports') }}" class="filter-form">
+                <form id="reportFilterForm" method="GET" action="{{ url_for('admin_reports') }}" class="filter-form">
                     <div class="filter-grid">
                         <div class="filter-group">
                             <label for="duration">Time Period</label>
@@ -1133,8 +1650,7 @@
                                 </option>
                                 {% for collector in collector_options %}
                                 <option value="{{ collector }}" {% if collector_filter==collector %}selected{% endif %}>
-                                    {{ collector }}
-                                </option>
+                                    {{ collector }}</option>
                                 {% endfor %}
                             </select>
                         </div>
@@ -1197,19 +1713,15 @@
                             </select>
                         </div>
 
-                        <!-- NEW - Validation Status Filter -->
                         <div class="filter-group">
                             <label for="validation_status_filter">Validation Status</label>
                             <select name="validation_status" id="validation_status_filter" class="filter-select">
                                 <option value="all" {% if validation_status_filter=='all' %}selected{% endif %}>All
                                 </option>
                                 <option value="Accurate" {% if validation_status_filter=='Accurate' %}selected{% endif
-                                    %}>
-                                    Accurate (±5kg)
-                                </option>
+                                    %}>Accurate (±5kg)</option>
                                 <option value="Problem" {% if validation_status_filter=='Problem' %}selected{% endif %}>
-                                    Problem (>5kg)
-                                </option>
+                                    Problem (>5kg)</option>
                             </select>
                         </div>
 
@@ -1225,47 +1737,29 @@
                 </form>
             </div>
 
-            <!-- Statistics Cards - NEW added Accurate and Problem counters -->
+            <!-- Statistics Cards -->
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
                     <div class="stat-value">{{ total_submissions|default(0) }}</div>
                     <div class="stat-label">Total Submissions</div>
                 </div>
-
                 <div class="stat-card">
                     <div class="stat-icon"><i class="fas fa-balance-scale"></i></div>
                     <div class="stat-value">{{ "%.1f"|format(total_quantity|default(0)) }}</div>
                     <div class="stat-label">Total Waste (KG)</div>
                 </div>
-
                 <div class="stat-card">
                     <div class="stat-icon"><i class="fas fa-users"></i></div>
                     <div class="stat-value">{{ unique_collectors|default(0) }}</div>
                     <div class="stat-label">Active Collectors</div>
                 </div>
-
                 <div class="stat-card">
                     <div class="stat-icon"><i class="fas fa-building"></i></div>
                     <div class="stat-value">{{ unique_vendors|default(0) }}</div>
                     <div class="stat-label">Vendors Served</div>
                 </div>
             </div>
-
-            <!-- NEW - Additional Statistics Cards for Validation -->
-            <!-- <div class="stats-grid" style="margin-top: -10px;">
-                <div class="stat-card">
-                    <div class="stat-icon"><i class="fas fa-check-circle" style="color: #10B981;"></i></div>
-                    <div class="stat-value">{{ accurate_count|default(0) }}</div>
-                    <div class="stat-label">Accurate Submissions (±5kg)</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon"><i class="fas fa-exclamation-triangle" style="color: #F59E0B;"></i></div>
-                    <div class="stat-value">{{ problem_count|default(0) }}</div>
-                    <div class="stat-label">Problem Submissions (>5kg)</div>
-                </div>
-            </div> -->
 
             <!-- Zone Statistics -->
             <div class="zone-stats">
@@ -1312,7 +1806,6 @@
                             <option value="100" {% if per_page==100 %}selected{% endif %}>100</option>
                         </select>
                         <span>entries</span>
-
                         {% for key, value in request.args.items() %}
                         {% if key != 'per_page' and key != 'page' %}
                         <input type="hidden" name="{{ key }}" value="{{ value }}">
@@ -1333,7 +1826,6 @@
                         </div>
 
                         <div class="collection-details">
-                            <!-- Manual Entry Section -->
                             <div class="manual-details">
                                 <div class="section-title manual-title"><i class="fas fa-pen"></i> Manual Entry</div>
                                 <div class="weight-values">
@@ -1356,8 +1848,6 @@
                                     </div>
                                 </div>
                             </div>
-
-                            <!-- Auto Fetch Section (Bluetooth) -->
                             <div class="auto-details">
                                 <div class="section-title auto-title"><i class="fas fa-bluetooth"></i> Auto Fetch</div>
                                 <div class="weight-values">
@@ -1381,7 +1871,6 @@
                             </div>
                         </div>
 
-                        <!-- Validation Status -->
                         <div class="weight-diff">
                             <strong>Difference:</strong> {{ "%.2f"|format(submission.weight_difference|default(0)) }} kg
                             <span
@@ -1395,54 +1884,90 @@
                             </span>
                         </div>
 
-                        <!-- Rest of the details - EXACTLY as before -->
                         <div class="submission-details">
                             <div class="detail-group">
                                 <div class="detail-label">Collector</div>
-                                <div class="detail-value">{{ submission.collector_name|default('N/A')|e }}{% if
-                                    submission.collector_custom_id %} ({{ submission.collector_custom_id }}){% endif %}
-                                </div>
+                                <div class="detail-value">{{ submission.collector_name|default('N/A')|e }}</div>
                             </div>
-
                             <div class="detail-group">
                                 <div class="detail-label">Mobile</div>
                                 <div class="detail-value">{{ submission.collector_mobile|default('N/A')|e }}</div>
                             </div>
-
                             <div class="detail-group">
                                 <div class="detail-label">Vendor</div>
-                                <div class="detail-value">{{ submission.registered_entity_name|default('N/A')|e }}{% if
-                                    submission.vendor_custom_id %} ({{ submission.vendor_custom_id }}){% endif %}</div>
+                                <div class="detail-value">{{ submission.registered_entity_name|default('N/A')|e }}</div>
                             </div>
-
                             <div class="detail-group">
                                 <div class="detail-label">Vendor Phone</div>
                                 <div class="detail-value">{{ submission.vendor_phone|default('N/A')|e }}</div>
                             </div>
-
                             <div class="detail-group">
                                 <div class="detail-label">Vendor Email</div>
                                 <div class="detail-value">{{ submission.vendor_email|default('N/A')|e }}</div>
                             </div>
-
                             <div class="detail-group">
                                 <div class="detail-label">Zone</div>
                                 <div class="detail-value">{{ submission.zone|default('N/A')|e }}</div>
                             </div>
-
                             <div class="detail-group">
                                 <div class="detail-label">Ward</div>
                                 <div class="detail-value">{{ submission.ward|default('N/A')|e }}</div>
                             </div>
-
                             <div class="detail-group">
                                 <div class="detail-label">Address</div>
                                 <div class="detail-value">{{ submission.vendor_address|default('N/A')|e }}</div>
                             </div>
-
                             <div class="detail-group">
                                 <div class="detail-label">Waste Type</div>
                                 <div class="detail-value">{{ submission.type_of_waste|default('N/A') }}</div>
+                            </div>
+
+                            <div class="detail-group">
+                                <div class="detail-label">Total Dry Waste</div>
+                                <div class="detail-value" style="color:#2c5aa0; font-weight:700;">
+                                    {{
+                                    "%.1f"|format(
+                                    (submission.dry_waste_total|default(0)|float) +
+                                    (submission.auto_dry_waste_total|default(0)|float)
+                                    )
+                                    }} kg
+                                </div>
+                            </div>
+
+                            <div class="detail-group">
+                                <div class="detail-label">Total Wet Waste</div>
+                                <div class="detail-value" style="color:#166534; font-weight:700;">
+                                    {{
+                                    "%.1f"|format(
+                                    (submission.wet_waste_total|default(0)|float) +
+                                    (submission.auto_wet_waste_total|default(0)|float)
+                                    )
+                                    }} kg
+                                </div>
+                            </div>
+
+                            <div class="detail-group">
+                                <div class="detail-label">Total Waste</div>
+                                <div class="detail-value" style="color:#dc2626; font-weight:800;">
+                                    {{
+                                    "%.1f"|format(
+                                    (submission.dry_waste_total|default(0)|float) +
+                                    (submission.wet_waste_total|default(0)|float) +
+                                    (submission.auto_dry_waste_total|default(0)|float) +
+                                    (submission.auto_wet_waste_total|default(0)|float)
+                                    )
+                                    }} kg
+                                </div>
+                            </div>
+
+                            <div class="detail-group">
+                                <div class="detail-label">Collection Location</div>
+                                <div class="detail-value">{{ submission.location|default('N/A')|e }}</div>
+                            </div>
+                            <div class="detail-group">
+                                <div class="detail-label">Coordinates</div>
+                                <div class="detail-value">{{ submission.geo_lat|default('N/A') }}, {{
+                                    submission.geo_lon|default('N/A') }}</div>
                             </div>
 
                             <!-- Photos Section -->
@@ -1451,194 +1976,167 @@
                                 <div class="detail-value">
                                     {% if submission.multiple_image_paths and submission.multiple_image_paths|trim != ''
                                     %}
-                                    {% set image_list = submission.multiple_image_paths.split(',') %}
-                                    <div class="photo-thumbnails">
-                                        {% for img in image_list[:4] %}
-                                        {% set img_clean = img|trim %}
+                                    {% set raw_image_list = submission.multiple_image_paths.split(',') %}
+                                    {% set image_list = [] %}
+                                    {% for img in raw_image_list %}
+                                    {% set clean_img = img|trim %}
+                                    {% if clean_img %}
+                                    {% set _ = image_list.append(clean_img) %}
+                                    {% endif %}
+                                    {% endfor %}
 
-                                        {# Determine waste type from filename #}
-                                        {% if 'DryWaste' in img_clean %}
+                                    <div class="photo-thumbnails">
+                                        {% for img in image_list %}
+                                        {% set img_clean = img|trim %}
+                                        {% if 'Dry' in img_clean or 'dry' in img_clean %}
                                         {% set img_type = 'Dry' %}
                                         {% set bg_color = '#2c5aa0' %}
-                                        {% elif 'WetWaste' in img_clean %}
+                                        {% elif 'Wet' in img_clean or 'wet' in img_clean %}
                                         {% set img_type = 'Wet' %}
                                         {% set bg_color = '#166534' %}
                                         {% else %}
-                                        {% if loop.index0 < (submission.dry_entries_count|default(0)) %} {% set
-                                            img_type='Dry' %} {% set bg_color='#2c5aa0' %} {% else %} {% set
-                                            img_type='Wet' %} {% set bg_color='#166534' %} {% endif %} {% endif %} <div
-                                            class="photo-thumb"
+                                        {% set img_type = 'Photo' %}
+                                        {% set bg_color = '#6b7280' %}
+                                        {% endif %}
+
+                                        <div class="photo-thumb"
                                             onclick="openImageModal('{{ img_clean }}', {{ submission.id }}, this)">
                                             <img src="/uploads/{{ img_clean }}" alt="Photo {{ loop.index }}"
                                                 onerror="this.onerror=null; this.src='/static/placeholder.jpg';">
                                             <span class="photo-count-badge" style="background-color: {{ bg_color }};">{{
                                                 img_type }}</span>
+                                        </div>
+                                        {% endfor %}
                                     </div>
-                                    {% endfor %}
-                                    {% if image_list|length > 4 %}
-                                    <div class="photo-thumb"
-                                        style="background: #E5E7EB; display: flex; align-items: center; justify-content: center;">
-                                        <span style="font-size: 1.2rem; font-weight: 600;">+{{ image_list|length - 4
-                                            }}</span>
+
+                                    <button class="btn btn-info btn-sm" style="margin-top: 10px;"
+                                        onclick='openGallery({{ submission.id }}, {{ image_list|tojson|safe }})'>
+                                        <i class="fas fa-images"></i> View All Photos in Gallery ({{ image_list|length
+                                        }})
+                                    </button>
+
+                                    {% elif submission.image_path and submission.image_path|trim != '' %}
+                                    {% set img_clean = submission.image_path|trim %}
+                                    <div class="photo-thumbnails">
+                                        <div class="photo-thumb"
+                                            onclick="openImageModal('{{ img_clean }}', {{ submission.id }}, this)">
+                                            <img src="/uploads/{{ img_clean }}" alt="Collection photo"
+                                                onerror="this.onerror=null; this.src='/static/placeholder.jpg';">
+                                        </div>
                                     </div>
+                                    <button class="btn btn-info btn-sm" style="margin-top: 10px;"
+                                        onclick="openImageModal('{{ submission.image_path }}', {{ submission.id }}, this)">
+                                        <i class="fas fa-camera"></i> View Photo
+                                    </button>
+                                    {% else %}
+                                    <span style="color: #9CA3AF;">No photos available</span>
                                     {% endif %}
                                 </div>
-                                <button class="btn btn-info btn-sm" style="margin-top: 10px;"
-                                    onclick='openGallery({{ submission.id }}, {{ image_list|tojson|safe }})'>
-                                    <i class="fas fa-images"></i> View All Photos ({{ image_list|length }})
-                                </button>
-
-                                {% elif submission.image_path and submission.image_path|trim != '' %}
-                                {% set img_clean = submission.image_path|trim %}
-
-                                {% if 'DryWaste' in img_clean %}
-                                {% set img_type = 'Dry' %}
-                                {% set bg_color = '#2c5aa0' %}
-                                {% elif 'WetWaste' in img_clean %}
-                                {% set img_type = 'Wet' %}
-                                {% set bg_color = '#166534' %}
-                                {% else %}
-                                {% if submission.dry_entries_count and submission.dry_entries_count > 0 and (not
-                                submission.wet_entries_count or submission.wet_entries_count == 0) %}
-                                {% set img_type = 'Dry' %}
-                                {% set bg_color = '#2c5aa0' %}
-                                {% elif submission.wet_entries_count and submission.wet_entries_count > 0 and (not
-                                submission.dry_entries_count or submission.dry_entries_count == 0) %}
-                                {% set img_type = 'Wet' %}
-                                {% set bg_color = '#166534' %}
-                                {% else %}
-                                {% set img_type = 'Photo' %}
-                                {% set bg_color = '#6b7280' %}
-                                {% endif %}
-                                {% endif %}
-
-                                <div class="photo-thumbnails">
-                                    <div class="photo-thumb"
-                                        onclick="openImageModal('{{ img_clean }}', {{ submission.id }}, this)">
-                                        <img src="/uploads/{{ img_clean }}" alt="Collection photo"
-                                            onerror="this.onerror=null; this.src='/static/placeholder.jpg';">
-                                        <span class="photo-count-badge" style="background-color: {{ bg_color }};">{{
-                                            img_type }}</span>
-                                    </div>
-                                </div>
-                                <button class="btn btn-info btn-sm" style="margin-top: 10px;"
-                                    onclick="openImageModal('{{ submission.image_path }}', {{ submission.id }}, this)">
-                                    <i class="fas fa-camera"></i> View Photo
-                                </button>
-
-                                {% else %}
-                                <span style="color: #9CA3AF;">No photos available</span>
-                                {% endif %}
                             </div>
                         </div>
 
-                        <div class="detail-group">
-                            <div class="detail-label">Collection Location</div>
-                            <div class="detail-value">{{ submission.location|default('N/A')|e }}</div>
-                        </div>
-
-                        <div class="detail-group">
-                            <div class="detail-label">Coordinates</div>
-                            <div class="detail-value">{{ submission.geo_lat|default('N/A') }}, {{
-                                submission.geo_lon|default('N/A') }}</div>
+                        <!-- Action Buttons -->
+                        <div class="submission-actions">
+                            {% if submission.multiple_image_paths and submission.multiple_image_paths|trim != '' %}
+                            {% set raw_image_list = submission.multiple_image_paths.split(',') %}
+                            {% set image_list = [] %}
+                            {% for img in raw_image_list %}
+                            {% set clean_img = img|trim %}
+                            {% if clean_img %}
+                            {% set _ = image_list.append(clean_img) %}
+                            {% endif %}
+                            {% endfor %}
+                            <button class="btn btn-info"
+                                onclick='openGallery({{ submission.id }}, {{ image_list|tojson|safe }})'>
+                                <i class="fas fa-images"></i> View All Photos ({{ image_list|length }})
+                            </button>
+                            {% elif submission.image_path and submission.image_path|trim != '' %}
+                            <button class="btn btn-info"
+                                onclick='openGallery({{ submission.id }}, [{{ submission.image_path|tojson }}])'>
+                                <i class="fas fa-images"></i> View Photo
+                            </button>
+                            {% endif %}
+                            <button class="btn btn-danger" onclick="deleteSubmission({{ submission.id }})">
+                                <i class="fas fa-trash"></i> Delete Submission
+                            </button>
+                            <span class="btn btn-success"><i class="fas fa-check"></i> Completed</span>
                         </div>
                     </div>
-
-                    <div class="submission-actions">
-                        {% if submission.image_path %}
-                        <button class="btn btn-info"
-                            onclick='openGallery({{ submission.id }}, {{ image_list|tojson|safe }})'>
-                            <i class="fas fa-images"></i> View All Photos ({{ image_list|length }})
-                        </button>
-                        {% elif submission.images and submission.images|length > 0 %}
-                        <button class="btn btn-info"
-                            onclick='openGallery({{ submission.id }}, {{ submission.images|tojson|safe }})'>
-                            <i class="fas fa-images"></i> View Photos ({{ submission.images|length }})
-                        </button>
-                        {% endif %}
-                        <button class="btn btn-danger" onclick="deleteSubmission({{ submission.id }})">
-                            <i class="fas fa-trash"></i> Delete Submission
-                        </button>
-                        <span class="btn btn-success"><i class="fas fa-check"></i> Completed</span>
-                    </div>
+                    {% endfor %}
                 </div>
-                {% endfor %}
-            </div>
 
-            <!-- Pagination Controls -->
-            {% if pagination and pagination.pages > 1 %}
-            <div class="pagination-container">
-                <div class="pagination">
-                    {% if pagination.has_prev %}
-                    {% set args = request.args.to_dict() %}
-                    {% set _ = args.pop('page', None) %}
-                    <a href="{{ url_for('admin_reports', page=pagination.prev_num, **args) }}" class="btn btn-info">
-                        <i class="fas fa-chevron-left"></i> Previous
-                    </a>
-                    {% else %}
-                    <button class="btn btn-info" disabled>
-                        <i class="fas fa-chevron-left"></i> Previous
-                    </button>
-                    {% endif %}
-
-                    <div class="page-numbers">
-                        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2,
-                        right_current=2) %}
-                        {% if page_num %}
-                        {% if page_num == pagination.page %}
-                        <span class="page-current">{{ page_num }}</span>
-                        {% else %}
+                <!-- Pagination Controls -->
+                {% if pagination and pagination.pages > 1 %}
+                <div class="pagination-container">
+                    <div class="pagination">
+                        {% if pagination.has_prev %}
                         {% set args = request.args.to_dict() %}
                         {% set _ = args.pop('page', None) %}
-                        <a href="{{ url_for('admin_reports', page=page_num, **args) }}" class="page-link">{{
-                            page_num }}</a>
-                        {% endif %}
+                        <a href="{{ url_for('admin_reports', page=pagination.prev_num, **args) }}" class="btn btn-info">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
                         {% else %}
-                        <span class="page-ellipsis">...</span>
+                        <button class="btn btn-info" disabled>
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </button>
                         {% endif %}
-                        {% endfor %}
+
+                        <div class="page-numbers">
+                            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2,
+                            right_current=2) %}
+                            {% if page_num %}
+                            {% if page_num == pagination.page %}
+                            <span class="page-current">{{ page_num }}</span>
+                            {% else %}
+                            {% set args = request.args.to_dict() %}
+                            {% set _ = args.pop('page', None) %}
+                            <a href="{{ url_for('admin_reports', page=page_num, **args) }}" class="page-link">{{
+                                page_num }}</a>
+                            {% endif %}
+                            {% else %}
+                            <span class="page-ellipsis">...</span>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        {% if pagination.has_next %}
+                        {% set args = request.args.to_dict() %}
+                        {% set _ = args.pop('page', None) %}
+                        <a href="{{ url_for('admin_reports', page=pagination.next_num, **args) }}" class="btn btn-info">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                        {% else %}
+                        <button class="btn btn-info" disabled>
+                            Next <i class="fas fa-chevron-right"></i>
+                        </button>
+                        {% endif %}
                     </div>
-
-                    {% if pagination.has_next %}
-                    {% set args = request.args.to_dict() %}
-                    {% set _ = args.pop('page', None) %}
-                    <a href="{{ url_for('admin_reports', page=pagination.next_num, **args) }}" class="btn btn-info">
-                        Next <i class="fas fa-chevron-right"></i>
-                    </a>
-                    {% else %}
-                    <button class="btn btn-info" disabled>
-                        Next <i class="fas fa-chevron-right"></i>
-                    </button>
-                    {% endif %}
+                    <div class="pagination-info">
+                        Showing page {{ pagination.page }} of {{ pagination.pages }} |
+                        Total submissions: {{ pagination.total }} |
+                        Showing {{ pagination.page * pagination.per_page - pagination.per_page + 1 }} -
+                        {% if pagination.page == pagination.pages %}
+                        {{ pagination.total }}
+                        {% else %}
+                        {{ pagination.page * pagination.per_page }}
+                        {% endif %}
+                        of {{ pagination.total }} entries
+                    </div>
                 </div>
+                {% endif %}
 
-                <div class="pagination-info">
-                    Showing page {{ pagination.page }} of {{ pagination.pages }} |
-                    Total submissions: {{ pagination.total }} |
-                    Showing {{ pagination.page * pagination.per_page - pagination.per_page + 1 }} -
-                    {% if pagination.page == pagination.pages %}
-                    {{ pagination.total }}
-                    {% else %}
-                    {{ pagination.page * pagination.per_page }}
-                    {% endif %}
-                    of {{ pagination.total }} entries
+                {% else %}
+                <div style="text-align: center; padding: 40px; color: #6B7280;">
+                    <div style="font-size: 3rem; margin-bottom: 15px;"><i class="fas fa-file-alt"></i></div>
+                    <div style="font-size: 1.1rem; margin-bottom: 20px;">No submissions found</div>
+                    <p>Submissions will appear here once collectors start reporting waste collection data.</p>
                 </div>
+                {% endif %}
             </div>
-            {% endif %}
-
-            {% else %}
-            <div style="text-align: center; padding: 40px; color: #6B7280;">
-                <div style="font-size: 3rem; margin-bottom: 15px;"><i class="fas fa-file-alt"></i></div>
-                <div style="font-size: 1.1rem; margin-bottom: 20px;">No submissions found</div>
-                <p>Submissions will appear here once collectors start reporting waste collection data.</p>
-            </div>
-            {% endif %}
         </div>
-
-
-    </div>
     </div>
 
+    <!-- Download Photos Section -->
     <div class="filter-container"
         style="margin-top: 20px; border-left-color: #10B981; background: linear-gradient(to right, #f0fdf4, #ffffff);">
         <div class="filter-header">
@@ -1647,11 +2145,8 @@
                 <i class="fas fa-filter"></i> Filter by any criteria
             </span>
         </div>
-
-        <form method="GET" action="{{ url_for('download_photos_zip') }}" class="filter-form" target="_blank">
+        <form id="downloadPhotosForm" method="GET" action="{{ url_for('download_photos_zip') }}" class="filter-form">
             <div class="filter-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
-
-                <!-- Time Period Filters -->
                 <div class="filter-group">
                     <label><i class="far fa-calendar-alt"></i> Year</label>
                     <select name="year" class="filter-select">
@@ -1661,7 +2156,6 @@
                         {% endfor %}
                     </select>
                 </div>
-
                 <div class="filter-group">
                     <label><i class="far fa-calendar"></i> Month</label>
                     <select name="month" class="filter-select">
@@ -1680,13 +2174,11 @@
                         <option value="12">December</option>
                     </select>
                 </div>
-
                 <div class="filter-group">
                     <label><i class="fas fa-calendar-day"></i> Specific Date</label>
                     <input type="text" name="date" id="download_datepicker" class="filter-select"
                         placeholder="Pick a date">
                 </div>
-
                 <div class="filter-group">
                     <label><i class="fas fa-clock"></i> Date Range</label>
                     <div style="display: flex; gap: 5px;">
@@ -1696,8 +2188,6 @@
                             style="width: 50%;">
                     </div>
                 </div>
-
-                <!-- Entity Filters -->
                 <div class="filter-group">
                     <label><i class="fas fa-building"></i> Vendor</label>
                     <select name="vendor_id" class="filter-select">
@@ -1707,7 +2197,6 @@
                         {% endfor %}
                     </select>
                 </div>
-
                 <div class="filter-group">
                     <label><i class="fas fa-user"></i> Collector</label>
                     <select name="collector_id" class="filter-select">
@@ -1726,7 +2215,6 @@
                         {% endfor %}
                     </select>
                 </div>
-
                 <div class="filter-group">
                     <label><i class="fas fa-tag"></i> Business Name</label>
                     <select name="business_name" class="filter-select">
@@ -1736,7 +2224,6 @@
                         {% endfor %}
                     </select>
                 </div>
-                <!-- Location Filters -->
                 <div class="filter-group">
                     <label><i class="fas fa-map-marker-alt"></i> Zone</label>
                     <select name="zone" class="filter-select">
@@ -1746,7 +2233,6 @@
                         {% endfor %}
                     </select>
                 </div>
-
                 <div class="filter-group">
                     <label><i class="fas fa-map-pin"></i> Ward</label>
                     <select name="ward" class="filter-select">
@@ -1756,8 +2242,6 @@
                         {% endfor %}
                     </select>
                 </div>
-
-                <!-- Waste Type Filter -->
                 <div class="filter-group">
                     <label><i class="fas fa-recycle"></i> Waste Type</label>
                     <select name="waste_type" class="filter-select">
@@ -1767,8 +2251,6 @@
                         <option value="Both">Both Types</option>
                     </select>
                 </div>
-
-                <!-- Compression Options -->
                 <div class="filter-group">
                     <label><i class="fas fa-compress-alt"></i> Compression</label>
                     <select name="quality" class="filter-select">
@@ -1778,8 +2260,6 @@
                         <option value="30">Smallest Size (30%)</option>
                     </select>
                 </div>
-
-                <!-- File Naming Option -->
                 <div class="filter-group">
                     <label><i class="fas fa-tag"></i> File Naming</label>
                     <select name="naming" class="filter-select">
@@ -1788,8 +2268,6 @@
                         <option value="sequential">Sequential (Photo1, Photo2)</option>
                     </select>
                 </div>
-
-                <!-- Action Buttons -->
                 <div class="filter-actions" style="grid-column: span 2;">
                     <button type="submit" class="btn btn-success" style="padding: 12px 25px;">
                         <i class="fas fa-download"></i> Download ZIP
@@ -1854,8 +2332,6 @@
         </div>
     </div>
 
-
-
     <!-- Visualization Modal -->
     <div id="visualizationModal"
         style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:9999;align-items:center;justify-content:center;">
@@ -1873,17 +2349,25 @@
 
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
-        // ==================== EXISTING FUNCTIONS ====================
-
         // Initialize Calendar
         flatpickr("#datepicker", {
             dateFormat: "Y-m-d",
-            allowInput: true,
-            onChange: function (selectedDates, dateStr) {
-                if (dateStr) {
-                    document.querySelector('form.filter-form').submit();
-                }
-            }
+            allowInput: true
+        });
+
+        flatpickr("#download_datepicker", {
+            dateFormat: "Y-m-d",
+            allowInput: true
+        });
+
+        flatpickr("#start_datepicker", {
+            dateFormat: "Y-m-d",
+            allowInput: true
+        });
+
+        flatpickr("#end_datepicker", {
+            dateFormat: "Y-m-d",
+            allowInput: true
         });
 
         function toggleCalendar() {
@@ -1899,17 +2383,14 @@
         function toggleDetails() {
             const overlay = document.getElementById('modalDetailsOverlay');
             const topBar = document.getElementById('modalTopBar');
-
             if (detailsVisible) {
                 overlay.style.opacity = '0';
                 topBar.style.opacity = '0';
                 detailsVisible = false;
-                console.log("Details hidden");
             } else {
                 overlay.style.opacity = '1';
                 topBar.style.opacity = '1';
                 detailsVisible = true;
-                console.log("Details shown");
             }
         }
 
@@ -1917,8 +2398,6 @@
         let currentImageFilename = null;
 
         function openImageModal(filename, submissionId, element) {
-            console.log("🔵 Opening image modal for:", filename, "Submission:", submissionId);
-
             detailsVisible = true;
             const overlay = document.getElementById('modalDetailsOverlay');
             const topBar = document.getElementById('modalTopBar');
@@ -1931,11 +2410,15 @@
             const modalSubmissionId = document.getElementById('modalSubmissionId');
             const modalTimestamp = document.getElementById('modalTimestamp');
 
-            currentImageFilename = filename;
+            let cleanFilename = filename;
+            if (cleanFilename.includes('/') || cleanFilename.includes('\\')) {
+                cleanFilename = cleanFilename.replace(/\\/g, '/').split('/').pop();
+            }
+
+            currentImageFilename = cleanFilename;
             currentImageSubmissionId = submissionId;
 
             const submissionCard = element.closest('.submission-card');
-
             if (submissionCard) {
                 const detailGroups = submissionCard.querySelectorAll('.detail-group');
 
@@ -1958,16 +2441,13 @@
                 const collectorMobile = getDetailValue('Mobile');
                 const vendorPhone = getDetailValue('Vendor Phone');
 
-                // ========== EXTRACT INDIVIDUAL WEIGHTS FROM FILENAME ==========
                 let photoType = "Collection";
                 let photoColor = '#4ade80';
                 let manualWeight = 0;
                 let fetchWeight = 0;
 
-                if (filename) {
-                    const filenameLower = filename.toLowerCase();
-
-                    // Determine waste type
+                if (cleanFilename) {
+                    const filenameLower = cleanFilename.toLowerCase();
                     if (filenameLower.includes('dry')) {
                         photoType = "Dry Waste";
                         photoColor = '#4ade80';
@@ -1976,101 +2456,70 @@
                         photoColor = '#60a5fa';
                     }
 
-                    // Extract manual weight if present
-                    const manualMatch = filename.match(/manual[_-]?(\d+(?:\.\d+)?)kg/i);
-                    if (manualMatch) {
-                        manualWeight = parseFloat(manualMatch[1]);
-                        console.log("📸 Manual weight from filename:", manualWeight);
-                    }
+                    const manualMatch = cleanFilename.match(/manual[_-]?(\d+(?:\.\d+)?)kg/i);
+                    if (manualMatch) manualWeight = parseFloat(manualMatch[1]);
+                    const fetchMatch = cleanFilename.match(/fetch[_-]?(\d+(?:\.\d+)?)kg/i);
+                    if (fetchMatch) fetchWeight = parseFloat(fetchMatch[1]);
 
-                    // Extract fetch weight if present
-                    const fetchMatch = filename.match(/fetch[_-]?(\d+(?:\.\d+)?)kg/i);
-                    if (fetchMatch) {
-                        fetchWeight = parseFloat(fetchMatch[1]);
-                        console.log("📸 Fetch weight from filename:", fetchWeight);
-                    }
-
-                    // Fallback to single weight if no specific manual/fetch found
                     if (!manualMatch && !fetchMatch) {
-                        const weightMatch = filename.match(/_(\d+(?:\.\d+)?)kg_/i);
+                        const weightMatch = cleanFilename.match(/_(\d+(?:\.\d+)?)kg_/i);
                         if (weightMatch) {
                             const weight = parseFloat(weightMatch[1]);
-
-                            // Check if filename indicates the source of the weight
-                            if (filename.toLowerCase().includes('manual')) {
-                                manualWeight = weight;
-                                fetchWeight = 0;
-                            } else if (filename.toLowerCase().includes('fetch') || filename.toLowerCase().includes('auto')) {
-                                manualWeight = 0;
-                                fetchWeight = weight;
-                            } else {
-                                // Old format - treat as manual only
-                                manualWeight = weight;
-                                fetchWeight = 0;
-                            }
+                            if (cleanFilename.toLowerCase().includes('manual')) manualWeight = weight;
+                            else if (cleanFilename.toLowerCase().includes('fetch') || cleanFilename.toLowerCase().includes('auto')) fetchWeight = weight;
+                            else manualWeight = weight;
                         }
                     }
-
-                    // The entry ID is often in the filename like "..._Entry1.jpg"
-                    const entryMatch = filename.match(/Entry(\d+)/i);
-                    if (entryMatch && (!manualWeight && !fetchWeight)) {
-                        const entryNum = parseInt(entryMatch[1]);
-                        console.log("📸 Entry number from filename:", entryNum);
-                    }
-
-                    console.log("📸 Final weights - Manual:", manualWeight, "Fetch:", fetchWeight);
                 }
-                // ========== END OF WEIGHT EXTRACTION ==========
 
                 modalSubmissionId.textContent = submissionId_text;
                 modalTimestamp.textContent = timestamp;
 
                 modalDetailsOverlay.innerHTML = `
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px;">
-                <div>
-                    <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">COLLECTOR</div>
-                    <div style="font-weight: 600; font-size: 1rem;">${collector}</div>
-                    <div style="font-size: 0.8rem; opacity: 0.8;">${collectorMobile}</div>
-                </div>
-                <div>
-                    <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">VENDOR</div>
-                    <div style="font-weight: 600; font-size: 1rem;">${vendor}</div>
-                    <div style="font-size: 0.8rem; opacity: 0.8;">${vendorPhone}</div>
-                </div>
-            </div>
-            
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px;">
-                <div>
-                    <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">WASTE TYPE</div>
-                    <div style="font-weight: 600; font-size: 1rem; color: ${photoColor};">${photoType}</div>
-                </div>
-                <div>
-                    <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">QUANTITY</div>
-                    <div style="font-weight: 600; font-size: 1rem;">
-                        ${manualWeight > 0 ? `Manual: ${manualWeight.toFixed(1)} kg` : ''} 
-                        ${manualWeight > 0 && fetchWeight > 0 ? '|' : ''} 
-                        ${fetchWeight > 0 ? `Fetch: ${fetchWeight.toFixed(1)} kg` : ''}
-                        ${!manualWeight && !fetchWeight ? 'Weight: N/A' : ''}
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">COLLECTOR</div>
+                            <div style="font-weight: 600; font-size: 1rem;">${collector}</div>
+                            <div style="font-size: 0.8rem; opacity: 0.8;">${collectorMobile}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">VENDOR</div>
+                            <div style="font-weight: 600; font-size: 1rem;">${vendor}</div>
+                            <div style="font-size: 0.8rem; opacity: 0.8;">${vendorPhone}</div>
+                        </div>
                     </div>
-                </div>
-            </div>
-            
-            <div style="margin-bottom: 5px;">
-                <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">COLLECTION LOCATION</div>
-                <div style="font-size: 0.9rem; line-height: 1.4;">${location}</div>
-            </div>
-            
-            <div>
-                <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">COORDINATES</div>
-                <div style="font-size: 0.8rem; font-family: monospace;">${coordinates}</div>
-            </div>
-        `;
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">WASTE TYPE</div>
+                            <div style="font-weight: 600; font-size: 1rem; color: ${photoColor};">${photoType}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">QUANTITY</div>
+                            <div style="font-weight: 600; font-size: 1rem;">
+                                ${manualWeight > 0 ? `Manual: ${manualWeight.toFixed(1)} kg` : ''} 
+                                ${manualWeight > 0 && fetchWeight > 0 ? '|' : ''} 
+                                ${fetchWeight > 0 ? `Fetch: ${fetchWeight.toFixed(1)} kg` : ''}
+                                ${!manualWeight && !fetchWeight ? 'Weight: N/A' : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 5px;">
+                        <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">COLLECTION LOCATION</div>
+                        <div style="font-size: 0.9rem; line-height: 1.4;">${location}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;">COORDINATES</div>
+                        <div style="font-size: 0.8rem; font-family: monospace;">${coordinates}</div>
+                    </div>
+                `;
             }
 
-            const fullPath = '/uploads/' + filename;
+            const fullPath = '/uploads/' + encodeURIComponent(cleanFilename);
             modalImg.src = fullPath;
+            modalImg.onerror = function () {
+                this.src = '/static/placeholder.jpg';
+            };
 
-            // Add click event listener to the image for toggle
             modalImg.removeEventListener('click', toggleDetails);
             modalImg.addEventListener('click', toggleDetails);
 
@@ -2099,13 +2548,8 @@
         }
 
         function deleteCurrentModalPhoto() {
-            if (!confirm('Are you sure you want to delete this photo? This action cannot be undone.')) {
-                return;
-            }
-
-            fetch(`/admin/delete_photo/${currentImageSubmissionId}/${currentImageFilename}`, {
-                method: 'DELETE',
-            })
+            if (!confirm('Are you sure you want to delete this photo? This action cannot be undone.')) return;
+            fetch(`/admin/delete_photo/${currentImageSubmissionId}/${currentImageFilename}`, { method: 'DELETE' })
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -2132,30 +2576,28 @@
 
         function openGallery(submissionId, images) {
             currentGallerySubmissionId = submissionId;
-
             if (typeof images === 'string') {
                 try {
                     currentGalleryImages = JSON.parse(images);
                 } catch (e) {
-                    currentGalleryImages = [images];
+                    currentGalleryImages = images.split(',').map(img => img.trim());
                 }
             } else if (Array.isArray(images)) {
                 currentGalleryImages = images;
             } else {
                 currentGalleryImages = [];
             }
+            currentGalleryImages = currentGalleryImages.filter(img => img && img.trim() !== '');
 
             if (currentGalleryImages.length === 0) {
-                alert('No photos available');
+                alert('No photos available for this submission');
                 return;
             }
 
             currentGalleryIndex = 0;
-
             const modal = document.getElementById('galleryModal');
             const title = document.getElementById('galleryTitle');
             const counter = document.getElementById('galleryCounter');
-            const mainImage = document.getElementById('galleryMainImage');
             const thumbnails = document.getElementById('galleryThumbnails');
 
             title.textContent = `Submission #${submissionId} Photos`;
@@ -2168,12 +2610,14 @@
                 if (img.includes('/') || img.includes('\\')) {
                     filename = img.replace(/\\/g, '/').split('/').pop();
                 }
-                const thumbUrl = '/uploads/' + filename;
-
+                const thumbUrl = '/uploads/' + encodeURIComponent(filename);
                 const thumb = document.createElement('img');
                 thumb.src = thumbUrl;
                 thumb.className = 'gallery-thumbnail' + (index === 0 ? ' active' : '');
                 thumb.onclick = () => navigateToImage(index);
+                thumb.onerror = function () {
+                    this.src = '/static/placeholder.jpg';
+                };
                 thumbnails.appendChild(thumb);
             });
 
@@ -2190,28 +2634,24 @@
         }
 
         function updateGalleryCounter() {
-            document.getElementById('galleryCounter').textContent =
-                `Photo ${currentGalleryIndex + 1} of ${currentGalleryImages.length}`;
+            document.getElementById('galleryCounter').textContent = `Photo ${currentGalleryIndex + 1} of ${currentGalleryImages.length}`;
         }
 
         function updateGalleryMainImage() {
             const mainImage = document.getElementById('galleryMainImage');
             const imagePath = currentGalleryImages[currentGalleryIndex];
-
             let filename = imagePath;
             if (imagePath.includes('/') || imagePath.includes('\\')) {
                 filename = imagePath.replace(/\\/g, '/').split('/').pop();
             }
-            const fullPath = '/uploads/' + filename;
-
+            const fullPath = '/uploads/' + encodeURIComponent(filename);
             mainImage.src = fullPath;
-
+            mainImage.onerror = function () {
+                this.src = '/static/placeholder.jpg';
+            };
             document.querySelectorAll('.gallery-thumbnail').forEach((thumb, idx) => {
-                if (idx === currentGalleryIndex) {
-                    thumb.classList.add('active');
-                } else {
-                    thumb.classList.remove('active');
-                }
+                if (idx === currentGalleryIndex) thumb.classList.add('active');
+                else thumb.classList.remove('active');
             });
         }
 
@@ -2238,40 +2678,29 @@
             if (imagePath.includes('/') || imagePath.includes('\\')) {
                 filename = imagePath.replace(/\\/g, '/').split('/').pop();
             }
-
             const downloadUrl = `/download_photo_with_details/${currentGallerySubmissionId}?filename=${encodeURIComponent(filename)}`;
             window.location.href = downloadUrl;
         }
 
         function deleteCurrentPhoto() {
-            if (!confirm('Are you sure you want to delete this photo? This action cannot be undone.')) {
-                return;
-            }
-
+            if (!confirm('Are you sure you want to delete this photo? This action cannot be undone.')) return;
             const imagePath = currentGalleryImages[currentGalleryIndex];
             let filename = imagePath;
             if (imagePath.includes('/') || imagePath.includes('\\')) {
                 filename = imagePath.replace(/\\/g, '/').split('/').pop();
             }
-
-            fetch(`/admin/delete_photo/${currentGallerySubmissionId}/${filename}`, {
-                method: 'DELETE',
-            })
+            fetch(`/admin/delete_photo/${currentGallerySubmissionId}/${filename}`, { method: 'DELETE' })
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
                         currentGalleryImages.splice(currentGalleryIndex, 1);
-
                         if (currentGalleryImages.length === 0) {
                             closeGallery();
                             window.location.reload();
                         } else {
-                            if (currentGalleryIndex >= currentGalleryImages.length) {
-                                currentGalleryIndex = currentGalleryImages.length - 1;
-                            }
+                            if (currentGalleryIndex >= currentGalleryImages.length) currentGalleryIndex = currentGalleryImages.length - 1;
                             updateGalleryMainImage();
                             updateGalleryCounter();
-
                             const thumbnails = document.getElementById('galleryThumbnails');
                             thumbnails.innerHTML = '';
                             currentGalleryImages.forEach((img, index) => {
@@ -2280,14 +2709,12 @@
                                     thumbFilename = img.replace(/\\/g, '/').split('/').pop();
                                 }
                                 const thumbUrl = '/uploads/' + thumbFilename;
-
                                 const thumb = document.createElement('img');
                                 thumb.src = thumbUrl;
                                 thumb.className = 'gallery-thumbnail' + (index === currentGalleryIndex ? ' active' : '');
                                 thumb.onclick = () => navigateToImage(index);
                                 thumbnails.appendChild(thumb);
                             });
-
                             alert('Photo deleted successfully');
                         }
                     } else {
@@ -2326,7 +2753,6 @@
             const content = modal.querySelector('#visualizationContent');
             content.innerHTML = '<p style="text-align:center;padding:40px;color:#666;">Loading visualization...</p>';
             modal.style.display = 'flex';
-
             const params = new URLSearchParams(window.location.search);
             fetch(`/admin/visualization_data?${params.toString()}`)
                 .then(r => r.json())
@@ -2363,7 +2789,75 @@
                 });
         }
 
+        function resetPhotoFilters() {
+            const form = document.getElementById('downloadPhotosForm');
+
+            if (form) {
+                form.reset();
+
+                form.querySelectorAll('input').forEach(input => {
+                    input.value = '';
+                });
+
+                form.querySelectorAll('select').forEach(select => {
+                    select.selectedIndex = 0;
+                });
+            }
+
+            ['download_datepicker', 'start_datepicker', 'end_datepicker'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el._flatpickr) {
+                    el._flatpickr.clear();
+                }
+            });
+
+            const countSpan = document.getElementById('photoCountDisplay');
+            if (countSpan) {
+                countSpan.textContent = '';
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', toggleCalendar);
+
+        function openMobileMenu() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.getElementById('mobileSidebarOverlay');
+
+            if (sidebar) sidebar.classList.add('mobile-open');
+            if (overlay) overlay.classList.add('active');
+
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMobileMenu() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.getElementById('mobileSidebarOverlay');
+
+            if (sidebar) sidebar.classList.remove('mobile-open');
+            if (overlay) overlay.classList.remove('active');
+
+            document.body.style.overflow = '';
+        }
+
+        function toggleMobileMenu() {
+            const sidebar = document.querySelector('.sidebar');
+
+            if (sidebar && sidebar.classList.contains('mobile-open')) {
+                closeMobileMenu();
+            } else {
+                openMobileMenu();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.sidebar .menu-link, .sidebar .logout-link').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    if (window.innerWidth <= 768) {
+                        setTimeout(closeMobileMenu, 120);
+                    }
+                });
+            });
+        });
     </script>
 </body>
 

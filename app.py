@@ -1,10 +1,14 @@
+#nmf backend file
 from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file, jsonify, make_response, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 from sqlalchemy.exc import IntegrityError
 import os
 import zipfile
 import io
 import time
+import uuid
+import shutil
 from datetime import datetime, timedelta
 import pytz
 import math
@@ -22,12 +26,15 @@ load_dotenv()
 
 from database import engine, Base, SessionLocal  # CHANGED: Added SessionLocal
 from models import (
-    Admin, Vendor, Collector, Submission, VehicleDetails, 
+    Admin, Vendor, Collector, Submission, VehicleDetails,
     GPSTracking, VehicleDistanceSummary, WeighingMachine,
+    CollectorDraftSession, CollectorDraftEntry,
     generate_vendor_custom_id, generate_collector_custom_id, generate_vehicle_custom_id
 )
 from utils import generate_vendor_qr, append_to_excel, allowed_file
 from google_sheets_service import google_sheets_service
+
+from sqlalchemy import or_
 
 app = Flask(__name__)
 app.secret_key = os.getenv('SECRET_KEY', os.urandom(24).hex())
@@ -44,18 +51,21 @@ app.config['SESSION_REFRESH_EACH_REQUEST'] = True
 # GPS_API_KEY = os.getenv('GPS_API_KEY', os.urandom(24).hex())
 
 app.config['WTF_CSRF_ENABLED'] = False
-app.config['UPLOAD_FOLDER'] = 'uploads'  # Ensure this folder exists for image uploads
-from flask import send_from_directory
-from werkzeug.utils import secure_filename
-from PIL import Image
-import os
+
+# Absolute project paths. This prevents server/local path mismatch.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+app.config['UPLOAD_FOLDER'] = os.path.join(BASE_DIR, 'uploads')
+app.config['REVENUE_TAX_FOLDER'] = os.path.join(app.config['UPLOAD_FOLDER'], 'revenue_tax')
+
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+os.makedirs(app.config['REVENUE_TAX_FOLDER'], exist_ok=True)
+
+app.config['DRAFT_UPLOAD_FOLDER'] = os.path.join(app.config['UPLOAD_FOLDER'], 'drafts')
+os.makedirs(app.config['DRAFT_UPLOAD_FOLDER'], exist_ok=True)
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
-app.config['REVENUE_TAX_FOLDER'] = 'uploads/revenue_tax'
 REVENUE_TAX_ALLOWED_EXTENSIONS = {'pdf', 'png', 'jpg', 'jpeg'}
 
-# Create revenue tax folder if it doesn't exist
-os.makedirs(app.config['REVENUE_TAX_FOLDER'], exist_ok=True)
 # Function to validate file types
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
@@ -111,25 +121,27 @@ def upload_photos():
 
 @app.route('/uploads/<path:filename>')
 def uploaded_file(filename):
+    """Serve uploaded photos/documents from the absolute uploads folder."""
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
-@app.route('/uploads/<path:filename>')
-def serve_upload(filename):
-    """Serve files from the uploads directory"""
-    return send_from_directory('uploads', filename)
+
+
 @app.route('/debug/check-file/<path:filename>')
 def debug_check_file(filename):
-    """Debug route to check if file exists"""
-    import os
-    file_path = os.path.join('uploads', filename)
-    exists = os.path.exists(file_path)
-    full_path = os.path.abspath(file_path)
+    """Debug route to check if a file exists in the real uploads folder."""
+    if "admin_id" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
+    clean_filename = os.path.basename(filename.replace('\\', '/').replace('uploads/', ''))
+    file_path = os.path.join(app.config['UPLOAD_FOLDER'], clean_filename)
+
     return jsonify({
-        'filename': filename,
-        'exists': exists,
-        'full_path': full_path,
-        'uploads_folder': os.path.abspath('uploads'),
+        'filename': clean_filename,
+        'exists': os.path.exists(file_path),
+        'full_path': file_path,
+        'uploads_folder': app.config['UPLOAD_FOLDER'],
         'cwd': os.getcwd()
     })
+
 @app.route('/admin/fix_image_paths')
 def fix_image_paths():
     """One-time function to fix all existing image paths in the database"""
@@ -159,42 +171,65 @@ def fix_image_paths():
 
 @app.route("/admin/delete_photo/<int:submission_id>/<path:filename>", methods=["DELETE"])
 def delete_photo(submission_id, filename):
-    """Delete a specific photo from a submission"""
+    """Delete a specific photo from disk and remove it from DB image path fields."""
     if "admin_id" not in session:
         return jsonify({"success": False, "error": "Unauthorized"}), 401
-    
+
     try:
-        with SessionLocal() as db:  # CHANGED
-            # Find the submission
+        clean_filename = os.path.basename(filename.replace('\\', '/').replace('uploads/', ''))
+
+        with SessionLocal() as db:
             submission = db.query(Submission).get(submission_id)
+
             if not submission:
                 return jsonify({"success": False, "error": "Submission not found"}), 404
-            
-            # Full path to the image
-            image_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-            
-            # Delete the file if it exists
+
+            image_path = os.path.join(app.config['UPLOAD_FOLDER'], clean_filename)
+
             if os.path.exists(image_path):
                 os.remove(image_path)
                 print(f"✅ Deleted image file: {image_path}")
             else:
                 print(f"⚠️ Image file not found: {image_path}")
-            
-            # Handle multiple images (if stored as comma-separated)
-            if submission.image_path and ',' in submission.image_path:
-                images = submission.image_path.split(',')
-                images = [img.strip() for img in images if img.strip() != filename]
-                submission.image_path = ', '.join(images) if images else None
-                db.commit()
-                print(f"✅ Updated image list for submission {submission_id}")
-            
-            return jsonify({"success": True, "message": "Photo deleted successfully"})
-            
+
+            # Remove from multiple_image_paths
+            if submission.multiple_image_paths:
+                images = [
+                    img.strip()
+                    for img in submission.multiple_image_paths.split(',')
+                    if img.strip()
+                ]
+
+                images = [
+                    img for img in images
+                    if os.path.basename(img.replace('\\', '/')) != clean_filename
+                ]
+
+                submission.multiple_image_paths = ', '.join(images) if images else None
+
+            # If main image_path was this file, move to next image or clear it
+            if submission.image_path:
+                current_image = os.path.basename(submission.image_path.replace('\\', '/'))
+
+                if current_image == clean_filename:
+                    if submission.multiple_image_paths:
+                        submission.image_path = submission.multiple_image_paths.split(',')[0].strip()
+                    else:
+                        submission.image_path = None
+
+            db.commit()
+
+            return jsonify({
+                "success": True,
+                "message": "Photo deleted successfully"
+            })
+
     except Exception as e:
         print(f"❌ Error deleting photo: {e}")
         import traceback
         traceback.print_exc()
         return jsonify({"success": False, "error": str(e)}), 500
+
 @app.route('/admin/fix_all_image_paths')
 def fix_all_image_paths():
     """ONE-TIME FIX: Remove 'uploads/' from all image paths in database"""
@@ -379,6 +414,7 @@ def download_filtered_report():
                     "Auto Dry Waste Total (KG)": float(sub.auto_dry_waste_total or 0),
                     "Auto Wet Waste Total (KG)": float(sub.auto_wet_waste_total or 0),
                     "Auto Total (KG)": float(sub.auto_total or 0),
+                    "Total Waste (Manual + Auto) (KG)": get_effective_waste_weights(sub)["total"],
 
                     # ============================================
                     # VALIDATION (NEW)
@@ -1019,12 +1055,40 @@ def add_vendor():
         business_name = request.form.get("business_name", "").strip()
         permanent_phone_number = request.form["permanent_phone_number"].strip()
         permanent_whatsapp_number = request.form.get("permanent_whatsapp_number", "").strip()
-        email_id = request.form["email_id"].strip().lower()  # Convert to lowercase!
+        email_id = request.form["email_id"].strip().lower() if request.form.get("email_id") else None
         
         # Check for empty email
-        if not email_id:
-            flash("Email ID cannot be empty", "error")
-            return redirect(url_for("add_vendor"))
+        # Email is optional - only validate if provided
+        if email_id:
+            # Only check for duplicates if email is provided
+            with SessionLocal() as check_db:
+                from sqlalchemy import func
+                existing = check_db.query(Vendor).filter(
+                    func.lower(Vendor.email_id) == email_id
+                ).first()
+                
+                if existing:
+                    flash(f"Email '{email_id}' is already registered. Please use a different email.", "error")
+                    return redirect(url_for("add_vendor"))
+        else:
+            # If email is empty, set to None
+            email_id = None
+
+        # email_exists = False
+        # with SessionLocal() as check_db:
+        #     # Case-insensitive check (always use lowercase for comparison)
+        #     from sqlalchemy import func
+        #     existing = check_db.query(Vendor).filter(
+        #         func.lower(Vendor.email_id) == email_id  # email_id is already lowercase
+        #     ).first()
+            
+        #     if existing:
+        #         email_exists = True
+        #         print(f"❌ Email already exists: {existing.email_id}")
+
+        # if email_exists:
+        #     flash(f"Email '{email_id}' is already registered. Please use a different email.", "error")
+        #     return redirect(url_for("add_vendor"))    
         
         # Handle GSTIN with NULL option
         gstin_null = request.form.get("gstin_null_option") == "NULL"
@@ -1069,22 +1133,7 @@ def add_vendor():
                 revenue_tax_document_path = file_path
                 revenue_tax_document_name = file.filename
         
-        # ==================== SIMPLE EMAIL CHECK ====================
-        email_exists = False
-        with SessionLocal() as check_db:
-            # Case-insensitive check (always use lowercase for comparison)
-            from sqlalchemy import func
-            existing = check_db.query(Vendor).filter(
-                func.lower(Vendor.email_id) == email_id  # email_id is already lowercase
-            ).first()
-            
-            if existing:
-                email_exists = True
-                print(f"❌ Email already exists: {existing.email_id}")
         
-        if email_exists:
-            flash(f"Email '{email_id}' is already registered. Please use a different email.", "error")
-            return redirect(url_for("add_vendor"))
         
         # ==================== CHECK PHONE ====================
         phone_exists = False
@@ -1419,26 +1468,51 @@ def delete_collector(collector_id):
 def delete_submission(submission_id):
     if "admin_id" not in session:
         return redirect(url_for("admin_login"))
+
     print(f"Attempting to delete submission ID: {submission_id}")
-    with SessionLocal() as db:  # CHANGED
+
+    with SessionLocal() as db:
         submission = db.query(Submission).get(submission_id)
+
         if not submission:
             print(f"Submission ID {submission_id} not found")
             flash("Submission not found", "error")
             return redirect(url_for("admin_reports"))
-        print(f"Found submission: {submission.id}, image_path: {submission.image_path}")
+
+        image_paths = []
+
+        if submission.multiple_image_paths:
+            image_paths.extend([
+                img.strip()
+                for img in submission.multiple_image_paths.split(',')
+                if img.strip()
+            ])
+
         if submission.image_path:
-            image_path = submission.image_path.replace('\\', '/')
-            if os.path.exists(image_path):
+            image_paths.append(submission.image_path.strip())
+
+        deleted_files = 0
+
+        for img_path in set(image_paths):
+            clean_filename = os.path.basename(img_path.replace('\\', '/').replace('uploads/', ''))
+            full_path = os.path.join(app.config['UPLOAD_FOLDER'], clean_filename)
+
+            if os.path.exists(full_path):
                 try:
-                    os.remove(image_path)
-                    print(f"Removed image file: {image_path}")
+                    os.remove(full_path)
+                    deleted_files += 1
+                    print(f"✅ Removed image file: {full_path}")
                 except OSError as e:
-                    print(f"Could not remove image file: {e}")
+                    print(f"⚠️ Could not remove image file {full_path}: {e}")
+            else:
+                print(f"⚠️ Image file not found while deleting submission: {full_path}")
+
         db.delete(submission)
         db.commit()
-        print(f"Successfully deleted submission ID: {submission_id}")
-        flash(f"Submission deleted successfully", "success")
+
+        print(f"✅ Deleted submission ID: {submission_id}, photos deleted: {deleted_files}")
+        flash("Submission deleted successfully", "success")
+
     return redirect(url_for("admin_reports"))
 
 @app.route("/collector/login", methods=["GET", "POST"])
@@ -1470,6 +1544,9 @@ def collector_form():
         if not collector:
             flash("Collector not found", "error")
             return redirect(url_for("collector_login"))
+
+        # NEW: Load all vendors for collector dropdown
+        vendors = db.query(Vendor).order_by(Vendor.registered_entity_name.asc()).all()
     
     vendor = None
     vendor_id = request.args.get("vendor_id")
@@ -1497,6 +1574,7 @@ def collector_form():
         
         print(f"vendor_id={vendor_id}, location={location}")
         
+      
         # Get the values from the form
         try:
             dry_total = float(request.form.get('dry_total', 0))
@@ -1507,8 +1585,29 @@ def collector_form():
             auto_wet_total = float(request.form.get('auto_wet_total', 0))
             auto_total = auto_dry_total + auto_wet_total
             manual_total = dry_total + wet_total
-            weight_difference = abs(manual_total - auto_total)
-            validation_status = 'Accurate' if weight_difference <= 5 else 'Problem'
+            
+            # ========== NEW VALIDATION LOGIC ==========
+            hasManualDry = dry_total > 0
+            hasManualWet = wet_total > 0
+            hasAutoDry = auto_dry_total > 0
+            hasAutoWet = auto_wet_total > 0
+            
+            # Condition 4: All four fields have values
+            if hasManualDry and hasManualWet and hasAutoDry and hasAutoWet:
+                dryDifference = abs(dry_total - auto_dry_total)
+                wetDifference = abs(wet_total - auto_wet_total)
+                totalDifference = abs(manual_total - auto_total)
+                weight_difference = totalDifference
+                
+                if dryDifference > 5 or wetDifference > 5 or totalDifference > 5:
+                    validation_status = 'Problem'
+                else:
+                    validation_status = 'Accurate'
+            else:
+                # Conditions 1, 2, 3: Mark as Accurate without comparison
+                validation_status = 'Accurate'
+                weight_difference = 0  # or abs(manual_total - auto_total)
+    
             
             print(f"dry_total={dry_total}, wet_total={wet_total}")
             print(f"dry_count={dry_count}, wet_count={wet_count}")
@@ -1605,7 +1704,7 @@ def collector_form():
                 collector_name=collector.collector_name,
                 collector_mobile=collector.mobile_number,
                 type_of_waste=type_of_waste,
-                quantity_kg=dry_total + wet_total,
+                quantity_kg=(dry_total + wet_total + auto_total),
                 location=location,
                 image_path=image_paths[0] if image_paths else None,
                 geo_lat=geo_lat,
@@ -1738,7 +1837,12 @@ def collector_form():
             flash("Submission successful!", "success")
             return redirect(url_for("success"))
     
-    return render_template("collector_form.html", collector=collector, vendor=vendor)
+    return render_template(
+    "collector_form.html",
+    collector=collector,
+    vendor=vendor,
+    vendors=vendors
+)
 
 
 @app.route("/api/sync_submission", methods=["POST"])
@@ -1785,6 +1889,8 @@ def api_sync_submission():
         auto_dry_total = float(data.get("auto_dry_total", 0))
         auto_wet_total = float(data.get("auto_wet_total", 0))
         auto_total = float(data.get("auto_total", 0))
+        if auto_total <= 0:
+            auto_total = auto_dry_total + auto_wet_total
         manual_total = float(data.get("manual_total", 0))
         weight_difference = float(data.get("weight_difference", 0))
         validation_status = data.get("validation_status", "Pending")
@@ -1849,7 +1955,7 @@ def api_sync_submission():
             collector_name=collector.collector_name,
             collector_mobile=collector.mobile_number,
             type_of_waste=data.get("type_of_waste", "Unknown"),
-            quantity_kg=dry_total + wet_total,
+            quantity_kg=(dry_total + wet_total + auto_total),
             location=data.get("location"),
             image_path=image_paths[0] if image_paths else None,
             geo_lat=data.get("geo_lat"),
@@ -1983,6 +2089,10 @@ def get_collector_details():
 
 @app.route("/manage_vendor/<vendor_id>")
 def get_vendor_details(vendor_id):
+    # ✅ Only logged-in admin or collector can access vendor details
+    if "collector_id" not in session and "admin_id" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
     with SessionLocal() as db:  # CHANGED
         vendor = db.query(Vendor).filter(Vendor.custom_id == vendor_id).first()
         if not vendor:
@@ -2055,6 +2165,551 @@ def view_revenue_tax(vendor_id):
 def success():
     return render_template("success.html")
 
+def get_or_create_active_draft_session(db, collector_id, vendor_id=None, location=None, geo_lat=None, geo_lon=None):
+    query = db.query(CollectorDraftSession).filter(
+        CollectorDraftSession.collector_id == collector_id,
+        CollectorDraftSession.status == "draft"
+    )
+
+    if vendor_id:
+        query = query.filter(CollectorDraftSession.vendor_id == vendor_id)
+    else:
+        query = query.filter(CollectorDraftSession.vendor_id.is_(None))
+
+    active_session = query.order_by(CollectorDraftSession.created_at.desc()).first()
+
+    if active_session:
+        if location:
+            active_session.location = location
+        if geo_lat:
+            active_session.geo_lat = geo_lat
+        if geo_lon:
+            active_session.geo_lon = geo_lon
+
+        db.commit()
+        return active_session
+
+    draft_session_id = f"DRAFT_{collector_id}_{datetime.now(IST).strftime('%Y%m%d%H%M%S')}_{uuid.uuid4().hex[:8]}"
+
+    new_session = CollectorDraftSession(
+        draft_session_id=draft_session_id,
+        collector_id=collector_id,
+        vendor_id=vendor_id,
+        location=location,
+        geo_lat=geo_lat,
+        geo_lon=geo_lon,
+        status="draft"
+    )
+
+    db.add(new_session)
+    db.commit()
+    db.refresh(new_session)
+
+    return new_session
+
+
+@app.route("/api/draft/check", methods=["GET"])
+def api_draft_check():
+    if "collector_id" not in session:
+        return jsonify({"success": False, "message": "Collector not authenticated"}), 401
+
+    collector_id = session["collector_id"]
+
+    with SessionLocal() as db:
+        draft_session = db.query(CollectorDraftSession).filter(
+            CollectorDraftSession.collector_id == collector_id,
+            CollectorDraftSession.status == "draft"
+        ).order_by(CollectorDraftSession.created_at.desc()).first()
+
+        if not draft_session:
+            return jsonify({
+                "success": True,
+                "has_draft": False,
+                "entry_count": 0
+            })
+
+        entry_count = db.query(CollectorDraftEntry).filter(
+            CollectorDraftEntry.draft_session_id == draft_session.draft_session_id,
+            CollectorDraftEntry.status == "draft"
+        ).count()
+
+        return jsonify({
+            "success": True,
+            "has_draft": entry_count > 0,
+            "entry_count": entry_count,
+            "draft_session_id": draft_session.draft_session_id
+        })
+
+
+@app.route("/api/draft/save_entry", methods=["POST"])
+def api_draft_save_entry():
+    if "collector_id" not in session:
+        return jsonify({"success": False, "message": "Collector not authenticated"}), 401
+
+    collector_id = session["collector_id"]
+
+    try:
+        vendor_id_raw = request.form.get("vendor_id")
+        vendor_id = None
+
+        waste_type = request.form.get("waste_type")
+        manual_weight = float(request.form.get("manual_weight") or 0)
+        auto_weight = float(request.form.get("auto_weight") or 0)
+
+        location = request.form.get("location")
+        geo_lat = request.form.get("geo_lat")
+        geo_lon = request.form.get("geo_lon")
+
+        entry_index = request.form.get("entry_index")
+        entry_index = int(entry_index) if entry_index else None
+
+        if waste_type not in ["Dry Waste", "Wet Waste"]:
+            return jsonify({"success": False, "message": "Invalid waste type"}), 400
+
+        with SessionLocal() as db:
+            vendor = None
+
+            if not vendor_id_raw:
+                return jsonify({"success": False, "message": "Vendor is required"}), 400
+
+            vendor = db.query(Vendor).filter(Vendor.custom_id == str(vendor_id_raw)).first()
+
+            if not vendor:
+                try:
+                    vendor = db.query(Vendor).get(int(vendor_id_raw))
+                except Exception:
+                    vendor = None
+
+            if not vendor:
+                return jsonify({"success": False, "message": "Invalid vendor selected"}), 404
+
+            vendor_id = vendor.id
+
+            draft_session = get_or_create_active_draft_session(
+                db=db,
+                collector_id=collector_id,
+                vendor_id=vendor_id,
+                location=location,
+                geo_lat=geo_lat,
+                geo_lon=geo_lon
+            )
+
+            photo_path = None
+
+            if "photo" in request.files:
+                photo = request.files["photo"]
+
+                if photo and photo.filename:
+                    original_filename = secure_filename(photo.filename)
+                    file_ext = original_filename.rsplit(".", 1)[1].lower() if "." in original_filename else "jpg"
+
+                    safe_filename = (
+                        f"{draft_session.draft_session_id}_"
+                        f"{waste_type.replace(' ', '_')}_"
+                        f"{int(time.time())}_"
+                        f"{uuid.uuid4().hex[:8]}.{file_ext}"
+                    )
+
+                    full_path = os.path.join(app.config["DRAFT_UPLOAD_FOLDER"], safe_filename)
+                    photo.save(full_path)
+
+                    photo_path = f"drafts/{safe_filename}"
+
+            draft_entry = CollectorDraftEntry(
+                draft_session_id=draft_session.draft_session_id,
+                collector_id=collector_id,
+                vendor_id=vendor_id,
+                waste_type=waste_type,
+                manual_weight=manual_weight,
+                auto_weight=auto_weight,
+                photo_path=photo_path,
+                entry_index=entry_index,
+                status="draft"
+            )
+
+            db.add(draft_entry)
+            db.commit()
+            db.refresh(draft_entry)
+
+            return jsonify({
+                "success": True,
+                "message": "Draft entry saved",
+                "draft_session_id": draft_session.draft_session_id,
+                "draft_entry_id": draft_entry.id,
+                "photo_path": photo_path
+            })
+
+    except Exception as e:
+        print(f"❌ Draft save error: {e}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"success": False, "message": str(e)}), 500
+
+
+@app.route("/api/draft/list", methods=["GET"])
+def api_draft_list():
+    if "collector_id" not in session:
+        return jsonify({"success": False, "message": "Collector not authenticated"}), 401
+
+    collector_id = session["collector_id"]
+
+    with SessionLocal() as db:
+        draft_session = db.query(CollectorDraftSession).filter(
+            CollectorDraftSession.collector_id == collector_id,
+            CollectorDraftSession.status == "draft"
+        ).order_by(CollectorDraftSession.created_at.desc()).first()
+
+        if not draft_session:
+            return jsonify({
+                "success": True,
+                "has_draft": False,
+                "entries": []
+            })
+
+        entries = db.query(CollectorDraftEntry).filter(
+            CollectorDraftEntry.draft_session_id == draft_session.draft_session_id,
+            CollectorDraftEntry.status == "draft"
+        ).order_by(CollectorDraftEntry.id.asc()).all()
+
+        entry_data = []
+
+        for entry in entries:
+            entry_data.append({
+                "id": entry.id,
+                "draft_session_id": entry.draft_session_id,
+                "collector_id": entry.collector_id,
+                "vendor_id": entry.vendor_id,
+                "waste_type": entry.waste_type,
+                "manual_weight": float(entry.manual_weight or 0),
+                "auto_weight": float(entry.auto_weight or 0),
+                "photo_path": entry.photo_path,
+                "photo_url": f"/uploads/{entry.photo_path}" if entry.photo_path else None,
+                "entry_index": entry.entry_index,
+                "created_at": entry.created_at.strftime("%Y-%m-%d %H:%M:%S") if entry.created_at else ""
+            })
+
+        return jsonify({
+            "success": True,
+            "has_draft": len(entry_data) > 0,
+            "draft_session_id": draft_session.draft_session_id,
+            "location": draft_session.location,
+            "geo_lat": draft_session.geo_lat,
+            "geo_lon": draft_session.geo_lon,
+            "entries": entry_data
+        })
+
+
+@app.route("/api/draft/delete_entry/<int:entry_id>", methods=["DELETE"])
+def api_draft_delete_entry(entry_id):
+    if "collector_id" not in session:
+        return jsonify({"success": False, "message": "Collector not authenticated"}), 401
+
+    collector_id = session["collector_id"]
+
+    with SessionLocal() as db:
+        entry = db.query(CollectorDraftEntry).filter(
+            CollectorDraftEntry.id == entry_id,
+            CollectorDraftEntry.collector_id == collector_id,
+            CollectorDraftEntry.status == "draft"
+        ).first()
+
+        if not entry:
+            return jsonify({"success": False, "message": "Draft entry not found"}), 404
+
+        entry.status = "deleted"
+        db.commit()
+
+        return jsonify({
+            "success": True,
+            "message": "Draft entry deleted"
+        })
+
+
+@app.route("/api/draft/clear", methods=["POST"])
+def api_draft_clear():
+    if "collector_id" not in session:
+        return jsonify({"success": False, "message": "Collector not authenticated"}), 401
+
+    collector_id = session["collector_id"]
+
+    with SessionLocal() as db:
+        draft_session = db.query(CollectorDraftSession).filter(
+            CollectorDraftSession.collector_id == collector_id,
+            CollectorDraftSession.status == "draft"
+        ).order_by(CollectorDraftSession.created_at.desc()).first()
+
+        if not draft_session:
+            return jsonify({"success": True, "message": "No draft found"})
+
+        entries = db.query(CollectorDraftEntry).filter(
+            CollectorDraftEntry.draft_session_id == draft_session.draft_session_id,
+            CollectorDraftEntry.status == "draft"
+        ).all()
+
+        for entry in entries:
+            entry.status = "deleted"
+
+        draft_session.status = "cancelled"
+
+        db.commit()
+
+        return jsonify({
+            "success": True,
+            "message": "Draft cleared"
+        })
+
+@app.route("/api/draft/submit_all", methods=["POST"])
+def api_draft_submit_all():
+    if "collector_id" not in session:
+        return jsonify({"success": False, "message": "Collector not authenticated"}), 401
+
+    collector_id = session["collector_id"]
+
+    try:
+        with SessionLocal() as db:
+            collector = db.query(Collector).get(collector_id)
+
+            if not collector:
+                return jsonify({"success": False, "message": "Collector not found"}), 404
+
+            draft_session = db.query(CollectorDraftSession).filter(
+                CollectorDraftSession.collector_id == collector_id,
+                CollectorDraftSession.status == "draft"
+            ).order_by(CollectorDraftSession.created_at.desc()).first()
+
+            if not draft_session:
+                return jsonify({"success": False, "message": "No active draft found"}), 404
+
+            draft_entries = db.query(CollectorDraftEntry).filter(
+                CollectorDraftEntry.draft_session_id == draft_session.draft_session_id,
+                CollectorDraftEntry.collector_id == collector_id,
+                CollectorDraftEntry.status == "draft"
+            ).order_by(CollectorDraftEntry.id.asc()).all()
+
+            if not draft_entries:
+                return jsonify({"success": False, "message": "No draft entries found"}), 400
+
+            vendor = None
+            if draft_session.vendor_id:
+                vendor = db.query(Vendor).get(draft_session.vendor_id)
+
+            if not vendor:
+                return jsonify({"success": False, "message": "Vendor not found for draft"}), 404
+
+            dry_entries = [e for e in draft_entries if e.waste_type == "Dry Waste"]
+            wet_entries = [e for e in draft_entries if e.waste_type == "Wet Waste"]
+
+            manual_dry_total = sum(float(e.manual_weight or 0) for e in dry_entries)
+            manual_wet_total = sum(float(e.manual_weight or 0) for e in wet_entries)
+
+            auto_dry_total = sum(float(e.auto_weight or 0) for e in dry_entries)
+            auto_wet_total = sum(float(e.auto_weight or 0) for e in wet_entries)
+
+            manual_total = manual_dry_total + manual_wet_total
+            auto_total = auto_dry_total + auto_wet_total
+            final_total = manual_total + auto_total
+
+            dry_count = len(dry_entries)
+            wet_count = len(wet_entries)
+
+            if dry_count > 0 and wet_count > 0:
+                type_of_waste = "Both"
+            elif dry_count > 0:
+                type_of_waste = "Dry Waste"
+            elif wet_count > 0:
+                type_of_waste = "Wet Waste"
+            else:
+                type_of_waste = "Unknown"
+
+            has_manual_dry = manual_dry_total > 0
+            has_manual_wet = manual_wet_total > 0
+            has_auto_dry = auto_dry_total > 0
+            has_auto_wet = auto_wet_total > 0
+
+            if has_manual_dry and has_manual_wet and has_auto_dry and has_auto_wet:
+                dry_difference = abs(manual_dry_total - auto_dry_total)
+                wet_difference = abs(manual_wet_total - auto_wet_total)
+                total_difference = abs(manual_total - auto_total)
+                weight_difference = total_difference
+
+                if dry_difference > 5 or wet_difference > 5 or total_difference > 5:
+                    validation_status = "Problem"
+                else:
+                    validation_status = "Accurate"
+            else:
+                weight_difference = 0
+                validation_status = "Accurate"
+
+            submission = Submission(
+                timestamp=datetime.now(IST),
+
+                vendor_id=vendor.id,
+                collector_id=collector.id,
+
+                zone=vendor.zonenumber if vendor else None,
+                ward=vendor.wardnumber if vendor else None,
+
+                registered_entity_name=vendor.registered_entity_name if vendor else None,
+                vendor_business_name=vendor.business_name if vendor else None,
+                vendor_phone=vendor.permanent_phone_number if vendor else None,
+                vendor_email=vendor.email_id if vendor else None,
+                vendor_address=vendor.ENTITY_address if vendor else None,
+                vendor_gstin=vendor.gstin if vendor else None,
+                vendor_trade_license=vendor.trade_license_number if vendor else None,
+
+                collector_name=collector.collector_name,
+                collector_mobile=collector.mobile_number,
+
+                type_of_waste=type_of_waste,
+                quantity_kg=final_total,
+
+                location=draft_session.location,
+                geo_lat=draft_session.geo_lat,
+                geo_lon=draft_session.geo_lon,
+
+                dry_waste_total=manual_dry_total,
+                wet_waste_total=manual_wet_total,
+
+                auto_dry_waste_total=auto_dry_total,
+                auto_wet_waste_total=auto_wet_total,
+                auto_total=auto_total,
+
+                entries_count=dry_count + wet_count,
+                dry_entries_count=dry_count,
+                wet_entries_count=wet_count,
+
+                weight_difference=weight_difference,
+                validation_status=validation_status
+            )
+
+            db.add(submission)
+            db.commit()
+            db.refresh(submission)
+
+            final_image_paths = []
+
+            for entry in draft_entries:
+                if not entry.photo_path:
+                    continue
+
+                old_relative_path = entry.photo_path.replace("\\", "/").replace("uploads/", "")
+                old_filename = os.path.basename(old_relative_path)
+                old_full_path = os.path.join(app.config["UPLOAD_FOLDER"], "drafts", old_filename)
+
+                if not os.path.exists(old_full_path):
+                    print(f"⚠️ Draft photo missing: {old_full_path}")
+                    continue
+
+                waste_short = "Dry" if entry.waste_type == "Dry Waste" else "Wet"
+                manual_weight = float(entry.manual_weight or 0)
+                auto_weight = float(entry.auto_weight or 0)
+
+                final_filename = (
+                    f"Sub{submission.id}_"
+                    f"{collector.collector_name.replace(' ', '_')}_"
+                    f"{collector.custom_id}_"
+                    f"{vendor.registered_entity_name.replace(' ', '_')}_"
+                    f"{vendor.custom_id}_"
+                    f"{waste_short}_"
+                    f"manual_{manual_weight:.1f}kg_"
+                    f"fetch_{auto_weight:.1f}kg_"
+                    f"{datetime.now(IST).strftime('%d-%b-%Y_%H-%M-%S')}_"
+                    f"{entry.id}.jpg"
+                )
+
+                final_filename = secure_filename(final_filename)
+                final_full_path = os.path.join(app.config["UPLOAD_FOLDER"], final_filename)
+
+                shutil.move(old_full_path, final_full_path)
+
+                final_image_paths.append(final_filename)
+
+            if final_image_paths:
+                submission.multiple_image_paths = ", ".join(final_image_paths)
+                submission.image_path = final_image_paths[0]
+            else:
+                submission.multiple_image_paths = None
+                submission.image_path = None
+
+            for entry in draft_entries:
+                entry.status = "submitted"
+
+            draft_session.status = "submitted"
+            draft_session.submitted_at = datetime.now(IST)
+
+            db.commit()
+
+            submission_data = {
+                "timestamp": submission.timestamp,
+                "collector_custom_id": getattr(collector, "custom_id", ""),
+                "vendor_custom_id": getattr(vendor, "custom_id", ""),
+                "collector_name": submission.collector_name,
+                "collector_mobile": submission.collector_mobile,
+                "registered_entity_name": submission.registered_entity_name,
+                "business_name": getattr(vendor, "business_name", ""),
+                "vendor_permanent_phone_number": submission.vendor_phone,
+                "vendor_permanent_whatsapp_number": getattr(vendor, "permanent_whatsapp_number", ""),
+                "vendor_email": submission.vendor_email,
+                "vendor_gstin": submission.vendor_gstin or "",
+                "vendor_trade_license": submission.vendor_trade_license or "",
+                "vendor_trade_licence_validity_date": getattr(vendor, "trade_licence_validity_date", None).isoformat() if getattr(vendor, "trade_licence_validity_date", None) else "",
+                "zone": submission.zone,
+                "ward": submission.ward,
+                "vendor_address": submission.vendor_address,
+                "type_of_waste": submission.type_of_waste,
+                "quantity_kg": submission.quantity_kg,
+                "location": submission.location,
+                "pin_code_number": getattr(vendor, "pin_code_number", ""),
+                "image_path": final_image_paths[0] if final_image_paths else "",
+                "multiple_image_paths": ", ".join(final_image_paths) if final_image_paths else "",
+                "geo_lat": submission.geo_lat or "",
+                "geo_lon": submission.geo_lon or "",
+
+                "dry_waste_total": submission.dry_waste_total or 0.0,
+                "wet_waste_total": submission.wet_waste_total or 0.0,
+
+                "auto_dry_waste_total": submission.auto_dry_waste_total or 0.0,
+                "auto_wet_waste_total": submission.auto_wet_waste_total or 0.0,
+                "auto_total": submission.auto_total or 0.0,
+
+                "entries_count": submission.entries_count or 0,
+                "dry_entries_count": submission.dry_entries_count or 0,
+                "wet_entries_count": submission.wet_entries_count or 0,
+
+                "weight_difference": submission.weight_difference or 0.0,
+                "validation_status": submission.validation_status or "Pending",
+
+                "revenue_tax_document_name": vendor.revenue_tax_document_name or ""
+            }
+
+            try:
+                append_to_excel(submission_data)
+                print("✅ Draft final data appended to Excel")
+            except Exception as e:
+                print(f"❌ Draft Excel append error: {e}")
+
+            try:
+                success = google_sheets_service.append_submission_data(submission_data)
+                if success:
+                    print("✅ Draft final data sent to Google Sheets")
+                else:
+                    print("❌ Draft final Google Sheets failed")
+            except Exception as e:
+                print(f"❌ Draft Google Sheets error: {e}")
+
+            return jsonify({
+                "success": True,
+                "message": "Draft submitted successfully",
+                "submission_id": submission.id,
+                "redirect_url": url_for("success")
+            })
+
+    except Exception as e:
+        print(f"❌ Draft submit error: {e}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"success": False, "message": str(e)}), 500        
+
 @app.route("/admin/google_sheets_config", methods=["GET", "POST"])
 def google_sheets_config():
     if "admin_id" not in session:
@@ -2091,152 +2746,301 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import joinedload, contains_eager
 from sqlalchemy import func, distinct
 
+def get_effective_waste_weights(sub):
+    """
+    Used only for report/dashboard/visualization calculations.
+
+    IMPORTANT:
+    Total waste = manual total + auto fetched total.
+
+    This does not modify DB records. It only decides how reports calculate totals.
+    """
+    manual_dry = float(sub.dry_waste_total or 0)
+    manual_wet = float(sub.wet_waste_total or 0)
+    manual_total = manual_dry + manual_wet
+
+    auto_dry = float(sub.auto_dry_waste_total or 0)
+    auto_wet = float(sub.auto_wet_waste_total or 0)
+    auto_total = float(sub.auto_total or 0)
+
+    if auto_total <= 0:
+        auto_total = auto_dry + auto_wet
+
+    # If auto_total exists but dry/wet split is missing, assign it to waste type.
+    if auto_total > 0 and auto_dry <= 0 and auto_wet <= 0:
+        waste_type = sub.type_of_waste or ""
+        if waste_type == "Dry Waste":
+            auto_dry = auto_total
+        elif waste_type == "Wet Waste":
+            auto_wet = auto_total
+
+    total = manual_total + auto_total
+
+    # Fallback for very old submissions where only quantity_kg was stored.
+    if total <= 0:
+        quantity = float(sub.quantity_kg or 0)
+        waste_type = sub.type_of_waste or ""
+        return {
+            "manual_dry": manual_dry,
+            "manual_wet": manual_wet,
+            "manual_total": manual_total,
+            "auto_dry": auto_dry,
+            "auto_wet": auto_wet,
+            "auto_total": auto_total,
+            "dry": quantity if waste_type == "Dry Waste" else 0.0,
+            "wet": quantity if waste_type == "Wet Waste" else 0.0,
+            "total": quantity,
+            "source": "quantity_fallback"
+        }
+
+    return {
+        "manual_dry": manual_dry,
+        "manual_wet": manual_wet,
+        "manual_total": manual_total,
+        "auto_dry": auto_dry,
+        "auto_wet": auto_wet,
+        "auto_total": auto_total,
+        "dry": manual_dry + auto_dry,
+        "wet": manual_wet + auto_wet,
+        "total": total,
+        "source": "manual_plus_auto"
+    }
+
+
+def apply_submission_report_filters(query):
+    """Apply all report filters consistently for cards, list, ZIP/report pages, and visualization."""
+    duration = request.args.get("duration", "all")
+    date_filter = request.args.get("date", "")
+    start_date_filter = request.args.get("start_date", "")
+    end_date_filter = request.args.get("end_date", "")
+    year_filter = request.args.get("year", "")
+    month_filter = request.args.get("month", "")
+
+    vendor_filter = request.args.get("vendor", "all")
+    collector_filter = request.args.get("collector", "all")
+    vendor_id_filter = request.args.get("vendor_id", "all")
+    collector_id_filter = request.args.get("collector_id", "all")
+    zone_filter = request.args.get("zone", "all")
+    ward_filter = request.args.get("ward", "all")
+    registered_entity_filter = request.args.get("registered_entity", "all")
+    business_name_filter = request.args.get("business_name", "all")
+    validation_status_filter = request.args.get("validation_status", "all")
+    waste_type_filter = request.args.get("waste_type", "all")
+
+    try:
+        if date_filter:
+            d = datetime.strptime(date_filter, "%Y-%m-%d").date()
+            start = datetime.combine(d, datetime.min.time())
+            end = datetime.combine(d, datetime.max.time())
+            query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+
+        elif start_date_filter and end_date_filter:
+            start = datetime.strptime(start_date_filter, "%Y-%m-%d")
+            end = datetime.strptime(end_date_filter, "%Y-%m-%d") + timedelta(days=1) - timedelta(seconds=1)
+            query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+
+        elif year_filter and month_filter:
+            y = int(year_filter)
+            m = int(month_filter)
+            start = datetime(y, m, 1)
+            if m == 12:
+                end = datetime(y + 1, 1, 1) - timedelta(seconds=1)
+            else:
+                end = datetime(y, m + 1, 1) - timedelta(seconds=1)
+            query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+
+        elif year_filter:
+            y = int(year_filter)
+            start = datetime(y, 1, 1)
+            end = datetime(y + 1, 1, 1) - timedelta(seconds=1)
+            query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+
+        elif duration == "today":
+            today = datetime.now(IST).date()
+            start = datetime.combine(today, datetime.min.time())
+            end = datetime.combine(today, datetime.max.time())
+            query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+
+        elif duration == "week":
+            query = query.filter(Submission.timestamp >= datetime.now(IST).replace(tzinfo=None) - timedelta(days=7))
+
+        elif duration == "month":
+            query = query.filter(Submission.timestamp >= datetime.now(IST).replace(tzinfo=None) - timedelta(days=30))
+
+        elif duration == "year":
+            query = query.filter(Submission.timestamp >= datetime.now(IST).replace(tzinfo=None) - timedelta(days=365))
+
+    except Exception as e:
+        print(f"Report date filter error: {e}")
+
+    if vendor_filter != "all" and vendor_filter:
+        query = query.filter(Submission.registered_entity_name.ilike(f"%{vendor_filter}%"))
+
+    if collector_filter != "all" and collector_filter:
+        query = query.filter(Submission.collector_name.ilike(f"%{collector_filter}%"))
+
+    if vendor_id_filter != "all" and vendor_id_filter:
+        try:
+            query = query.filter(Submission.vendor_id == int(vendor_id_filter))
+        except Exception as e:
+            print(f"Vendor ID filter error: {e}")
+
+    if collector_id_filter != "all" and collector_id_filter:
+        try:
+            query = query.filter(Submission.collector_id == int(collector_id_filter))
+        except Exception as e:
+            print(f"Collector ID filter error: {e}")
+
+    if zone_filter != "all" and zone_filter:
+        query = query.filter(Submission.zone == zone_filter)
+
+    if ward_filter != "all" and ward_filter:
+        query = query.filter(Submission.ward == ward_filter)
+
+    if registered_entity_filter != "all" and registered_entity_filter:
+        query = query.filter(Submission.registered_entity_name.ilike(f"%{registered_entity_filter}%"))
+
+    if business_name_filter != "all" and business_name_filter:
+        query = query.filter(Submission.vendor_business_name.ilike(f"%{business_name_filter}%"))
+
+    if validation_status_filter != "all" and validation_status_filter:
+        query = query.filter(Submission.validation_status == validation_status_filter)
+
+    if waste_type_filter != "all" and waste_type_filter:
+        if waste_type_filter == "Both":
+            query = query.filter(Submission.type_of_waste.in_(["Dry Waste", "Wet Waste", "Both"]))
+        else:
+            query = query.filter(Submission.type_of_waste.in_([waste_type_filter, "Both"]))
+
+    return query
+
+
 @app.route("/admin/reports")
 def admin_reports():
     if "admin_id" not in session:
         return redirect(url_for("admin_login"))
 
-    # Get filter parameters - ADD THESE TWO NEW ONES
-    duration = request.args.get('duration', 'all')
-    date_filter = request.args.get('date', '')
-    vendor_filter = request.args.get('vendor', 'all')
-    collector_filter = request.args.get('collector', 'all')
-    vendor_id_filter = request.args.get('vendor_id', 'all')
-    collector_id_filter = request.args.get('collector_id', 'all')
-    zone_filter = request.args.get('zone', 'all')
-    ward_filter = request.args.get('ward', 'all')
-    # NEW FILTERS
-    registered_entity_filter = request.args.get('registered_entity', 'all')
-    business_name_filter = request.args.get('business_name', 'all')
-    validation_status_filter = request.args.get('validation_status', 'all')
-    
-    # Pagination
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 25, type=int)
-    
-    # Set max limit to prevent timeout
-    MAX_PER_PAGE = 100
-    if per_page > MAX_PER_PAGE:
-        per_page = MAX_PER_PAGE
+    duration = request.args.get("duration", "all")
+    date_filter = request.args.get("date", "")
+    vendor_filter = request.args.get("vendor", "all")
+    collector_filter = request.args.get("collector", "all")
+    vendor_id_filter = request.args.get("vendor_id", "all")
+    collector_id_filter = request.args.get("collector_id", "all")
+    zone_filter = request.args.get("zone", "all")
+    ward_filter = request.args.get("ward", "all")
+    registered_entity_filter = request.args.get("registered_entity", "all")
+    business_name_filter = request.args.get("business_name", "all")
+    validation_status_filter = request.args.get("validation_status", "all")
+
+    page = request.args.get("page", 1, type=int)
+    per_page = request.args.get("per_page", 25, type=int)
+    per_page = min(per_page, 100)
 
     with SessionLocal() as db:
-        # Build query
-        query = db.query(Submission)
-        
-        # Apply date filter
-        if duration == 'custom' and date_filter:
-            try:
-                d = datetime.strptime(date_filter, '%Y-%m-%d').date()
-                start = datetime.combine(d, datetime.min.time())
-                end = datetime.combine(d, datetime.max.time())
-                query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
-            except:
-                pass
-        elif duration == 'all':
-            total_submissions = query.count()
-            if total_submissions > 10000:
-                flash(f"Showing last 10,000 of {total_submissions} total records. Use date filters for complete data.", "warning")
-                six_months_ago = datetime.now() - timedelta(days=180)
-                query = query.filter(Submission.timestamp >= six_months_ago)
-        
-        # Apply other filters - ADD THE NEW ONES
-        if vendor_filter != 'all':
-           query = query.filter(Submission.registered_entity_name == vendor_filter)
-        if collector_filter != 'all':
-            query = query.filter(Submission.collector_name == collector_filter)
-        if vendor_id_filter != 'all':
-            try:
-                query = query.filter(Submission.vendor_id == int(vendor_id_filter))
-            except:
-                pass
-        if collector_id_filter != 'all':
-            try:
-                query = query.filter(Submission.collector_id == int(collector_id_filter))
-            except:
-                pass
-        if zone_filter != 'all':
-            query = query.filter(Submission.zone == zone_filter)
-        if ward_filter != 'all':
-            query = query.filter(Submission.ward == ward_filter)
-        # NEW FILTER CONDITIONS
-        if registered_entity_filter != 'all':
-            query = query.filter(Submission.registered_entity_name == registered_entity_filter)
-        if business_name_filter != 'all':
-            query = query.filter(Submission.vendor_business_name == business_name_filter)
-        
-        if validation_status_filter != 'all':
-            query = query.filter(Submission.validation_status == validation_status_filter)
+        query = apply_submission_report_filters(db.query(Submission))
 
-        # Get total count
         total_submissions = query.count()
-        
-        # Get paginated results
-        submissions = query.order_by(Submission.timestamp.desc()) \
-                           .offset((page - 1) * per_page) \
-                           .limit(per_page) \
-                           .all()
-        
-        # Calculate stats
-        total_quantity = sum(s.quantity_kg or 0 for s in submissions)
-        unique_collectors = len({s.collector_id for s in submissions if s.collector_id})
-        unique_vendors = len({s.vendor_id for s in submissions if s.vendor_id})
+        all_filtered_submissions = query.order_by(Submission.timestamp.desc()).all()
 
-        # Calculate accurate and problem counts
-        accurate_count = 0
-        problem_count = 0
-        for sub in submissions:
-            if sub.validation_status == 'Accurate':
-                accurate_count += 1
-            elif sub.validation_status == 'Problem':
-                problem_count += 1
-        
-        # Zone stats
+        total_quantity = sum(
+            get_effective_waste_weights(s)["total"]
+            for s in all_filtered_submissions
+        )
+
+        unique_collectors = len({
+            s.collector_id for s in all_filtered_submissions if s.collector_id
+        })
+
+        unique_vendors = len({
+            s.vendor_id for s in all_filtered_submissions if s.vendor_id
+        })
+
         zone_stats = {}
-        for s in submissions:
+        for s in all_filtered_submissions:
             z = s.zone or "Unknown"
+            weights = get_effective_waste_weights(s)
+
             if z not in zone_stats:
                 zone_stats[z] = {"count": 0, "quantity": 0.0}
+
             zone_stats[z]["count"] += 1
-            zone_stats[z]["quantity"] += float(s.quantity_kg) if s.quantity_kg else 0.0
+            zone_stats[z]["quantity"] += weights["total"]
 
-        # Get filter dropdown options
-        vendor_options = session.get('vendor_options')
-        if not vendor_options:
-            vendor_options = [v[0] for v in db.query(Submission.registered_entity_name).distinct().filter(Submission.registered_entity_name.isnot(None)).all()]
-            session['vendor_options'] = vendor_options
-        
-        collector_options = session.get('collector_options')
-        if not collector_options:
-            collector_options = [c[0] for c in db.query(Submission.collector_name).distinct().filter(Submission.collector_name.isnot(None)).all()]
-            session['collector_options'] = collector_options
-        
-        zone_options = session.get('zone_options')
-        if not zone_options:
-            zone_options = [z[0] for z in db.query(Submission.zone).distinct().filter(Submission.zone.isnot(None)).all()]
-            session['zone_options'] = zone_options
-        
-        ward_options = session.get('ward_options')
-        if not ward_options:
-            ward_options = [w[0] for w in db.query(Submission.ward).distinct().filter(Submission.ward.isnot(None)).all()]
-            session['ward_options'] = ward_options
-        
-        # NEW OPTIONS FOR REGISTERED ENTITY AND BUSINESS NAME
-        registered_entity_options = [r[0] for r in db.query(Submission.registered_entity_name).distinct().filter(Submission.registered_entity_name.isnot(None)).all()]
-        business_name_options = [b[0] for b in db.query(Submission.vendor_business_name).distinct().filter(Submission.vendor_business_name.isnot(None)).all()]
-        
-        # Years for filter
-        years = session.get('report_years')
-        if not years:
-            years = [int(y[0]) for y in db.query(func.extract('year', Submission.timestamp).label('year')).distinct().order_by(desc('year')).all() if y[0]]
-            session['report_years'] = years
+        submissions = query.order_by(Submission.timestamp.desc())             .offset((page - 1) * per_page)             .limit(per_page)             .all()
 
-        # Vendor and Collector ID options
-        vendor_id_options = [(v.id, f"{v.registered_entity_name} ({v.custom_id})") for v in db.query(Vendor).all()]
-        collector_id_options = [(c.id, f"{c.collector_name} ({c.custom_id})") for c in db.query(Collector).all()]
+        vendor_options = [
+            v[0] for v in db.query(Submission.registered_entity_name)
+            .distinct()
+            .filter(Submission.registered_entity_name.isnot(None))
+            .order_by(Submission.registered_entity_name.asc())
+            .all()
+            if v[0]
+        ]
 
-        # Pagination object
-        total_pages = max(1, (total_submissions + per_page - 1) // per_page)
-        
+        collector_options = [
+            c[0] for c in db.query(Submission.collector_name)
+            .distinct()
+            .filter(Submission.collector_name.isnot(None))
+            .order_by(Submission.collector_name.asc())
+            .all()
+            if c[0]
+        ]
+
+        zone_options = [
+            z[0] for z in db.query(Submission.zone)
+            .distinct()
+            .filter(Submission.zone.isnot(None))
+            .order_by(Submission.zone.asc())
+            .all()
+            if z[0]
+        ]
+
+        ward_options = [
+            w[0] for w in db.query(Submission.ward)
+            .distinct()
+            .filter(Submission.ward.isnot(None))
+            .order_by(Submission.ward.asc())
+            .all()
+            if w[0]
+        ]
+
+        registered_entity_options = vendor_options
+
+        business_name_options = [
+            b[0] for b in db.query(Submission.vendor_business_name)
+            .distinct()
+            .filter(Submission.vendor_business_name.isnot(None))
+            .order_by(Submission.vendor_business_name.asc())
+            .all()
+            if b[0]
+        ]
+
+        years = [
+            int(y[0]) for y in db.query(
+                func.extract("year", Submission.timestamp).label("year")
+            )
+            .distinct()
+            .order_by(desc("year"))
+            .all()
+            if y[0]
+        ]
+
+        vendor_id_options = [
+            (
+                v.id,
+                f"{v.registered_entity_name or v.business_name or 'Vendor'} ({v.custom_id})"
+            )
+            for v in db.query(Vendor).order_by(Vendor.id.desc()).all()
+        ]
+
+        collector_id_options = [
+            (
+                c.id,
+                f"{c.collector_name} ({c.custom_id})"
+            )
+            for c in db.query(Collector).order_by(Collector.id.desc()).all()
+        ]
+
         class Pagination:
             def __init__(self, page, per_page, total):
                 self.page = page
@@ -2247,18 +3051,20 @@ def admin_reports():
                 self.has_next = page < self.pages
                 self.prev_num = page - 1 if page > 1 else None
                 self.next_num = page + 1 if page < self.pages else None
-            
+
             def iter_pages(self, left_edge=2, left_current=2, right_current=5, right_edge=2):
                 last = 0
                 for num in range(1, self.pages + 1):
-                    if num <= left_edge or \
-                       (num > self.page - left_current - 1 and num < self.page + right_current) or \
-                       num > self.pages - right_edge:
+                    if (
+                        num <= left_edge
+                        or (num > self.page - left_current - 1 and num < self.page + right_current)
+                        or num > self.pages - right_edge
+                    ):
                         if last + 1 != num:
                             yield None
                         yield num
                         last = num
-        
+
         pagination = Pagination(page, per_page, total_submissions)
 
     return render_template(
@@ -2279,8 +3085,8 @@ def admin_reports():
         collector_id_filter=collector_id_filter,
         zone_filter=zone_filter,
         ward_filter=ward_filter,
-        registered_entity_filter=registered_entity_filter,  # NEW
-        business_name_filter=business_name_filter,          # NEW
+        registered_entity_filter=registered_entity_filter,
+        business_name_filter=business_name_filter,
         validation_status_filter=validation_status_filter,
         vendor_options=vendor_options,
         collector_options=collector_options,
@@ -2288,16 +3094,19 @@ def admin_reports():
         ward_options=ward_options,
         vendor_id_options=vendor_id_options,
         collector_id_options=collector_id_options,
-        registered_entity_options=registered_entity_options,  # NEW
-        business_name_options=business_name_options,          # NEW
+        registered_entity_options=registered_entity_options,
+        business_name_options=business_name_options,
         years=years,
         months=[],
         dates=[]
     )
+
+
 @app.route("/admin/visualization_data")
 def visualization_data():
     if "admin_id" not in session:
         return jsonify({"error": "Unauthorized"}), 401
+
     duration = request.args.get('duration', 'all')
     year_filter = request.args.get('year', '')
     month_filter = request.args.get('month', '')
@@ -2309,61 +3118,33 @@ def visualization_data():
     zone_filter = request.args.get('zone', 'all')
     ward_filter = request.args.get('ward', 'all')
     waste_type_filter = request.args.get('waste_type', 'all')
-    
-    with SessionLocal() as db:  # CHANGED
-        query = db.query(Submission)
-        if duration == 'custom':
-            if date_filter:
-                selected_date = datetime.strptime(date_filter, '%Y-%m-%d').date()
-                start_date = datetime.combine(selected_date, datetime.min.time())
-                end_date = datetime.combine(selected_date, datetime.max.time())
-                query = query.filter(Submission.timestamp >= start_date, Submission.timestamp <= end_date)
-            elif month_filter:
-                year, month = month_filter.split('-')
-                start_date = datetime(int(year), int(month), 1)
-                end_date = datetime(int(year), int(month) + 1, 1) - timedelta(seconds=1)
-                query = query.filter(Submission.timestamp >= start_date, Submission.timestamp <= end_date)
-            elif year_filter:
-                year = int(year_filter)
-                start_date = datetime(year, 1, 1)
-                end_date = datetime(year + 1, 1, 1) - timedelta(seconds=1)
-                query = query.filter(Submission.timestamp >= start_date, Submission.timestamp <= end_date)
-        if vendor_filter != 'all':
-           query = query.filter(Submission.registered_entity_name == vendor_filter)
-        if collector_filter != 'all':
-            query = query.filter(Submission.collector_name == collector_filter)
-        if vendor_id_filter != 'all':
-            try:
-                query = query.filter(Submission.vendor_id == int(vendor_id_filter))
-            except ValueError:
-                pass
-        if collector_id_filter != 'all':
-            try:
-                query = query.filter(Submission.collector_id == int(collector_id_filter))
-            except ValueError:
-                pass
-        if zone_filter != 'all':
-            query = query.filter(Submission.zone == zone_filter)
-        if ward_filter != 'all':
-            query = query.filter(Submission.ward == ward_filter)
-        if waste_type_filter != 'all':
-            query = query.filter(Submission.type_of_waste == waste_type_filter)
-        
+
+    with SessionLocal() as db:
+        query = apply_submission_report_filters(db.query(Submission))
         submissions = query.all()
+
         collector_data = {}
+
         for submission in submissions:
             collector_name = submission.collector_name or 'Unknown'
+
             if collector_name not in collector_data:
-                collector_data[collector_name] = {'collector_name': collector_name, 'dry_waste': 0, 'wet_waste': 0, 'total_waste': 0}
-            quantity = submission.quantity_kg or 0
-            collector_data[collector_name]['total_waste'] += quantity
-            if submission.type_of_waste == 'Dry Waste':
-                collector_data[collector_name]['dry_waste'] += quantity
-            elif submission.type_of_waste == 'Wet Waste':
-                collector_data[collector_name]['wet_waste'] += quantity
+                collector_data[collector_name] = {
+                    'collector_name': collector_name,
+                    'dry_waste': 0.0,
+                    'wet_waste': 0.0,
+                    'total_waste': 0.0
+                }
+
+            weights = get_effective_waste_weights(submission)
+
+            collector_data[collector_name]['dry_waste'] += weights["dry"]
+            collector_data[collector_name]['wet_waste'] += weights["wet"]
+            collector_data[collector_name]['total_waste'] += weights["total"]
+
         collectors = list(collector_data.values())
         collectors.sort(key=lambda x: x['total_waste'], reverse=True)
-        
+
         return jsonify({
             'collectors': collectors,
             'total_submissions': len(submissions),
@@ -2372,6 +3153,12 @@ def visualization_data():
                 'year': year_filter,
                 'month': month_filter,
                 'date': date_filter,
+                'vendor': vendor_filter,
+                'collector': collector_filter,
+                'vendor_id': vendor_id_filter,
+                'collector_id': collector_id_filter,
+                'zone': zone_filter,
+                'ward': ward_filter,
                 'waste_type': waste_type_filter
             }
         })
@@ -2700,14 +3487,24 @@ def import_gps():
 GPS_API_KEY = os.getenv("GPS_API_KEY")
 
 def _validate_api_key(req):
+    if not GPS_API_KEY:
+        print("❌ GPS_API_KEY is missing in .env")
+        return False
+
     auth = req.headers.get("Authorization", "")
+
     if auth.startswith("Bearer "):
-        return auth.split(" ", 1)[1].strip() == GPS_API_KEY
-    key = (
-        req.headers.get("X-API-KEY")
-        or req.headers.get("X-API-Key")  # accept both
-        or req.args.get("api_key")
-    )
+        key = auth.split(" ", 1)[1].strip()
+    else:
+        key = (
+            req.headers.get("X-API-KEY")
+            or req.headers.get("X-API-Key")
+            or req.args.get("api_key")
+        )
+
+    if not key:
+        return False
+
     return key == GPS_API_KEY
 
 @app.route("/api/update_gps", methods=["POST"])
@@ -2798,15 +3595,424 @@ def shutdown_session(exception=None):
 
 @app.route("/admin/reset_db_connections")
 def reset_db_connections():
-    from database import engine
-    # Dispose of all connections in the pool
-    engine.dispose()
-    return "Connection pool cleared. New connections will use updated schema."
-@app.route("/admin/download_photos_zip")
-def download_photos_zip():
-    """Download filtered photos as compressed ZIP with complete details overlay"""
     if "admin_id" not in session:
         return redirect(url_for("admin_login"))
+
+    from database import engine
+    engine.dispose()
+    return "Connection pool cleared. New connections will use updated schema."
+
+@app.route("/admin/download_photos_zip")
+def download_photos_zip():
+    """Download filtered collection photos as compressed ZIP"""
+    if "admin_id" not in session:
+        return redirect(url_for("admin_login"))
+
+    import os
+    import re
+    import uuid
+    import zipfile
+    import traceback
+    from io import BytesIO
+    from PIL import Image
+
+    # =========================
+    # READ FILTER VALUES
+    # =========================
+    year = request.args.get("year", "").strip()
+    month = request.args.get("month", "").strip()
+    date = request.args.get("date", "").strip()
+    start_date = request.args.get("start_date", "").strip()
+    end_date = request.args.get("end_date", "").strip()
+
+    vendor_id = request.args.get("vendor_id", "all").strip()
+    collector_id = request.args.get("collector_id", "all").strip()
+    registered_entity = request.args.get("registered_entity", "all").strip()
+    business_name = request.args.get("business_name", "all").strip()
+    zone = request.args.get("zone", "all").strip()
+    ward = request.args.get("ward", "all").strip()
+    waste_type = request.args.get("waste_type", "all").strip()
+
+    naming = request.args.get("naming", "original").strip()
+
+    try:
+        quality = int(request.args.get("quality", 75))
+    except Exception:
+        quality = 75
+
+    quality = max(30, min(95, quality))
+
+    def is_selected(value):
+        return value not in ("", "all", None)
+
+    def safe_name(value):
+        value = str(value or "").strip()
+        value = value.replace("\\", "/")
+        value = value.split("/")[-1]
+        value = re.sub(r"[^\w.\-]+", "_", value)
+        value = value.strip("_")
+        return value or "file"
+
+    def clean_image_name(value):
+        value = str(value or "").strip()
+        value = value.replace("\\", "/")
+        value = value.replace("/uploads/", "")
+        value = value.replace("uploads/", "")
+        return os.path.basename(value)
+
+    def find_image_file(filename):
+        clean_filename = clean_image_name(filename)
+
+        upload_folder = app.config.get("UPLOAD_FOLDER", "uploads")
+        upload_folder_abs = os.path.abspath(upload_folder)
+
+        possible_paths = [
+            os.path.join(upload_folder_abs, clean_filename),
+            os.path.join(os.getcwd(), "uploads", clean_filename),
+            os.path.abspath(os.path.join("uploads", clean_filename)),
+        ]
+
+        for path in possible_paths:
+            if os.path.exists(path) and os.path.isfile(path):
+                return path, clean_filename
+
+        return None, clean_filename
+
+    def photo_matches_waste_filter(submission, filename):
+        if waste_type in ("", "all", "Both"):
+            return True
+
+        filename_lower = filename.lower()
+        submission_type = (submission.type_of_waste or "").lower()
+
+        if waste_type == "Dry Waste":
+            if "wet" in filename_lower:
+                return False
+            if submission_type == "wet waste":
+                return False
+            return True
+
+        if waste_type == "Wet Waste":
+            if "dry" in filename_lower:
+                return False
+            if submission_type == "dry waste":
+                return False
+            return True
+
+        return True
+
+    try:
+        with SessionLocal() as db:
+            query = db.query(Submission)
+
+            # =========================
+            # DATE FILTERS
+            # =========================
+            if date:
+                try:
+                    d = datetime.strptime(date, "%Y-%m-%d").date()
+                    start = datetime.combine(d, datetime.min.time())
+                    end = datetime.combine(d, datetime.max.time())
+                    query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+                    print(f"✅ ZIP date filter applied: {date}")
+                except Exception as e:
+                    print(f"⚠️ ZIP date filter error: {e}")
+
+            elif start_date and end_date:
+                try:
+                    start = datetime.strptime(start_date, "%Y-%m-%d")
+                    end = datetime.strptime(end_date, "%Y-%m-%d") + timedelta(days=1) - timedelta(seconds=1)
+                    query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+                    print(f"✅ ZIP date range filter applied: {start_date} to {end_date}")
+                except Exception as e:
+                    print(f"⚠️ ZIP date range error: {e}")
+
+            elif year and month:
+                try:
+                    y = int(year)
+                    m = int(month)
+                    start = datetime(y, m, 1)
+
+                    if m == 12:
+                        end = datetime(y + 1, 1, 1) - timedelta(seconds=1)
+                    else:
+                        end = datetime(y, m + 1, 1) - timedelta(seconds=1)
+
+                    query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+                    print(f"✅ ZIP year-month filter applied: {year}-{month}")
+                except Exception as e:
+                    print(f"⚠️ ZIP month filter error: {e}")
+
+            elif year:
+                try:
+                    y = int(year)
+                    start = datetime(y, 1, 1)
+                    end = datetime(y + 1, 1, 1) - timedelta(seconds=1)
+                    query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+                    print(f"✅ ZIP year filter applied: {year}")
+                except Exception as e:
+                    print(f"⚠️ ZIP year filter error: {e}")
+
+            # =========================
+            # OTHER FILTERS
+            # =========================
+            if is_selected(vendor_id):
+                try:
+                    query = query.filter(Submission.vendor_id == int(vendor_id))
+                    print(f"✅ ZIP vendor filter applied: {vendor_id}")
+                except Exception as e:
+                    print(f"⚠️ ZIP vendor filter error: {e}")
+
+            if is_selected(collector_id):
+                try:
+                    query = query.filter(Submission.collector_id == int(collector_id))
+                    print(f"✅ ZIP collector filter applied: {collector_id}")
+                except Exception as e:
+                    print(f"⚠️ ZIP collector filter error: {e}")
+
+            if is_selected(zone):
+                query = query.filter(Submission.zone == zone)
+                print(f"✅ ZIP zone filter applied: {zone}")
+
+            if is_selected(ward):
+                query = query.filter(Submission.ward == ward)
+                print(f"✅ ZIP ward filter applied: {ward}")
+
+            if is_selected(registered_entity):
+                query = query.filter(Submission.registered_entity_name.ilike(f"%{registered_entity}%"))
+                print(f"✅ ZIP registered entity filter applied: {registered_entity}")
+
+            if is_selected(business_name):
+                query = query.filter(Submission.vendor_business_name.ilike(f"%{business_name}%"))
+                print(f"✅ ZIP business name filter applied: {business_name}")
+
+            # Do not tightly filter Both here. We filter actual photo files below.
+            if waste_type == "Dry Waste":
+                query = query.filter(Submission.type_of_waste.in_(["Dry Waste", "Both"]))
+                print("✅ ZIP waste filter applied: Dry Waste")
+
+            elif waste_type == "Wet Waste":
+                query = query.filter(Submission.type_of_waste.in_(["Wet Waste", "Both"]))
+                print("✅ ZIP waste filter applied: Wet Waste")
+
+            elif waste_type == "Both":
+                query = query.filter(Submission.type_of_waste.in_(["Dry Waste", "Wet Waste", "Both"]))
+                print("✅ ZIP waste filter applied: Both")
+
+            submissions = query.order_by(Submission.timestamp.desc()).all()
+            print(f"📸 ZIP matching submissions: {len(submissions)}")
+
+            photos_to_zip = []
+
+            for submission in submissions:
+                raw_paths = []
+
+                if submission.multiple_image_paths and submission.multiple_image_paths.strip():
+                    raw_paths.extend([
+                        img.strip()
+                        for img in submission.multiple_image_paths.split(",")
+                        if img.strip()
+                    ])
+
+                elif submission.image_path and submission.image_path.strip():
+                    raw_paths.append(submission.image_path.strip())
+
+                used_for_submission = set()
+
+                for raw_path in raw_paths:
+                    full_path, clean_filename = find_image_file(raw_path)
+
+                    if clean_filename in used_for_submission:
+                        continue
+
+                    used_for_submission.add(clean_filename)
+
+                    if not full_path:
+                        print(f"⚠️ ZIP image missing: {raw_path}")
+                        continue
+
+                    if not photo_matches_waste_filter(submission, clean_filename):
+                        print(f"⏭️ ZIP skipped by waste filter: {clean_filename}")
+                        continue
+
+                    photos_to_zip.append({
+                        "submission": submission,
+                        "full_path": full_path,
+                        "clean_filename": clean_filename,
+                    })
+
+            if not photos_to_zip:
+                flash("No photos found for the selected filters. Please try different filter criteria.", "warning")
+                return redirect(url_for("admin_reports"))
+
+            # =========================
+            # CREATE ZIP ON SERVER DISK
+            # More stable than BytesIO for browser download
+            # =========================
+            temp_dir = os.path.join(os.getcwd(), "tmp_downloads")
+            os.makedirs(temp_dir, exist_ok=True)
+
+            temp_zip_path = os.path.join(temp_dir, f"photos_{uuid.uuid4().hex}.zip")
+
+            used_zip_names = set()
+            photo_count = 0
+            total_size = 0
+
+            with zipfile.ZipFile(temp_zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                for index, item in enumerate(photos_to_zip, start=1):
+                    submission = item["submission"]
+                    full_path = item["full_path"]
+                    clean_filename = item["clean_filename"]
+
+                    try:
+                        ext = os.path.splitext(clean_filename)[1].lower()
+                        if ext not in [".jpg", ".jpeg", ".png"]:
+                            ext = ".jpg"
+
+                        if naming == "sequential":
+                            zip_filename = f"Photo_{index:03d}.jpg"
+
+                        elif naming == "with_details":
+                            collector_name = safe_name(submission.collector_name or "Collector")
+                            vendor_name = safe_name(submission.registered_entity_name or "Vendor")
+
+                            filename_lower = clean_filename.lower()
+                            if "dry" in filename_lower:
+                                waste_short = "Dry"
+                            elif "wet" in filename_lower:
+                                waste_short = "Wet"
+                            else:
+                                waste_short = safe_name(submission.type_of_waste or "Waste")
+
+                            if submission.timestamp:
+                                date_part = submission.timestamp.strftime("%d-%b-%Y_%H-%M-%S")
+                            else:
+                                date_part = "NoDate"
+
+                            zip_filename = f"Sub{submission.id}_{collector_name}_{vendor_name}_{waste_short}_{date_part}_{index:03d}.jpg"
+
+                        else:
+                            zip_filename = f"Sub{submission.id}_{safe_name(clean_filename)}"
+
+                        zip_filename = safe_name(zip_filename)
+
+                        # avoid duplicate names inside ZIP
+                        base, extension = os.path.splitext(zip_filename)
+                        if not extension:
+                            extension = ".jpg"
+
+                        final_zip_filename = zip_filename
+                        duplicate_counter = 1
+
+                        while final_zip_filename in used_zip_names:
+                            final_zip_filename = f"{base}_{duplicate_counter}{extension}"
+                            duplicate_counter += 1
+
+                        used_zip_names.add(final_zip_filename)
+
+                        # Compress image
+                        try:
+                            img = Image.open(full_path)
+
+                            if img.mode != "RGB":
+                                img = img.convert("RGB")
+
+                            img.thumbnail((1600, 1600))
+
+                            img_bytes = BytesIO()
+                            img.save(img_bytes, format="JPEG", quality=quality, optimize=True)
+                            img_data = img_bytes.getvalue()
+
+                            if not final_zip_filename.lower().endswith(".jpg"):
+                                final_zip_filename = os.path.splitext(final_zip_filename)[0] + ".jpg"
+
+                            zf.writestr(final_zip_filename, img_data)
+                            total_size += len(img_data)
+
+                        except Exception as img_error:
+                            print(f"⚠️ Image compression failed, adding original: {clean_filename} | {img_error}")
+                            zf.write(full_path, final_zip_filename)
+                            total_size += os.path.getsize(full_path)
+
+                        photo_count += 1
+                        print(f"✅ ZIP added: {final_zip_filename}")
+
+                    except Exception as photo_error:
+                        print(f"❌ ZIP photo error for {clean_filename}: {photo_error}")
+                        traceback.print_exc()
+                        continue
+
+            if photo_count == 0 or not os.path.exists(temp_zip_path) or os.path.getsize(temp_zip_path) == 0:
+                flash("ZIP could not be created. Please try again.", "error")
+                return redirect(url_for("admin_reports"))
+
+            # =========================
+            # DOWNLOAD NAME
+            # =========================
+            filter_parts = []
+
+            if date:
+                filter_parts.append(date)
+            elif start_date and end_date:
+                filter_parts.append(f"{start_date}_to_{end_date}")
+            elif year and month:
+                filter_parts.append(f"{year}-{month}")
+            elif year:
+                filter_parts.append(year)
+
+            if is_selected(vendor_id):
+                filter_parts.append(f"Vendor{vendor_id}")
+
+            if is_selected(collector_id):
+                filter_parts.append(f"Collector{collector_id}")
+
+            if is_selected(zone):
+                filter_parts.append(f"Zone_{zone}")
+
+            if is_selected(ward):
+                filter_parts.append(f"Ward_{ward}")
+
+            if is_selected(waste_type):
+                filter_parts.append(waste_type.replace(" ", "_"))
+
+            filter_text = "_".join(filter_parts) if filter_parts else "All"
+            filter_text = safe_name(filter_text)
+
+            download_name = f"Photos_{filter_text}_{photo_count}images_{max(1, total_size // 1024)}KB.zip"
+
+            print(f"✅ ZIP ready: {download_name}")
+            print(f"✅ ZIP path: {temp_zip_path}")
+            print(f"✅ ZIP size: {os.path.getsize(temp_zip_path)} bytes")
+
+            response = send_file(
+                temp_zip_path,
+                mimetype="application/zip",
+                as_attachment=True,
+                download_name=download_name,
+                conditional=False,
+                max_age=0
+            )
+
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["X-Content-Type-Options"] = "nosniff"
+
+            # Delete temp ZIP after response is closed
+            @response.call_on_close
+            def cleanup_zip():
+                try:
+                    if os.path.exists(temp_zip_path):
+                        os.remove(temp_zip_path)
+                        print(f"🧹 Deleted temp ZIP: {temp_zip_path}")
+                except Exception as cleanup_error:
+                    print(f"⚠️ Could not delete temp ZIP: {cleanup_error}")
+
+            return response
+
+    except Exception as e:
+        print(f"❌ ZIP download route error: {e}")
+        traceback.print_exc()
+        flash(f"Error creating ZIP: {str(e)}", "error")
+        return redirect(url_for("admin_reports"))
     
     from PIL import Image, ImageDraw, ImageFont
     import zipfile
@@ -2837,31 +4043,49 @@ def download_photos_zip():
         
         # Apply time filters
         if date:
-            d = datetime.strptime(date, '%Y-%m-%d').date()
-            start = datetime.combine(d, datetime.min.time())
-            end = datetime.combine(d, datetime.max.time())
-            query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+            try:
+                d = datetime.strptime(date, '%Y-%m-%d').date()
+                start = datetime.combine(d, datetime.min.time())
+                end = datetime.combine(d, datetime.max.time())
+                query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+            except:
+                pass
         elif year and month:
-            start_dt = datetime(int(year), int(month), 1)
-            if month == '12':
-                end_dt = datetime(int(year) + 1, 1, 1) - timedelta(seconds=1)
-            else:
-                end_dt = datetime(int(year), int(month) + 1, 1) - timedelta(seconds=1)
-            query = query.filter(Submission.timestamp >= start_dt, Submission.timestamp <= end_dt)
+            try:
+                start_dt = datetime(int(year), int(month), 1)
+                if month == '12':
+                    end_dt = datetime(int(year) + 1, 1, 1) - timedelta(seconds=1)
+                else:
+                    end_dt = datetime(int(year), int(month) + 1, 1) - timedelta(seconds=1)
+                query = query.filter(Submission.timestamp >= start_dt, Submission.timestamp <= end_dt)
+            except:
+                pass
         elif year:
-            start_dt = datetime(int(year), 1, 1)
-            end_dt = datetime(int(year) + 1, 1, 1) - timedelta(seconds=1)
-            query = query.filter(Submission.timestamp >= start_dt, Submission.timestamp <= end_dt)
+            try:
+                start_dt = datetime(int(year), 1, 1)
+                end_dt = datetime(int(year) + 1, 1, 1) - timedelta(seconds=1)
+                query = query.filter(Submission.timestamp >= start_dt, Submission.timestamp <= end_dt)
+            except:
+                pass
         elif start_date and end_date:
-            start = datetime.strptime(start_date, '%Y-%m-%d')
-            end = datetime.strptime(end_date, '%Y-%m-%d') + timedelta(days=1) - timedelta(seconds=1)
-            query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+            try:
+                start = datetime.strptime(start_date, '%Y-%m-%d')
+                end = datetime.strptime(end_date, '%Y-%m-%d') + timedelta(days=1) - timedelta(seconds=1)
+                query = query.filter(Submission.timestamp >= start, Submission.timestamp <= end)
+            except:
+                pass
         
         # Apply other filters
         if vendor_id != 'all':
-            query = query.filter(Submission.vendor_id == int(vendor_id))
+            try:
+                query = query.filter(Submission.vendor_id == int(vendor_id))
+            except:
+                pass
         if collector_id != 'all':
-            query = query.filter(Submission.collector_id == int(collector_id))
+            try:
+                query = query.filter(Submission.collector_id == int(collector_id))
+            except:
+                pass
         if zone != 'all':
             query = query.filter(Submission.zone == zone)
         if ward != 'all':
@@ -2878,202 +4102,232 @@ def download_photos_zip():
         
         submissions = query.all()
         
+        # ========== ADD THIS CHECK - PREVENT EMPTY ZIP ==========
+        # First, check if there are any actual photos matching the filters
+        has_any_photo = False
+        photo_paths_to_process = []
+        
+        for submission in submissions:
+            image_paths = []
+            if submission.multiple_image_paths:
+                image_paths = [img.strip() for img in submission.multiple_image_paths.split(',') if img.strip()]
+            elif submission.image_path:
+                image_paths = [submission.image_path]
+            
+            for img_path in image_paths:
+                clean_filename = os.path.basename(img_path.replace('\\', '/'))
+                full_path = os.path.join(app.config['UPLOAD_FOLDER'], clean_filename)
+                if os.path.exists(full_path):
+                    has_any_photo = True
+                    photo_paths_to_process.append({
+                        'submission': submission,
+                        'img_path': img_path,
+                        'full_path': full_path,
+                        'clean_filename': clean_filename
+                    })
+        
+        # If no photos found, show message and redirect
+        if not has_any_photo:
+            # Build filter description for the message
+            filter_desc = []
+            if vendor_id != 'all':
+                filter_desc.append(f"Vendor ID: {vendor_id}")
+            if collector_id != 'all':
+                filter_desc.append(f"Collector ID: {collector_id}")
+            if zone != 'all':
+                filter_desc.append(f"Zone: {zone}")
+            if ward != 'all':
+                filter_desc.append(f"Ward: {ward}")
+            if waste_type != 'all':
+                filter_desc.append(f"Waste Type: {waste_type}")
+            if registered_entity != 'all':
+                filter_desc.append(f"Registered Entity: {registered_entity}")
+            if business_name != 'all':
+                filter_desc.append(f"Business Name: {business_name}")
+            if date:
+                filter_desc.append(f"Date: {date}")
+            elif year and month:
+                filter_desc.append(f"Month: {year}-{month}")
+            elif year:
+                filter_desc.append(f"Year: {year}")
+            
+            filter_text = ", ".join(filter_desc) if filter_desc else "selected filters"
+            flash(f"No photos found for {filter_text}. Please try different filter criteria.", "warning")
+            return redirect(url_for("admin_reports"))
+        # ========== END OF CHECK ==========
+        
         # Create ZIP file in memory
         memory_file = BytesIO()
         photo_count = 0
         total_size = 0
         
         with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zf:
-            for submission in submissions:
-                # Get all image paths for this submission
-                image_paths = []
-                if submission.multiple_image_paths:
-                    image_paths = [img.strip() for img in submission.multiple_image_paths.split(',') if img.strip()]
-                elif submission.image_path:
-                    image_paths = [submission.image_path]
+            # Use the pre-filtered photo paths to avoid re-checking
+            for photo_data in photo_paths_to_process:
+                submission = photo_data['submission']
+                img_path = photo_data['img_path']
+                full_path = photo_data['full_path']
+                clean_filename = photo_data['clean_filename']
                 
-                # Get vendor and collector details
-                vendor = db.query(Vendor).get(submission.vendor_id) if submission.vendor_id else None
-                collector = db.query(Collector).get(submission.collector_id) if submission.collector_id else None
-                
-                for idx, img_path in enumerate(image_paths):
+                try:
+                    # Get vendor and collector details
+                    vendor = db.query(Vendor).get(submission.vendor_id) if submission.vendor_id else None
+                    collector = db.query(Collector).get(submission.collector_id) if submission.collector_id else None
+                    
+                    # ============================================
+                    # STEP 1: ADD DETAILS OVERLAY TO IMAGE
+                    # ============================================
+                    # Open the image
+                    img = Image.open(full_path)
+                    
+                    # Convert to RGB if necessary
+                    if img.mode != 'RGB':
+                        img = img.convert('RGB')
+                    
+                    draw = ImageDraw.Draw(img)
+                    width, height = img.size
+                    
+                    # Calculate font sizes
+                    base_font_size = max(20, int(width / 40))
+                    large_font_size = base_font_size + 8
+                    medium_font_size = base_font_size + 4
+                    small_font_size = base_font_size
+                    
+                    # Try to use fonts
                     try:
-                        # Clean the filename
-                        clean_filename = os.path.basename(img_path.replace('\\', '/'))
-                        
-                        # URL decode the filename if it was encoded
-                        try:
-                            clean_filename = urllib.parse.unquote(clean_filename)
-                        except:
-                            pass
-                        
-                        full_path = os.path.join(app.config['UPLOAD_FOLDER'], clean_filename)
-                        print(f"📸 Processing: {full_path}")
-                        
-                        if os.path.exists(full_path):
-                            # ============================================
-                            # STEP 1: ADD DETAILS OVERLAY TO IMAGE
-                            # ============================================
-                            # Open the image
-                            img = Image.open(full_path)
-                            
-                            # Convert to RGB if necessary
-                            if img.mode != 'RGB':
-                                img = img.convert('RGB')
-                            
-                            draw = ImageDraw.Draw(img)
-                            width, height = img.size
-                            
-                            # Calculate font sizes
-                            base_font_size = max(20, int(width / 40))
-                            large_font_size = base_font_size + 8
-                            medium_font_size = base_font_size + 4
-                            small_font_size = base_font_size
-                            
-                            # Try to use fonts
-                            try:
-                                font_large = ImageFont.truetype("arial.ttf", large_font_size)
-                                font_medium = ImageFont.truetype("arial.ttf", medium_font_size)
-                                font_small = ImageFont.truetype("arial.ttf", small_font_size)
-                            except:
-                                font_large = ImageFont.load_default()
-                                font_medium = ImageFont.load_default()
-                                font_small = ImageFont.load_default()
-                            
-                            # Create overlay (black background with transparency)
-                            overlay_height = int(height * 0.32)
-                            overlay = Image.new('RGBA', (width, overlay_height), (0, 0, 0, 210))
-                            img.paste(overlay, (0, 0), overlay)
-                            
-                            y_position = 12
-                            padding = 15
-                            
-                            # ===== LINE 1: Submission ID and Timestamp =====
-                            submission_timestamp = submission.timestamp.strftime('%Y-%m-%d %H:%M') if submission.timestamp else 'N/A'
-                            submission_text = f"#{submission.id} | {submission_timestamp}"
-                            draw.text((padding, y_position), submission_text, fill='white', font=font_medium)
-                            y_position += medium_font_size + 8
-                            
-                            # ===== LINE 2: Collector Info =====
-                            collector_id_display = collector.custom_id if collector and collector.custom_id else f"C{submission.collector_id}"
-                            collector_name = submission.collector_name or 'Collector'
-                            collector_text = f"Collector: {collector_name} ({collector_id_display}) | Mob: {submission.collector_mobile or 'N/A'}"
-                            draw.text((padding, y_position), collector_text, fill='white', font=font_medium)
-                            y_position += medium_font_size + 8
-                            
-                            # ===== LINE 3: Vendor Info =====
-                            vendor_id_display = vendor.custom_id if vendor and vendor.custom_id else f"V{submission.vendor_id}"
-                            vendor_name = submission.registered_entity_name or 'Vendor'
-                            vendor_text = f"Vendor: {vendor_name} ({vendor_id_display}) | Ph: {submission.vendor_phone or 'N/A'}"
-                            draw.text((padding, y_position), vendor_text, fill='white', font=font_medium)
-                            y_position += medium_font_size + 12
-                            
-                            # ===== LINE 4: Waste Type and Weight =====
-                            waste_type_display = "Collection"
-                            waste_color = '#4ade80'
-                            individual_weight = 0
-                            
-                            # Extract from filename
-                            weight_match = re.search(r'(\d+(?:\.\d+)?)kg', clean_filename, re.IGNORECASE)
-                            if weight_match:
-                                individual_weight = float(weight_match.group(1))
-                            
-                            if 'drywaste' in clean_filename.lower():
-                                waste_type_display = "Dry Waste"
-                                waste_color = '#4ade80'
-                            elif 'wetwaste' in clean_filename.lower():
-                                waste_type_display = "Wet Waste"
-                                waste_color = '#60a5fa'
-                            
-                            if individual_weight > 0:
-                                waste_text = f"{waste_type_display} | {individual_weight:.1f} KG"
-                            else:
-                                waste_text = f"{waste_type_display} | {submission.quantity_kg or 0} KG"
-                            
-                            draw.text((padding, y_position), waste_text, fill=waste_color, font=font_large)
-                            y_position += large_font_size + 8
-                            
-                            # ===== LINE 5: Location Address =====
-                            if submission.location:
-                                chars_per_line = int(width / (small_font_size * 0.65))
-                                wrapped_address = textwrap.fill(submission.location, width=chars_per_line)
-                                draw.text((padding, y_position), wrapped_address, fill='#dddddd', font=font_small)
-                                y_position += (len(wrapped_address.split('\n')) * small_font_size) + 5
-                            
-                            # ===== LINE 6: Coordinates =====
-                            if submission.geo_lat and submission.geo_lon:
-                                coord_text = f"📍 Lat: {submission.geo_lat}° | Lon: {submission.geo_lon}°"
-                                draw.text((padding, y_position), coord_text, fill='#aaaaaa', font=font_small)
-                            
-                            print(f"✅ Added overlay to {clean_filename}")
-                            
-                            # ============================================
-                            # STEP 2: CREATE FILENAME WITH COLLECTOR NAME & VENDOR NAME
-                            # Format: Sub{id}_{collector_name}_{collector_id}_{vendor_name}_{vendor_id}_{waste_type}_{weight}kg_{date}_{time}.jpg
-                            # ============================================
-                            collector_name_clean = collector_name.replace(' ', '_')
-                            vendor_name_clean = vendor_name.replace(' ', '_')
-                            collector_id_val = collector_id_display
-                            vendor_id_val = vendor_id_display
-                            
-                            # Waste type short code
-                            if waste_type_display == "Dry Waste":
-                                waste_short = "Dry"
-                            elif waste_type_display == "Wet Waste":
-                                waste_short = "Wet"
-                            else:
-                                waste_short = "Col"
-                            
-                            # Weight value
-                            if individual_weight > 0:
-                                weight_val = f"{individual_weight:.1f}".replace('.', '_')
-                            else:
-                                weight_val = str(int(submission.quantity_kg or 0))
-                            
-                            # Get date and time from timestamp
-                            if submission.timestamp:
-                                dt = submission.timestamp
-                                # Date format: DD-MMM-YYYY
-                                day = dt.strftime('%d')
-                                month = dt.strftime('%b')
-                                year = dt.strftime('%Y')
-                                date_str = f"{day}-{month}-{year}"
-                                # Time format: HH-MM-SS (24-hour)
-                                time_str = dt.strftime('%H-%M-%S')
-                            else:
-                                date_str = "NoDate"
-                                time_str = "NoTime"
-                            
-                            # Create the new filename with collector name and vendor name
-                            zip_filename = f"Sub{submission.id}_{collector_name_clean}_{collector_id_val}_{vendor_name_clean}_{vendor_id_val}_{waste_short}_{weight_val}kg_{date_str}_{time_str}.jpg"
-                            
-                            # Replace spaces and special characters
-                            zip_filename = zip_filename.replace(' ', '_').replace('(', '').replace(')', '').replace('/', '_').replace(':', '').replace('__', '_')
-                            print(f"📸 New filename: {zip_filename}")
-                            
-                            # Save the image with overlay to bytes
-                            img_bytes = BytesIO()
-                            img.save(img_bytes, format='JPEG', quality=quality, optimize=True)
-                            img_size = img_bytes.tell()
-                            total_size += img_size
-                            
-                            # Add to zip with the new filename
-                            zf.writestr(zip_filename, img_bytes.getvalue())
-                            photo_count += 1
-                            print(f"✅ Added to ZIP: {zip_filename} ({img_size} bytes)")
-                                
-                        else:
-                            print(f"❌ Image not found: {full_path}")
-                            
-                    except Exception as e:
-                        print(f"❌ Error processing {img_path}: {e}")
-                        import traceback
-                        traceback.print_exc()
+                        font_large = ImageFont.truetype("arial.ttf", large_font_size)
+                        font_medium = ImageFont.truetype("arial.ttf", medium_font_size)
+                        font_small = ImageFont.truetype("arial.ttf", small_font_size)
+                    except:
+                        font_large = ImageFont.load_default()
+                        font_medium = ImageFont.load_default()
+                        font_small = ImageFont.load_default()
+                    
+                    # Create overlay (black background with transparency)
+                    overlay_height = int(height * 0.32)
+                    overlay = Image.new('RGBA', (width, overlay_height), (0, 0, 0, 210))
+                    img.paste(overlay, (0, 0), overlay)
+                    
+                    y_position = 12
+                    padding = 15
+                    
+                    # ===== LINE 1: Submission ID and Timestamp =====
+                    submission_timestamp = submission.timestamp.strftime('%Y-%m-%d %H:%M') if submission.timestamp else 'N/A'
+                    submission_text = f"#{submission.id} | {submission_timestamp}"
+                    draw.text((padding, y_position), submission_text, fill='white', font=font_medium)
+                    y_position += medium_font_size + 8
+                    
+                    # ===== LINE 2: Collector Info =====
+                    collector_id_display = collector.custom_id if collector and collector.custom_id else f"C{submission.collector_id}"
+                    collector_name = submission.collector_name or 'Collector'
+                    collector_text = f"Collector: {collector_name} ({collector_id_display}) | Mob: {submission.collector_mobile or 'N/A'}"
+                    draw.text((padding, y_position), collector_text, fill='white', font=font_medium)
+                    y_position += medium_font_size + 8
+                    
+                    # ===== LINE 3: Vendor Info =====
+                    vendor_id_display = vendor.custom_id if vendor and vendor.custom_id else f"V{submission.vendor_id}"
+                    vendor_name = submission.registered_entity_name or 'Vendor'
+                    vendor_text = f"Vendor: {vendor_name} ({vendor_id_display}) | Ph: {submission.vendor_phone or 'N/A'}"
+                    draw.text((padding, y_position), vendor_text, fill='white', font=font_medium)
+                    y_position += medium_font_size + 12
+                    
+                    # ===== LINE 4: Waste Type and Weight =====
+                    waste_type_display = "Collection"
+                    waste_color = '#4ade80'
+                    individual_weight = 0
+                    
+                    # Extract from filename
+                    weight_match = re.search(r'(\d+(?:\.\d+)?)kg', clean_filename, re.IGNORECASE)
+                    if weight_match:
+                        individual_weight = float(weight_match.group(1))
+                    
+                    if 'dry' in clean_filename.lower():
+                        waste_type_display = "Dry Waste"
+                        waste_color = '#4ade80'
+                    elif 'wet' in clean_filename.lower():
+                        waste_type_display = "Wet Waste"
+                        waste_color = '#60a5fa'
+                    
+                    if individual_weight > 0:
+                        waste_text = f"{waste_type_display} | {individual_weight:.1f} KG"
+                    else:
+                        waste_text = f"{waste_type_display} | {submission.quantity_kg or 0} KG"
+                    
+                    draw.text((padding, y_position), waste_text, fill=waste_color, font=font_large)
+                    y_position += large_font_size + 8
+                    
+                    # ===== LINE 5: Location Address =====
+                    if submission.location:
+                        chars_per_line = int(width / (small_font_size * 0.65))
+                        wrapped_address = textwrap.fill(submission.location, width=chars_per_line)
+                        draw.text((padding, y_position), wrapped_address, fill='#dddddd', font=font_small)
+                        y_position += (len(wrapped_address.split('\n')) * small_font_size) + 5
+                    
+                    # ===== LINE 6: Coordinates =====
+                    if submission.geo_lat and submission.geo_lon:
+                        coord_text = f"📍 Lat: {submission.geo_lat}° | Lon: {submission.geo_lon}°"
+                        draw.text((padding, y_position), coord_text, fill='#aaaaaa', font=font_small)
+                    
+                    print(f"✅ Added overlay to {clean_filename}")
+                    
+                    # ============================================
+                    # STEP 2: CREATE FILENAME WITH COLLECTOR NAME & VENDOR NAME
+                    # ============================================
+                    collector_name_clean = collector_name.replace(' ', '_')
+                    vendor_name_clean = vendor_name.replace(' ', '_')
+                    collector_id_val = collector_id_display
+                    vendor_id_val = vendor_id_display
+                    
+                    # Waste type short code
+                    if waste_type_display == "Dry Waste":
+                        waste_short = "Dry"
+                    elif waste_type_display == "Wet Waste":
+                        waste_short = "Wet"
+                    else:
+                        waste_short = "Col"
+                    
+                    # Weight value
+                    if individual_weight > 0:
+                        weight_val = f"{individual_weight:.1f}".replace('.', '_')
+                    else:
+                        weight_val = str(int(submission.quantity_kg or 0))
+                    
+                    # Get date and time from timestamp
+                    if submission.timestamp:
+                        dt = submission.timestamp
+                        day = dt.strftime('%d')
+                        month = dt.strftime('%b')
+                        year = dt.strftime('%Y')
+                        date_str = f"{day}-{month}-{year}"
+                        time_str = dt.strftime('%H-%M-%S')
+                    else:
+                        date_str = "NoDate"
+                        time_str = "NoTime"
+                    
+                    # Create the new filename
+                    zip_filename = f"Sub{submission.id}_{collector_name_clean}_{collector_id_val}_{vendor_name_clean}_{vendor_id_val}_{waste_short}_{weight_val}kg_{date_str}_{time_str}.jpg"
+                    
+                    # Replace spaces and special characters
+                    zip_filename = zip_filename.replace(' ', '_').replace('(', '').replace(')', '').replace('/', '_').replace(':', '').replace('__', '_')
+                    
+                    # Save the image with overlay to bytes
+                    img_bytes = BytesIO()
+                    img.save(img_bytes, format='JPEG', quality=quality, optimize=True)
+                    img_size = img_bytes.tell()
+                    total_size += img_size
+                    
+                    # Add to zip with the new filename
+                    zf.writestr(zip_filename, img_bytes.getvalue())
+                    photo_count += 1
+                    print(f"✅ Added to ZIP: {zip_filename} ({img_size} bytes)")
+                    
+                except Exception as e:
+                    print(f"❌ Error processing {img_path}: {e}")
+                    continue
         
-        memory_file.seek(0)
-        
+        # Final check - if no photos were added despite earlier check, redirect
         if photo_count == 0:
-            flash("No photos found matching your filters", "warning")
+            flash("No photos could be processed. Please try different filter criteria.", "warning")
             return redirect(url_for("admin_reports"))
         
         # Generate filename with filters
@@ -3090,12 +4344,17 @@ def download_photos_zip():
         # Clean filename for download
         download_name = download_name.replace(' ', '_').replace('(', '').replace(')', '')
         
-        return send_file(
-            memory_file,
-            mimetype='application/zip',
-            as_attachment=True,
-            download_name=download_name
-        )
+        memory_file.seek(0)
+        zip_bytes = memory_file.getvalue()
+
+        response = make_response(zip_bytes)
+        response.headers["Content-Type"] = "application/zip"
+        response.headers["Content-Disposition"] = f"attachment; filename={download_name}"
+        response.headers["Content-Length"] = str(len(zip_bytes))
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+
+        return response
 
 @app.route("/admin/preview_photo_count")
 def preview_photo_count():
@@ -3157,6 +4416,27 @@ def preview_photo_count():
                 query = query.filter(Submission.type_of_waste == waste_type)
         
         submissions = query.all()
+        # Check if there are any actual photos
+        has_photo = False
+        for submission in submissions:
+            image_paths = []
+            if submission.multiple_image_paths:
+                image_paths = [img.strip() for img in submission.multiple_image_paths.split(',') if img.strip()]
+            elif submission.image_path:
+                image_paths = [submission.image_path]
+            
+            for img_path in image_paths:
+                clean_filename = os.path.basename(img_path.replace('\\', '/'))
+                full_path = os.path.join(app.config['UPLOAD_FOLDER'], clean_filename)
+                if os.path.exists(full_path):
+                    has_photo = True
+                    break
+            if has_photo:
+                break
+
+        if not has_photo:
+            flash("No related photos found", "warning")
+            return redirect(url_for("admin_reports"))
         photo_count = 0
         total_size = 0
         
@@ -3180,33 +4460,25 @@ def preview_photo_count():
         })
 @app.route("/admin/reset_vendors_table")
 def reset_vendors_table():
-    if "admin_id" not in session:
-        return redirect(url_for("admin_login"))
-    
-    from database import engine
-    from models import Vendor
-    
-    # Drop and recreate just the vendors table
-    Vendor.__table__.drop(engine, checkfirst=True)
-    Vendor.__table__.create(engine)
-    
-    return "Vendors table has been reset with correct indexes. Restart your app now."
+    return "This route is disabled on production server.", 403
 
 # ==================== WEIGHING MACHINE MANAGEMENT ====================
 
 def generate_machine_custom_id():
-    """Generate custom machine ID in format NMFSCL0001, NMFSCL0002, etc."""
-    with SessionLocal() as db:  # ✅ FIXED: Use SessionLocal
+    """Generate custom machine ID in format NMFWEM0001, NMFWEM0002, etc."""
+    with SessionLocal() as db:
         last_machine = db.query(WeighingMachine).order_by(WeighingMachine.id.desc()).first()
         if last_machine and last_machine.machine_id:
             try:
-                last_number = int(last_machine.machine_id[6:])  # NMFSCL = 6 chars
+                # Extract number after the prefix
+                # For NMFWEM0001, prefix length is 6 chars (NMFWEM)
+                last_number = int(last_machine.machine_id[6:])  # NMFWEM = 6 chars
                 new_number = last_number + 1
-            except:
+            except (ValueError, IndexError):
                 new_number = 1
         else:
             new_number = 1
-        return f"NMFSCL{new_number:04d}"
+        return f"NMFWEM{new_number:04d}"
 
 
 def generate_machine_qr(machine_id, machine_name, bluetooth_name, host_url):
@@ -3251,9 +4523,10 @@ def add_weigh_machine():
         return redirect(url_for("admin_login"))
     
     if request.method == "POST":
-        machine_name = request.form.get("machine_name")
-        bluetooth_name = request.form.get("bluetooth_name")
-        location = request.form.get("location")
+        machine_name = (request.form.get("machine_name") or "").strip()
+        bluetooth_name = (request.form.get("bluetooth_name") or "").strip()
+        
+
         
         if not machine_name or not bluetooth_name:
             flash("Machine name and Bluetooth name are required", "error")
@@ -3277,7 +4550,7 @@ def add_weigh_machine():
                     machine_id=machine_id,
                     machine_name=machine_name,
                     bluetooth_name=bluetooth_name,
-                    location=location,
+                  
                     is_active=1
                 )
                 db.add(new_machine)
@@ -3315,9 +4588,9 @@ def edit_weigh_machine(machine_id):
             return redirect(url_for("weigh_management"))
         
         if request.method == "POST":
-            machine.machine_name = request.form.get("machine_name")
-            machine.bluetooth_name = request.form.get("bluetooth_name")
-            machine.location = request.form.get("location")
+            machine.machine_name = (request.form.get("machine_name") or "").strip()
+            machine.bluetooth_name = (request.form.get("bluetooth_name") or "").strip()
+            
             machine.is_active = 1 if request.form.get("is_active") == "1" else 0
             
             try:
@@ -3389,9 +4662,9 @@ def get_weighing_machines():
             {
                 "id": m.id,
                 "machine_id": m.machine_id,
-                "machine_name": m.machine_name,
-                "bluetooth_name": m.bluetooth_name,
-                "location": m.location or "",
+                "machine_name": (m.machine_name or "").strip(),
+                "bluetooth_name": (m.bluetooth_name or "").strip(),
+                "location": getattr(m, "location", "") or "",
                 "is_active": bool(m.is_active)
             }
             for m in machines
@@ -3459,7 +4732,78 @@ def rename_photo_files(submission_id, image_paths, collector_name, collector_cus
             print(f"❌ Error renaming {old_path}: {e}")
             renamed_paths.append(old_path)
     
-    return renamed_paths    
+    return renamed_paths   
+
+
+@app.route('/admin/debug_photos/<submission_id>')
+def debug_photos(submission_id):
+    if "admin_id" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+    
+    with SessionLocal() as db:
+        submission = db.query(Submission).get(submission_id)
+        if not submission:
+            return jsonify({"error": "Submission not found"}), 404
+        
+        image_paths = []
+        if submission.multiple_image_paths:
+            image_paths = [img.strip() for img in submission.multiple_image_paths.split(',') if img.strip()]
+        elif submission.image_path:
+            image_paths = [submission.image_path]
+        
+        result = []
+        for img_path in image_paths:
+            clean_filename = os.path.basename(img_path.replace('\\', '/'))
+            full_path = os.path.join(app.config['UPLOAD_FOLDER'], clean_filename)
+            result.append({
+                'stored_path': img_path,
+                'clean_filename': clean_filename,
+                'full_path': full_path,
+                'exists': os.path.exists(full_path),
+                'size': os.path.getsize(full_path) if os.path.exists(full_path) else 0
+            })
+        
+        return jsonify({
+            'submission_id': submission_id,
+            'multiple_image_paths': submission.multiple_image_paths,
+            'image_path': submission.image_path,
+            'photos': result
+        })    
+
+@app.route("/api/vendors/search")
+def api_vendors_search():
+    if "collector_id" not in session and "admin_id" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
+    q = (request.args.get("q") or "").strip()
+
+    with SessionLocal() as db:
+        query = db.query(Vendor)
+
+        if q:
+            like = f"%{q}%"
+            query = query.filter(
+                or_(
+                    Vendor.custom_id.ilike(like),
+                    Vendor.registered_entity_name.ilike(like),
+                    Vendor.business_name.ilike(like),
+                    Vendor.permanent_phone_number.ilike(like)
+                )
+            )
+
+        vendors = query.order_by(Vendor.custom_id.asc()).limit(50).all()
+
+        return jsonify([
+            {
+                "id": str(v.id),
+                "custom_id": v.custom_id or "",
+                "registered_entity_name": v.registered_entity_name or "",
+                "business_name": v.business_name or "",
+                "phone": v.permanent_phone_number or "",
+                "label": f"{v.custom_id or ''} | {v.business_name or v.registered_entity_name or 'N/A'} | {v.permanent_phone_number or 'N/A'}"
+            }
+            for v in vendors
+        ])
 
 if __name__ == "__main__":
 
@@ -3470,3 +4814,25 @@ if __name__ == "__main__":
 
 # if __name__ == "__main__":
 #     app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

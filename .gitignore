@@ -68,3 +68,7 @@ backend/downloads/*
 
 # Static files (if you want to exclude them)
 # backend/static/images/*
+
+Creds.json
+a.json
+*.json

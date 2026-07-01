@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Text, Date
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Text, Date, Numeric, Enum
 from sqlalchemy.orm import relationship
 from datetime import datetime
 import pytz
@@ -176,4 +176,65 @@ class WeighingMachine(Base):
     is_active = Column(Integer, default=1)
     qr_code_path = Column(String(300), nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(IST))
-    last_calibration = Column(Date, nullable=True)    
+    last_calibration = Column(Date, nullable=True) 
+
+
+class CollectorDraftSession(Base):
+    __tablename__ = "collector_draft_sessions"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+
+    draft_session_id = Column(String(100), nullable=False, unique=True, index=True)
+
+    collector_id = Column(Integer, nullable=False, index=True)
+    vendor_id = Column(Integer, nullable=True, index=True)
+
+    location = Column(Text, nullable=True)
+    geo_lat = Column(String(50), nullable=True)
+    geo_lon = Column(String(50), nullable=True)
+
+    status = Column(
+        Enum("draft", "submitted", "cancelled"),
+        nullable=False,
+        default="draft"
+    )
+
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+    submitted_at = Column(DateTime, nullable=True)
+
+
+class CollectorDraftEntry(Base):
+    __tablename__ = "collector_draft_entries"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+
+    draft_session_id = Column(String(100), nullable=False, index=True)
+
+    collector_id = Column(Integer, nullable=False, index=True)
+    vendor_id = Column(Integer, nullable=True, index=True)
+
+    waste_type = Column(
+        Enum("Dry Waste", "Wet Waste"),
+        nullable=False
+    )
+
+    manual_weight = Column(Numeric(10, 2), nullable=False, default=0.00)
+    auto_weight = Column(Numeric(10, 2), nullable=False, default=0.00)
+
+    photo_path = Column(String(255), nullable=True)
+
+    entry_index = Column(Integer, nullable=True)
+
+    status = Column(
+        Enum("draft", "submitted", "deleted"),
+        nullable=False,
+        default="draft"
+    )
+
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+
+
+    
+         

@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Weighing Machine - NMF Admin</title>
+    <title>Edit Weighing Machine - BWG Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -263,20 +264,23 @@
                 position: relative;
                 height: auto;
             }
+
             .main-content {
                 margin-left: 0;
             }
+
             .menu-text {
                 opacity: 1;
             }
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="sidebar">
             <div class="sidebar-header">
-                <div class="org-name">Namma Mysore Foundation</div>
+                <div class="org-name">Bulk Waste Generator</div>
                 <div class="dashboard-title">Administrator Portal</div>
             </div>
             <ul class="sidebar-menu">
@@ -344,32 +348,33 @@
                 </div>
 
                 <div class="info-box">
-                    <strong><i class="fas fa-info-circle"></i> Machine ID:</strong> <code>{{ machine.machine_id }}</code><br>
-                    <small>QR code will remain unchanged. If Bluetooth name changed, please download new QR code.</small>
+                    <strong><i class="fas fa-info-circle"></i> Machine ID:</strong>
+                    <code>{{ machine.machine_id }}</code><br>
+                    <small>QR code will remain unchanged. If Bluetooth name changed, please download new QR
+                        code.</small>
                 </div>
 
                 <form method="POST" action="{{ url_for('edit_weigh_machine', machine_id=machine.id) }}">
                     <div class="form-group">
                         <label class="form-label">Machine Name *</label>
-                        <input type="text" name="machine_name" class="form-input" value="{{ machine.machine_name }}" required>
+                        <input type="text" name="machine_name" class="form-input" value="{{ machine.machine_name }}"
+                            required>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label">Bluetooth Name *</label>
-                        <input type="text" name="bluetooth_name" class="form-input" value="{{ machine.bluetooth_name }}" required>
+                        <input type="text" name="bluetooth_name" class="form-input" value="{{ machine.bluetooth_name }}"
+                            required>
                         <small>Must match the ESP32 Bluetooth name</small>
                     </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Location</label>
-                        <input type="text" name="location" class="form-input" value="{{ machine.location or '' }}" placeholder="e.g., Zone 5, Ward 3">
-                    </div>
+
 
                     <div class="form-group">
                         <label class="form-label">Status</label>
                         <select name="is_active" class="form-input">
-                            <option value="1" {% if machine.is_active == 1 %}selected{% endif %}>Active</option>
-                            <option value="0" {% if machine.is_active == 0 %}selected{% endif %}>Inactive</option>
+                            <option value="1" {% if machine.is_active==1 %}selected{% endif %}>Active</option>
+                            <option value="0" {% if machine.is_active==0 %}selected{% endif %}>Inactive</option>
                         </select>
                     </div>
 
@@ -380,24 +385,9 @@
                 </form>
             </div>
 
-            <div class="card" style="margin-top: 20px;">
-                <div class="card-header">
-                    <span class="card-icon"><i class="fas fa-qrcode"></i></span>
-                    <h2 class="card-title">QR Code</h2>
-                </div>
-                {% if machine.qr_code_path %}
-                <div style="text-align: center;">
-                    <img src="{{ url_for('static', filename='qrcodes/' + machine.qr_code_path.split('/')[-1]) }}" 
-                         style="max-width: 200px; margin: 20px auto; display: block;">
-                    <a href="{{ url_for('download_machine_qr', machine_id=machine.id) }}" class="btn btn-primary">
-                        <i class="fas fa-download"></i> Download QR Code
-                    </a>
-                </div>
-                {% else %}
-                <p style="text-align: center; padding: 20px;">No QR code generated yet.</p>
-                {% endif %}
-            </div>
+
         </div>
     </div>
 </body>
+
 </html>
